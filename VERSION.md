@@ -29,3 +29,5 @@ S copié)/`validate-quotes.js`/`build-sbf120.js` (helpers de parsing inlinés, p
 - 2026-11-23 : data.json hebdo (krach AI, VIX 35,89, palier -5 % franchi) — relance déploiement Pages (run #109 bloqué).
 
 - 2026-11-29 : relance du déploiement Pages v9.3 (échec transitoire du pas « Déployer » du run #123, toutes les validations étaient au vert avant lui).
+
+<!-- relance déploiement v9.6 : échecs transitoires de deploy-pages@v4 le 29/11 au soir -->
