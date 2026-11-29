@@ -434,7 +434,7 @@ var CAC = (function () {
       var ref = ltRefFor(e, refs);
       var sc = ltScore(e, refs);
       out.push({
-        n: e.n, mn: e.mn, g: e.g, sec: e.sec, px: e.px, cap: e.cap,
+        n: e.n, mn: e.mn, g: e.g, sec: e.sec, px: e.px, cap: e.cap, w52lo: e.w52lo,
         per: (isNum(e.per) && e.per > 0) ? e.per : null,
         dY: isNum(e.dY) ? e.dY : null,
         pb: (isNum(e.pb) && e.pb > 0) ? e.pb : null,
@@ -458,28 +458,34 @@ var CAC = (function () {
   }
 
   // le screen : les lignes qui passent les 6 critères, triées par score d'opportunité desc
-  // v9.4 : ancres de prix communes à TOUTES les lignes (screen + watchlist) :
+  // v9.5 : ancres de prix communes à TOUTES les lignes (screen + watchlist) :
   //  - zone  = plafond PER 25 : le cours auquel la valeur atteint la borne HAUTE du cadre
   //    (pour une ligne du screen, cours < zone → marge de sécurité ; pour une ligne premium,
   //    cours > zone → décote nécessaire pour RENTRER dans le cadre) ;
   //  - zonePct = écart signé du cours à ce plafond, en % ;
-  //  - renfort = cours × 0,8 : la ligne de renfort à -20 % sous le cours (règle simple, affichée telle quelle).
+  //  - plancher = PLUS BAS 52 SEMAINES : le prix où le marché a déjà accepté cette valeur dans
+  //    l'année (v9.5 : remplace la décote plate de -20 %, qui ignorait la volatilité propre de
+  //    chaque valeur — Rubis -15 % vs Sopra -44 % ; plancherPct = décote réelle du cours).
+  //    Null si le plus bas est absent/incohérent (0, ou au-dessus du cours = donnée cassée).
   // Prix indicatifs, trailing (le PER bouge avec le cours et les résultats).
-  function ltZones(px, per) {
-    if (!isNum(px) || !(px > 0) || !isNum(per) || !(per > 0)) return { zone: null, zonePct: null, renfort: null };
+  function ltZones(px, per, w52lo) {
+    if (!isNum(px) || !(px > 0) || !isNum(per) || !(per > 0)) return { zone: null, zonePct: null, plancher: null, plancherPct: null };
     var z = Math.round(px * 25 / per * 100) / 100;
+    var pl = (isNum(w52lo) && w52lo > 0 && w52lo <= px) ? Math.round(w52lo * 100) / 100 : null;
     return {
       zone: z,
       zonePct: Math.round((z / px - 1) * 1000) / 10,
-      renfort: Math.round(px * 0.8 * 100) / 100
+      plancher: pl,
+      plancherPct: pl != null ? Math.round((pl / px - 1) * 1000) / 10 : null
     };
   }
 
   function ltScreen(list) {
     var rows = ltEval(list).filter(function (r) { return r.ok; });
     for (var i = 0; i < rows.length; i++) {
-      var zz = ltZones(rows[i].px, rows[i].per);   // v9.4 : plafond PER 25 + renfort -20 % sur CHAQUE ligne
-      rows[i].zone = zz.zone; rows[i].zonePct = zz.zonePct; rows[i].renfort = zz.renfort;
+      var zz = ltZones(rows[i].px, rows[i].per, rows[i].w52lo);   // v9.5 : plafond PER 25 + plancher 52 s. sur CHAQUE ligne
+      rows[i].zone = zz.zone; rows[i].zonePct = zz.zonePct;
+      rows[i].plancher = zz.plancher; rows[i].plancherPct = zz.plancherPct;
     }
     rows.sort(function (a, b) {
       var d = (b.score != null ? b.score : -1) - (a.score != null ? a.score : -1);
@@ -507,15 +513,15 @@ var CAC = (function () {
       if (!isNum(e.per) || e.per <= 25 || e.per > 40) continue;
       if (!isNum(e.dY) || e.dY < 0.8) continue;
       rows.push({
-        n: e.n, mn: e.mn, g: e.g, sec: e.sec, px: e.px, per: e.per, dY: e.dY, roe: q.roe, mOp: q.mOp, de: q.de,
+        n: e.n, mn: e.mn, g: e.g, sec: e.sec, px: e.px, per: e.per, dY: e.dY, roe: q.roe, mOp: q.mOp, de: q.de, w52lo: e.w52lo,
         zone: (isNum(e.px) && e.px > 0) ? Math.round(e.px * 25 / e.per * 100) / 100 : null,
-        zonePct: null, renfort: null,   // v9.4 : remplis juste après (plafond PER 25 + renfort -20 %)
+        zonePct: null, plancher: null, plancherPct: null,   // v9.5 : remplis juste après (plafond PER 25 + plancher 52 s.)
         score: null
       });
     }
     for (var j = 0; j < rows.length; j++) {
-      var zz = ltZones(rows[j].px, rows[j].per);   // v9.4 : plafond PER 25 + renfort -20 % sur CHAQUE ligne
-      rows[j].zonePct = zz.zonePct; rows[j].renfort = zz.renfort;
+      var zz = ltZones(rows[j].px, rows[j].per, rows[j].w52lo);   // v9.5 : plafond PER 25 + plancher 52 s. sur CHAQUE ligne
+      rows[j].zonePct = zz.zonePct; rows[j].plancher = zz.plancher; rows[j].plancherPct = zz.plancherPct;
       var sc = ltScore(list.filter(function (e) { return e && e.n === rows[j].n; })[0] || null, refs);
       rows[j].score = sc ? sc.total : null;
     }
