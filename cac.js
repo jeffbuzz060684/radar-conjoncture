@@ -352,11 +352,159 @@ var CAC = (function () {
     return cacScores(oppScores(valScores(base)));
   }
 
+  // ============ v9.3 : screen long terme — « qualité à prix raisonnable » (demande du 29/11/2026) ============
+  // Critères validés en conversation, chiffre par chiffre. 6 critères TESTABLES sur les champs
+  // du relevé : cap ≥ 1 Md € · ROE ≥ 12 % (PROXY du ROIC ≥ 10 % — le ROIC n'est pas dans le
+  // relevé) · marge op. ≥ médiane de référence · dette/CP ≤ 100 % (les banques/assurances sont
+  // écartées PAR CONSTRUCTION : le levier est leur métier — il leur faut la grille ROTE/CET1
+  // dédiée, pas celle-là) · PER entre 8 et 25 (double encadrement : < 8 = cyclique en pic de
+  // résultat, > 25 = croissance surpayée) · rendement entre 1 et 6 % (0 = pas un dividende,
+  // > 6 % = zone yield trap).
+  // Médiane de référence (ltRefs) : médiane DU SECTEUR si ≥ 3 valeurs le composent (une
+  // médiane à 2 valeurs = moyenne de deux chiffres, statistiquement vide — leçon
+  // TotalEnergies du 29/11 : Energy Minerals n'a que 2 membres), sinon médiane GLOBALE du
+  // SBF coté. NOTE : le pipeline de scoring 🎯 utilise MIN_SEC = 8 pour des PERCENTILES
+  // (l'instabilité d'un rang sur petit pool) ; ici un SEUIL se compare à une référence :
+  // 3 suffisent pour une médiane, 2 ne suffisent pas.
+  // ROIC réel, croissance CA 3 ans, payout et FCF ne sont PAS mesurables dans quotes.json →
+  // la carte renvoie les finalistes vers la vérification manuelle (rapports annuels).
+  // Score d'opportunité /100 (heuristique de tri JAMAIS validée sur historique — pas un
+  // conseil) : qualité 40 (ROE 20 + marge vs référence 20) + prix 35 (earnings yield 20 +
+  // P/B 15) + momentum 25 (position dans la fourchette 52 s. — George & Hwang : le signal
+  // se lit au PLUS HAUT ; le point bas reste une INFO, jamais un bonus).
+  function ltMedOf(arr) {
+    var a = arr.slice().sort(function (x, y) { return x - y; });
+    return a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2;
+  }
+
+  function ltRefs(list) {
+    var bySec = {}, glob = [];
+    for (var i = 0; i < (list || []).length; i++) {
+      var e = list[i];
+      if (!e || typeof e !== "object") continue;
+      var q = qMetricOf(e);
+      if (q.mOp == null) continue;
+      var sec = (e.sec != null) ? String(e.sec) : "";
+      if (!Object.prototype.hasOwnProperty.call(bySec, sec)) bySec[sec] = [];
+      bySec[sec].push(q.mOp);
+      glob.push(q.mOp);
+    }
+    var refs = { sec: {}, mode: {}, global: glob.length ? ltMedOf(glob) : null };
+    for (var s in bySec) {
+      if (!Object.prototype.hasOwnProperty.call(bySec, s)) continue;
+      refs.sec[s] = ltMedOf(bySec[s]);
+      refs.mode[s] = bySec[s].length >= 3 ? "sector" : "index";
+    }
+    return refs;
+  }
+
+  function ltRefFor(e, refs) {
+    var sec = (e && e.sec != null) ? String(e.sec) : "";
+    if (refs.mode[sec] === "sector") return refs.sec[sec];
+    return refs.global;
+  }
+
+  // score d'opportunité 0-100 ; null si pas chiffrable honnêtement (PER ou ROE manquant)
+  function ltScore(e, refs) {
+    if (!e || typeof e !== "object") return null;
+    var q = qMetricOf(e);
+    if (!isNum(e.per) || e.per <= 0 || q.roe == null || q.mOp == null) return null;
+    var ref = ltRefFor(e, refs);
+    if (ref == null || ref <= 0) return null;
+    var p = pos52Of(e);
+    var qPts = Math.min(q.roe / 0.25, 1) * 20 + Math.min(q.mOp / (ref * 2), 1) * 20;
+    var eyPts = Math.min((1 / e.per) / 0.10, 1) * 20;
+    var pbPts = (isNum(e.pb) && e.pb > 0) ? Math.min(2 / e.pb, 1) * 15 : 0;
+    var mPts = (p.pos != null) ? (p.pos / 100) * 25 : 0;
+    return {
+      total: Math.round((qPts + eyPts + pbPts + mPts) * 10) / 10,
+      q: Math.round(qPts), p: Math.round(eyPts + pbPts), m: Math.round(mPts),
+      pos52: p.pos, ref: Math.round(ref * 1000) / 10,
+      mode: refs.mode[(e.sec != null) ? String(e.sec) : ""] || "index"
+    };
+  }
+
+  // évaluation de TOUTE la liste : chaque ligne porte ses 6 critères (ok/échec) + le score
+  function ltEval(list) {
+    var refs = ltRefs(list), out = [];
+    for (var i = 0; i < (list || []).length; i++) {
+      var e = list[i];
+      if (!e || typeof e !== "object") continue;
+      var q = qMetricOf(e);
+      var ref = ltRefFor(e, refs);
+      var sc = ltScore(e, refs);
+      out.push({
+        n: e.n, mn: e.mn, g: e.g, sec: e.sec, px: e.px, cap: e.cap,
+        per: (isNum(e.per) && e.per > 0) ? e.per : null,
+        dY: isNum(e.dY) ? e.dY : null,
+        pb: (isNum(e.pb) && e.pb > 0) ? e.pb : null,
+        roe: q.roe, mOp: q.mOp, de: q.de,
+        checks: {
+          cap: isNum(e.cap) && e.cap >= 1e9,
+          roe: q.roe != null && q.roe >= 0.12,
+          mOp: q.mOp != null && ref != null && q.mOp >= ref,
+          de: q.de != null && q.de <= 100,
+          per: isNum(e.per) && e.per >= 8 && e.per <= 25,
+          dY: isNum(e.dY) && e.dY >= 1 && e.dY <= 6
+        },
+        ok: false, score: sc ? sc.total : null, sc: sc
+      });
+    }
+    for (var j = 0; j < out.length; j++) {
+      var c = out[j].checks;
+      out[j].ok = c.cap && c.roe && c.mOp && c.de && c.per && c.dY;
+    }
+    return out;
+  }
+
+  // le screen : les lignes qui passent les 6 critères, triées par score d'opportunité desc
+  function ltScreen(list) {
+    var rows = ltEval(list).filter(function (r) { return r.ok; });
+    rows.sort(function (a, b) {
+      var d = (b.score != null ? b.score : -1) - (a.score != null ? a.score : -1);
+      if (d !== 0) return d;
+      var an = String(a.n || ""), bn = String(b.n || "");
+      return an < bn ? -1 : (an > bn ? 1 : 0);
+    });
+    return rows;
+  }
+
+  // watchlist qualité premium : même qualité (ROE ≥ 12 %, marge vs référence, dette ≤ 250 %,
+  // rendement ≥ 0,8 %) mais PER > 25 (≤ 40) → PAS un achat au prix du marché : zone
+  // d'accumulation à PER 25 (prix indicatif, trailing). Ex. type : Air Liquide, Hermès, Safran.
+  function ltWatchlist(list) {
+    var refs = ltRefs(list), rows = [];
+    for (var i = 0; i < (list || []).length; i++) {
+      var e = list[i];
+      if (!e || typeof e !== "object") continue;
+      var q = qMetricOf(e);
+      if (!isNum(e.cap) || e.cap < 1e9) continue;
+      if (q.roe == null || q.roe < 0.12) continue;
+      var ref = ltRefFor(e, refs);
+      if (q.mOp == null || ref == null || q.mOp < ref) continue;
+      if (q.de == null || q.de > 250) continue;
+      if (!isNum(e.per) || e.per <= 25 || e.per > 40) continue;
+      if (!isNum(e.dY) || e.dY < 0.8) continue;
+      rows.push({
+        n: e.n, mn: e.mn, g: e.g, sec: e.sec, px: e.px, per: e.per, dY: e.dY, roe: q.roe, mOp: q.mOp, de: q.de,
+        zone: (isNum(e.px) && e.px > 0) ? Math.round(e.px * 25 / e.per * 100) / 100 : null,
+        score: null
+      });
+    }
+    for (var j = 0; j < rows.length; j++) {
+      var sc = ltScore(list.filter(function (e) { return e && e.n === rows[j].n; })[0] || null, refs);
+      rows[j].score = sc ? sc.total : null;
+    }
+    rows.sort(function (a, b) { return (b.score != null ? b.score : -1) - (a.score != null ? a.score : -1); });
+    return rows;
+  }
+
   return {
     rankPct: rankPct, rankPctAny: rankPctAny, qMetricOf: qMetricOf, pos52Of: pos52Of,
     valScores: valScores, oppScores: oppScores, upXOf: upXOf, consPct: consPct,
     cacScores: cacScores, cacFilter: cacFilter, cacSort: cacSort, macroState: macroState,
-    pipeline: pipeline
+    pipeline: pipeline, ltRefs: ltRefs, ltScore: ltScore, ltEval: ltEval,
+    ltScreen: ltScreen, ltWatchlist: ltWatchlist
   };
 })();
 if (typeof module !== "undefined" && module.exports) { module.exports = CAC; }
