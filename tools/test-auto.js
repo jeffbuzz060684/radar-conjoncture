@@ -370,8 +370,8 @@ t("fetch-daily: ne touche ni reserve ni paliersDone", fd.indexOf("reserve") === 
 // ---------- index.html, logic.js, sw.js, auto.js livrés ----------
 var html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 t("index.html: script auto.js référencé", html.indexOf('<script src="auto.js"></script>') !== -1);
-t("index.html: badge v9.3", html.indexOf("<b>v9.3</b>") !== -1 && html.indexOf("<b>v9.2</b>") === -1 && html.indexOf("<b>v9.1</b>") === -1 && html.indexOf("<b>v8.2</b>") === -1 && html.indexOf("<b>v8.1</b>") === -1 && html.indexOf("<b>v8.0</b>") === -1);
-t("index.html: aucun ancien badge v9.2/v9.1/v8.2/v8.0/v7.8/v7.7/v7.6/v7.5/v7.4/v7.3/v7.2/v7.1/v7.0/v6.3/v6.2/v6.1/v6.0/v5.13/v5.12.1/v5.12/v5.11/v5.10/v5.9/v5.8/v5.7/v5.6/v5.5/v5.4/v5.3/v5.2/v5.1/v5/v4.2/v4.1/v4/v3/v2/v1", ["<b>v9.2</b>", "<b>v9.1</b>", "<b>v8.2</b>", "<b>v8.0</b>", "<b>v7.8</b>", "<b>v7.7</b>", "<b>v7.6</b>", "<b>v7.5</b>", "<b>v7.4</b>", "<b>v7.3</b>", "<b>v7.2</b>", "<b>v7.1</b>", "<b>v7.0</b>", "<b>v6.3</b>", "<b>v6.2</b>", "<b>v6.1</b>", "<b>v6.0</b>", "<b>v5.13</b>", "<b>v5.12.1</b>", "<b>v5.12</b>", "<b>v5.11</b>", "<b>v5.10</b>", "<b>v5.9</b>", "<b>v5.8</b>", "<b>v5.7</b>", "<b>v5.6</b>", "<b>v5.5</b>", "<b>v5.4</b>", "<b>v5.3</b>", "<b>v5.2</b>", "<b>v5.1</b>", "<b>v5</b>", "<b>v4.2</b>", "<b>v4.1</b>", "<b>v4</b>", "<b>v3</b>", "<b>v2</b>", "<b>v1</b>"].every(function (b) { return html.indexOf(b) === -1; }));
+t("index.html: badge v9.4", html.indexOf("<b>v9.4</b>") !== -1 && html.indexOf("<b>v9.3</b>") === -1 && html.indexOf("<b>v9.2</b>") === -1 && html.indexOf("<b>v9.1</b>") === -1 && html.indexOf("<b>v8.2</b>") === -1 && html.indexOf("<b>v8.0</b>") === -1);
+t("index.html: aucun ancien badge v9.3/v9.2/v9.1/v8.2/v8.0/v7.8/v7.7/v7.6/v7.5/v7.4/v7.3/v7.2/v7.1/v7.0/v6.3/v6.2/v6.1/v6.0/v5.13/v5.12.1/v5.12/v5.11/v5.10/v5.9/v5.8/v5.7/v5.6/v5.5/v5.4/v5.3/v5.2/v5.1/v5/v4.2/v4.1/v4/v3/v2/v1", ["<b>v9.3</b>", "<b>v9.2</b>", "<b>v9.1</b>", "<b>v8.2</b>", "<b>v8.0</b>", "<b>v7.8</b>", "<b>v7.7</b>", "<b>v7.6</b>", "<b>v7.5</b>", "<b>v7.4</b>", "<b>v7.3</b>", "<b>v7.2</b>", "<b>v7.1</b>", "<b>v7.0</b>", "<b>v6.3</b>", "<b>v6.2</b>", "<b>v6.1</b>", "<b>v6.0</b>", "<b>v5.13</b>", "<b>v5.12.1</b>", "<b>v5.12</b>", "<b>v5.11</b>", "<b>v5.10</b>", "<b>v5.9</b>", "<b>v5.8</b>", "<b>v5.7</b>", "<b>v5.6</b>", "<b>v5.5</b>", "<b>v5.4</b>", "<b>v5.3</b>", "<b>v5.2</b>", "<b>v5.1</b>", "<b>v5</b>", "<b>v4.2</b>", "<b>v4.1</b>", "<b>v4</b>", "<b>v3</b>", "<b>v2</b>", "<b>v1</b>"].every(function (b) { return html.indexOf(b) === -1; }));
 t("index.html: badge « Maj auto quotidienne »", html.indexOf("Maj auto quotidienne") !== -1);
 t("index.html: logic.js chargé entre vehicles.js et le script UI inline",
   html.indexOf('<script src="vehicles.js"></script>') !== -1 &&
@@ -397,8 +397,8 @@ t("index.html: rendu des instruments (VEHICULES[a.id])", html.indexOf("VEHICULES
 t("index.html: encodage propre (pas de mojibake Ã)", html.indexOf("Ã") === -1);
 t("index.html: VIX lissé utilisé dans le scoring (vixEff, désormais dans logic.js)", srcLogic.indexOf("der.vixEff") !== -1 && srcLogic.indexOf("vixEff") !== -1);
 var sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-t("sw.js: cache v40", sw.indexOf('CACHE = "radar-v40"') !== -1 && sw.indexOf('CACHE = "radar-v39"') === -1 && sw.indexOf('CACHE = "radar-v38"') === -1 && sw.indexOf('CACHE = "radar-v37"') === -1 && sw.indexOf('CACHE = "radar-v35"') === -1);
-t("sw.js: anciens caches v39/v38/v37/v36/v34/v33/v32/v31/v30/v29/v28/v27/v26/v25/v24/v23/v22/v21/v20/v16/v15/v14/v13/v12/v11/v10/v9/v8/v7/v6/v5 absents (v4 ET v3 omis : préfixes des caches v40+/v30+)", ["radar-v39", "radar-v38", "radar-v37", "radar-v36", "radar-v34", "radar-v33", "radar-v32", "radar-v31", "radar-v30", "radar-v29", "radar-v28", "radar-v27", "radar-v26", "radar-v25", "radar-v24", "radar-v23", "radar-v22", "radar-v21", "radar-v20", "radar-v16", "radar-v15", "radar-v14", "radar-v13", "radar-v12", "radar-v11", "radar-v10", "radar-v9", "radar-v8", "radar-v7", "radar-v6", "radar-v5"].every(function (c) { return sw.indexOf(c) === -1; }));
+t("sw.js: cache v41", sw.indexOf('CACHE = "radar-v41"') !== -1 && sw.indexOf('CACHE = "radar-v40"') === -1 && sw.indexOf('CACHE = "radar-v39"') === -1 && sw.indexOf('CACHE = "radar-v38"') === -1 && sw.indexOf('CACHE = "radar-v37"') === -1 && sw.indexOf('CACHE = "radar-v35"') === -1);
+t("sw.js: anciens caches v40/v39/v38/v37/v36/v34/v33/v32/v31/v30/v29/v28/v27/v26/v25/v24/v23/v22/v21/v20/v16/v15/v14/v13/v12/v11/v10/v9/v8/v7/v6/v5 absents (v4 ET v3 omis : préfixes des caches v40+/v30+)", ["radar-v40", "radar-v39", "radar-v38", "radar-v37", "radar-v36", "radar-v34", "radar-v33", "radar-v32", "radar-v31", "radar-v30", "radar-v29", "radar-v28", "radar-v27", "radar-v26", "radar-v25", "radar-v24", "radar-v23", "radar-v22", "radar-v21", "radar-v20", "radar-v16", "radar-v15", "radar-v14", "radar-v13", "radar-v12", "radar-v11", "radar-v10", "radar-v9", "radar-v8", "radar-v7", "radar-v6", "radar-v5"].every(function (c) { return sw.indexOf(c) === -1; }));
 t("sw.js: logic.js dans le shell", sw.indexOf('"./logic.js"') !== -1);
 t("sw.js: vehicles.js dans le shell", sw.indexOf('"./vehicles.js"') !== -1);
 t("sw.js: shell réseau d'abord + repli cache (plus aucun skew HTML frais / JS périmé)",
@@ -1988,6 +1988,41 @@ t("v9.3: index.html — garde anti-skew renderLt (typeof CAC.ltScreen), tout nom
     var body = html.slice(i, j > i ? j : i + 6000);
     return body.indexOf("esc(r.n)") !== -1 && body.indexOf("esc(w.n)") !== -1 && body.indexOf("white-space:normal") !== -1;
   })());
+
+// ---------- v9.4 : zones d'achat sur TOUTES les lignes (demande du 29/11 : « incorpore pour tout le classement la zone d'achat ») ----------
+t("v9.4: cac.js exporte ltZones — plafond PER 25 = px×25/per, écart signé zonePct, renfort = px×0,8 ; null si cours ou PER manquant",
+  (function () {
+    var a = CACM.ltZones(100, 20), b = CACM.ltZones(172.70, 34.54), c = CACM.ltZones(null, 20);
+    return !!CACM.ltZones &&
+      Math.abs(a.zone - 125) < 1e-9 && Math.abs(a.zonePct - 25) < 1e-9 && Math.abs(a.renfort - 80) < 1e-9 &&
+      Math.abs(b.zone - 125) < 0.01 && b.zonePct < 0 && Math.abs(b.renfort - 138.16) < 0.01 &&   // premium : zone SOUS le cours, décote nécessaire
+      c.zone === null && c.zonePct === null && c.renfort === null;
+  })());
+t("v9.4: ltScreen — CHAQUE ligne du screen porte ses ancres : plafond PER 25 AU-DESSUS du cours (per ≤ 25 → marge de sécurité positive) + renfort -20 %",
+  (function () {
+    var l = [{ n: "OK", sec: "S1", px: 100, cap: 5e9, per: 12, dY: 3, roe: 0.18, mOp: 0.20, de: 40, w52lo: 80, w52hi: 120 }];
+    var r = CACM.ltScreen(l)[0];
+    return r != null && Math.abs(r.zone - 208.33) < 0.01 && r.zonePct > 100 && Math.abs(r.renfort - 80) < 1e-9;
+  })());
+t("v9.4: ltWatchlist — CHAQUE ligne premium porte aussi ses ancres : zone PER 25 SOUS le cours (zonePct négatif = décote) + renfort -20 %",
+  (function () {
+    var l = [{ n: "PREMIUM", sec: "S1", px: 172.70, cap: 90e9, per: 34.54, dY: 1.8, roe: 0.15, mOp: 0.22, de: 60, w52lo: 140, w52hi: 200 }];
+    var w = CACM.ltWatchlist(l)[0];
+    return w != null && Math.abs(w.zone - 125) < 0.01 && w.zonePct < 0 && Math.abs(w.renfort - 138.16) < 0.01;
+  })());
+t("v9.4: invariants sur le quotes.json réel — screen : zone ≥ cours et renfort = 0,8×cours partout ; watchlist : zone ≤ cours (neutralisé si pas de relevé)",
+  (function () {
+    var q = null;
+    try { q = JSON.parse(fs.readFileSync(path.join(ROOT, "quotes.json"), "utf8")); } catch (e) {}
+    if (!q || !q.list || !q.list.length) return true;
+    var scr = CACM.ltScreen(q.list), wl = CACM.ltWatchlist(q.list);
+    return scr.every(function (r) { return r.zone != null && r.zone >= r.px && Math.abs(r.renfort - r.px * 0.8) < 0.01; }) &&
+      wl.every(function (r) { return r.zone != null && r.zone <= r.px && r.renfort != null; });
+  })());
+t("v9.4: index.html — la carte affiche les deux ancres partout : « plafond PER 25 » avec la marge sur les lignes du screen, « décote à la zone » + « renfort » sur les lignes premium, et l'explication dans la note d'intro",
+  html.indexOf("plafond PER 25") !== -1 && html.indexOf("(marge +") !== -1 &&
+  html.indexOf("décote à la zone") !== -1 && html.indexOf("renfort") !== -1 &&
+  html.indexOf("ligne de renfort à") !== -1 && html.indexOf("sort du cadre") !== -1);
 
 // ---------- Bilan ----------
 var fail = results.filter(function (r) { return !r.ok; });
