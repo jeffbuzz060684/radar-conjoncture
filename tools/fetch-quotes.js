@@ -580,6 +580,10 @@ async function opsSuccess() {
 
 async function main() {
   var dest = path.join(__dirname, "..", "quotes.json");
+  // v4.2.1 : le fichier de cache EXISTE toujours dès le premier run — sinon `git add targets-cache.json`
+  // fait échouer le workflow quand aucune collecte d'objectifs n'a eu lieu (vu au déploiement v9.6 :
+  // run Pages du dimanche, Yahoo en échec, aucun objectif → pas de fichier → pathspec en erreur).
+  if (!fs.existsSync(tgtCachePath())) saveTgtCache(loadTgtCache());
   // v4.0.4 anti-double collecte : --max-age-min=N (utilisé par le secours de pages.yml) —
   // si le quotes.json existant a moins de N minutes, on ne re-collecte PAS (le cron quotes.yml
   // couvre déjà la cadence). Sans l'option, on collecte toujours (workflow cotes dédié).
