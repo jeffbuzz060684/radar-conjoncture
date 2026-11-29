@@ -397,7 +397,8 @@ Promise.resolve().then(function () {}).then(function () {}).then(function () {
     cacIdx: { name: "CAC 40", px: 7612.34, chg: 0.42 },
     macro: { dateData: dIso, vix: 14.2, vix5: 14.8, bund10: 2.6, oat10: 3.25, bceDepot: 2, bceDir: "baisse", inflZE: 1.9, pmiZE: 48.5, cape: 22.1 },
     list: [
-      { y: "TTE.PA", n: "TOTALENERGIES", mn: "TTE", g: "cac40", isin: "FR0000120271", px: 60, chg: 0.8, per: 8.2, fper: 7.9, dY: 5.2, pb: 1.1, cap: 1.3e11, sec: "Energy", w52lo: 52, w52hi: 70, roe: 0.18, mOp: 0.14, gRev: 0.03, de: 35, tp: 72, tpLo: 65, tpHi: 80, tpN: 18, rec: "buy", nextRes: "2027-02-05", surp: 4.2 },
+      { y: "TTE.PA", n: "TOTALENERGIES", mn: "TTE", g: "cac40", isin: "FR0000120271", px: 60, chg: 0.8, per: 8.2, fper: 7.9, dY: 5.2, pb: 1.1, cap: 1.3e11, sec: "Energy", w52lo: 52, w52hi: 70, roe: 0.18, mOp: 0.14, gRev: 0.03, de: 35, tp: 72, tpLo: 65, tpHi: 80, tpN: 18, rec: "buy", nextRes: "2027-02-05", surp: 4.2, po: 0.55, fcf: 28e9 },
+      { y: "CS.PA", n: "AXA", mn: "CS", g: "cac40", isin: "FR0000120271", px: 41.2, chg: 0.3, per: 14, dY: 4.9, pb: 2.2, cap: 9e10, sec: "Financials", w52lo: 34, w52hi: 49, roe: null, mOp: null, gRev: null, de: null, po: 0.48 },
       { y: "AC.PA", n: "ACCOR", mn: "AC", g: "cac40", isin: "FR0000120404", px: 40, chg: -0.5, per: 12.5, fper: 14.1, dY: 1.6, pb: 1.8, cap: 1e10, sec: "Consumer Services", w52lo: 33, w52hi: 48, roe: 0.09, mOp: 0.11, gRev: 0.04, de: 80, tp: 46.3, tpN: 21, rec: "hold" },
       { y: "XSP.PA", n: "SANSPER", mn: "XSP", g: "cac40", px: 22, chg: 0.1, cap: 2e9, sec: "Industrials", w52lo: 20, w52hi: 25, roe: null, mOp: null, gRev: null, de: null, per: null, dY: null, pb: null },
       { y: "MID.PA", n: "MID60ECLUE", mn: "MID", g: "mid60", px: 30, chg: 0.2, per: 6, dY: 4, pb: 0.9, roe: 0.2, mOp: 0.2, gRev: 0.1, de: 20, sec: "Industrials", tp: 36 }
@@ -421,8 +422,8 @@ Promise.resolve().then(function () {}).then(function () {}).then(function () {
   sandbox.CAC.cacSort(sandbox.CAC.cacFilter(sandbox.CAC.pipeline(fx.list))).forEach(function (r) { by[r.n] = r; });
   ck("v7.7 : ligne indice — « CAC 40 » + cours 7 612,34 + variation +0,42 %",
     String(els.cacIdxLine.innerHTML).indexOf("CAC 40") !== -1 && String(els.cacIdxLine.innerHTML).indexOf("7612,34") !== -1 && String(els.cacIdxLine.innerHTML).indexOf("+0,42 %") !== -1);
-  ck("v7.7 : périmètre — 3/40 cotées (la mid60 est exclue du filtre, le compte suit la composition)",
-    txt("cacN") === "3/40 cotées" && cacHtml.indexOf("MID60ECLUE") === -1 && cacHtml.indexOf("SANSPER") !== -1);
+  ck("v7.7 : périmètre — 4/40 cotées (la mid60 est exclue du filtre, le compte suit la composition ; AXA ajoutée au fixture en v9.7 pour le payout auto)",
+    txt("cacN") === "4/40 cotées" && cacHtml.indexOf("MID60ECLUE") === -1 && cacHtml.indexOf("SANSPER") !== -1);
   ck("v7.7 : classement — TOTALENERGIES (tout meilleur : PER 8,2, rend. 5,2 %, objectif +20 %) DEVANT ACCOR, scores non nuls",
     cacHtml.indexOf("TOTALENERGIES") < cacHtml.indexOf("ACCOR") && by["TOTALENERGIES"].aScore > by["ACCOR"].aScore && by["TOTALENERGIES"].aScore != null && by["ACCOR"].aScore != null);
   ck("v7.7 : SANSPER (aucune composante) → pas de score inventé (« — », aScore null, « Composantes insuffisantes »), rang en fin de liste jamais cachée",
@@ -467,10 +468,22 @@ Promise.resolve().then(function () {}).then(function () {}).then(function () {
   ck("v9.6 : ligne TotalEnergies dans la section 🔍 — ROACE 12,6 % + payout 58 % affichés depuis fundamentals.js",
     txt("ltBody").indexOf("12,6 % ROIC") !== -1 && txt("ltBody").indexOf("payout 58 %") !== -1 &&
     txt("ltBody").indexOf("🎯 screen") !== -1);
-  ck("v9.6 : grille 🏦 banques & assurance — ROTE/CET1/P-B dédiée, 4 lignes rendues même sans cote live (P/B absent assumé)",
+  ck("v9.6 : grille 🏦 banques & assurance — ROTE/CET1/P-B dédiée, 4 lignes rendues (AXA rend désormais son NOM live depuis le fixture v9.7)",
     txt("ltBody").indexOf("Banques &amp; assurance") !== -1 && txt("ltBody").indexOf("grille ROTE / CET1 / P-B dédiée") !== -1 &&
     txt("ltBody").indexOf("BNP.PA") !== -1 && txt("ltBody").indexOf("ROTE") !== -1 &&
-    txt("ltBody").indexOf("GLE.PA") !== -1 && txt("ltBody").indexOf("ACA.PA") !== -1 && txt("ltBody").indexOf("CS.PA") !== -1);
+    txt("ltBody").indexOf("GLE.PA") !== -1 && txt("ltBody").indexOf("ACA.PA") !== -1 && txt("ltBody").indexOf("AXA") !== -1);
+
+  // v9.7 : fondamentaux AUTO — la sous-ligne 🔄 (Yahoo) sous la ligne vérifiée de la section 🔍.
+  // Le fixture TTE.PA porte po 0,55 + fcf 28 Md€ : la sous-ligne s'affiche et reste INDICATIVE ;
+  // le chip reste 4/4 sur les valeurs VÉRIFIÉES de fundamentals.js ; AXA (payout non vérifié)
+  // reçoit son payout auto dans la grille 🏦.
+  ck("v9.7 : sous-ligne 🔄 auto Yahoo sous la ligne TOTALENERGIES de la section 🔍 — ROE/croiss./payout/FCF du relevé, étiquetée indicatif",
+    txt("ltBody").indexOf("auto Yahoo") !== -1 && txt("ltBody").indexOf("payout 55 %") !== -1 &&
+    txt("ltBody").indexOf("FCF 28 Md€") !== -1 && txt("ltBody").indexOf("indicatif, jamais vérifié à la main") !== -1);
+  ck("v9.7 : les chips restent sur les fondamentaux VÉRIFIÉS — 4/4 inchangé malgré l'auto présent (l'auto ne reclassse rien)",
+    txt("ltBody").indexOf("4/4 fond.") !== -1 && txt("ltBody").indexOf("12,6 % ROIC") !== -1);
+  ck("v9.7 : grille 🏦 — payout auto 48 % (Yahoo, indicatif) affiché pour AXA dont le payout n'est pas vérifié à la main",
+    txt("ltBody").indexOf("payout auto 48 % (Yahoo, indicatif)") !== -1);
 
   // détail complet au tap (rendu masqué dans la ligne)
   ck("v7.7 : détail TOTALENERGIES rendu — composantes + base 3/3, objectif 72 € (+20 %, 18 analystes), surprise EPS ✅ +4,2 %, publication 05/02/2027, 52 s., cote Boursorama",

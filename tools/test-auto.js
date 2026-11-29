@@ -370,7 +370,7 @@ t("fetch-daily: ne touche ni reserve ni paliersDone", fd.indexOf("reserve") === 
 // ---------- index.html, logic.js, sw.js, auto.js livrés ----------
 var html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 t("index.html: script auto.js référencé", html.indexOf('<script src="auto.js"></script>') !== -1);
-t("index.html: badge v9.6", html.indexOf("<b>v9.6</b>") !== -1 && html.indexOf("<b>v9.5</b>") === -1 && html.indexOf("<b>v9.4</b>") === -1 && html.indexOf("<b>v9.3</b>") === -1 && html.indexOf("<b>v9.2</b>") === -1 && html.indexOf("<b>v9.1</b>") === -1 && html.indexOf("<b>v8.2</b>") === -1 && html.indexOf("<b>v8.0</b>") === -1);
+t("index.html: badge v9.7", html.indexOf("<b>v9.7</b>") !== -1 && html.indexOf("<b>v9.6</b>") === -1 && html.indexOf("<b>v9.5</b>") === -1 && html.indexOf("<b>v9.4</b>") === -1 && html.indexOf("<b>v9.3</b>") === -1 && html.indexOf("<b>v9.2</b>") === -1 && html.indexOf("<b>v9.1</b>") === -1 && html.indexOf("<b>v8.2</b>") === -1 && html.indexOf("<b>v8.0</b>") === -1);
 t("index.html: aucun ancien badge v9.5/v9.4/v9.3/v9.2/v9.1/v8.2/v8.0/v7.8/v7.7/v7.6/v7.5/v7.4/v7.3/v7.2/v7.1/v7.0/v6.3/v6.2/v6.1/v6.0/v5.13/v5.12.1/v5.12/v5.11/v5.10/v5.9/v5.8/v5.7/v5.6/v5.5/v5.4/v5.3/v5.2/v5.1/v5/v4.2/v4.1/v4/v3/v2/v1", ["<b>v9.5</b>", "<b>v9.4</b>", "<b>v9.3</b>", "<b>v9.2</b>", "<b>v9.1</b>", "<b>v8.2</b>", "<b>v8.0</b>", "<b>v7.8</b>", "<b>v7.7</b>", "<b>v7.6</b>", "<b>v7.5</b>", "<b>v7.4</b>", "<b>v7.3</b>", "<b>v7.2</b>", "<b>v7.1</b>", "<b>v7.0</b>", "<b>v6.3</b>", "<b>v6.2</b>", "<b>v6.1</b>", "<b>v6.0</b>", "<b>v5.13</b>", "<b>v5.12.1</b>", "<b>v5.12</b>", "<b>v5.11</b>", "<b>v5.10</b>", "<b>v5.9</b>", "<b>v5.8</b>", "<b>v5.7</b>", "<b>v5.6</b>", "<b>v5.5</b>", "<b>v5.4</b>", "<b>v5.3</b>", "<b>v5.2</b>", "<b>v5.1</b>", "<b>v5</b>", "<b>v4.2</b>", "<b>v4.1</b>", "<b>v4</b>", "<b>v3</b>", "<b>v2</b>", "<b>v1</b>"].every(function (b) { return html.indexOf(b) === -1; }));
 t("index.html: badge « Maj auto quotidienne »", html.indexOf("Maj auto quotidienne") !== -1);
 t("index.html: logic.js chargé entre vehicles.js et le script UI inline",
@@ -397,8 +397,8 @@ t("index.html: rendu des instruments (VEHICULES[a.id])", html.indexOf("VEHICULES
 t("index.html: encodage propre (pas de mojibake Ã)", html.indexOf("Ã") === -1);
 t("index.html: VIX lissé utilisé dans le scoring (vixEff, désormais dans logic.js)", srcLogic.indexOf("der.vixEff") !== -1 && srcLogic.indexOf("vixEff") !== -1);
 var sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-t("sw.js: cache v43", sw.indexOf('CACHE = "radar-v43"') !== -1 && sw.indexOf('CACHE = "radar-v42"') === -1 && sw.indexOf('CACHE = "radar-v41"') === -1 && sw.indexOf('CACHE = "radar-v40"') === -1 && sw.indexOf('CACHE = "radar-v39"') === -1 && sw.indexOf('CACHE = "radar-v38"') === -1 && sw.indexOf('CACHE = "radar-v35"') === -1);
-t("sw.js: anciens caches v42/v41/v40/v39/v38/v37/v36/v34/v33/v32/v31/v30/v29/v28/v27/v26/v25/v24/v23/v22/v21/v20/v16/v15/v14/v13/v12/v11/v10/v9/v8/v7/v6/v5 absents (v4 ET v3 omis : préfixes des caches v40+/v30+)", ["radar-v42", "radar-v41", "radar-v40", "radar-v39", "radar-v38", "radar-v37", "radar-v36", "radar-v34", "radar-v33", "radar-v32", "radar-v31", "radar-v30", "radar-v29", "radar-v28", "radar-v27", "radar-v26", "radar-v25", "radar-v24", "radar-v23", "radar-v22", "radar-v21", "radar-v20", "radar-v16", "radar-v15", "radar-v14", "radar-v13", "radar-v12", "radar-v11", "radar-v10", "radar-v9", "radar-v8", "radar-v7", "radar-v6", "radar-v5"].every(function (c) { return sw.indexOf(c) === -1; }));
+t("sw.js: cache v44", sw.indexOf('CACHE = "radar-v44"') !== -1 && sw.indexOf('CACHE = "radar-v43"') === -1 && sw.indexOf('CACHE = "radar-v42"') === -1 && sw.indexOf('CACHE = "radar-v41"') === -1 && sw.indexOf('CACHE = "radar-v40"') === -1 && sw.indexOf('CACHE = "radar-v39"') === -1 && sw.indexOf('CACHE = "radar-v38"') === -1 && sw.indexOf('CACHE = "radar-v35"') === -1);
+t("sw.js: anciens caches v43/v42/v41/v40/v39/v38/v37/v36/v34/v33/v32/v31/v30/v29/v28/v27/v26/v25/v24/v23/v22/v21/v20/v16/v15/v14/v13/v12/v11/v10/v9/v8/v7/v6/v5 absents (v4 ET v3 omis : préfixes des caches v40+/v30+)", ["radar-v43", "radar-v42", "radar-v41", "radar-v40", "radar-v39", "radar-v38", "radar-v37", "radar-v36", "radar-v34", "radar-v33", "radar-v32", "radar-v31", "radar-v30", "radar-v29", "radar-v28", "radar-v27", "radar-v26", "radar-v25", "radar-v24", "radar-v23", "radar-v22", "radar-v21", "radar-v20", "radar-v16", "radar-v15", "radar-v14", "radar-v13", "radar-v12", "radar-v11", "radar-v10", "radar-v9", "radar-v8", "radar-v7", "radar-v6", "radar-v5"].every(function (c) { return sw.indexOf(c) === -1; }));
 t("sw.js: fundamentals.js dans le shell", sw.indexOf('"./fundamentals.js"') !== -1);
 t("sw.js: logic.js dans le shell", sw.indexOf('"./logic.js"') !== -1);
 t("sw.js: vehicles.js dans le shell", sw.indexOf('"./vehicles.js"') !== -1);
@@ -2152,6 +2152,62 @@ t("v9.6/C: le cron commit le cache — quotes.yml ET pages.yml ajoutent targets-
     return wq.indexOf("git status --porcelain quotes.json ops.json targets-cache.json") !== -1 &&
       wq.indexOf("git add quotes.json ops.json targets-cache.json") !== -1 &&
       wp.indexOf("git add quotes.json ops.json targets-cache.json") !== -1;
+  })());
+
+// ---------- v9.7 : fondamentaux AUTOMATIQUES (payout + FCF dans la même requête que les objectifs) ----------
+t("v9.7: finDataRow — payout auto (defaultKeyStatistics.payoutRatio) et FCF (financialData.freeCashflow) captés dans la même réponse v10",
+  (function () {
+    var r = FQ.finDataRow(
+      { targetMeanPrice: { raw: 72 }, numberOfAnalystOpinions: { raw: 18 }, returnOnEquity: { raw: 0.18 },
+        operatingMargins: { raw: 0.14 }, revenueGrowth: { raw: 0.03 }, freeCashflow: { raw: 28e9 } },
+      { payoutRatio: { raw: 0.55 } });
+    return r.tp === 72 && r.roe === 0.18 && r.po === 0.55 && r.fcf === 28e9;
+  })());
+t("v9.7: finDataRow sans defaultKeyStatistics (module absent côté Yahoo) → po null, jamais de faux zéro",
+  (function () {
+    var r = FQ.finDataRow({ targetMeanPrice: { raw: 72 }, freeCashflow: { raw: 28e9 } });
+    return r.po === null && r.fcf === 28e9;
+  })());
+t("v9.7: finDataFor demande defaultKeyStatistics DANS la même requête v10 (zéro requête HTTP en plus)",
+  (function () {
+    var src = fs.readFileSync(path.join(ROOT, "tools", "fetch-quotes.js"), "utf8");
+    return src.indexOf("modules=financialData,calendarEvents,defaultKeyStatistics") !== -1 &&
+      src.indexOf("finDataRow(res.financialData, res.defaultKeyStatistics)") !== -1;
+  })());
+t("v9.7: fetchTargets conserve AUSSI les lignes sans objectif mais avec fondamentaux auto (po/fcf) — le compteur got ne compte que les tp",
+  (function () {
+    var src = fs.readFileSync(path.join(ROOT, "tools", "fetch-quotes.js"), "utf8");
+    return src.indexOf("row.po != null || row.fcf != null") !== -1;
+  })());
+t("v9.7: TGT_CACHE_FIELDS inclut po/fcf — le cache des objectifs protège AUSSI les fondamentaux auto (aller-retour complet)",
+  (function () {
+    var cache = { updated: null, rows: {} };
+    FQ.updTgtCache(cache, { "A.PA": { tp: 120, po: 0.58, fcf: 28e9 } });
+    var q = { list: [{ y: "A.PA", px: 60 }] };
+    FQ.applyTgtCache(q, cache);
+    return cache.rows["A.PA"].po === 0.58 && cache.rows["A.PA"].fcf === 28e9 &&
+      q.list[0].po === 0.58 && q.list[0].fcf === 28e9 && q.list[0].tpDate === cache.rows["A.PA"].d;
+  })());
+t("v9.7: le « carry » des objectifs frais transporte po/fcf comme nextRes/surp (relevé à relevé)",
+  (function () {
+    var src = fs.readFileSync(path.join(ROOT, "tools", "fetch-quotes.js"), "utf8");
+    return src.indexOf("po: e.po != null ? e.po : null, fcf: e.fcf != null ? e.fcf : null") !== -1;
+  })());
+t("v9.7: validate-quotes.js contrôle po/fcf (finis) — jamais de bouillie servie",
+  (function () {
+    var v = fs.readFileSync(path.join(ROOT, "tools", "validate-quotes.js"), "utf8");
+    return v.indexOf("\"po\", \"fcf\"") !== -1;
+  })());
+t("v9.7: index.html — sous-ligne 🔄 auto Yahoo sous chaque ligne de la section 🔍 (autoLineOf : ROE/croiss./payout/FCF du relevé), étiquetée « indicatif, jamais vérifié à la main » ; chips TOUJOURS sur FUND vérifié",
+  (function () {
+    return html.indexOf("autoLineOf") !== -1 && html.indexOf("auto Yahoo (relevé du") !== -1 &&
+      html.indexOf("indicatif, jamais vérifié à la main") !== -1 &&
+      html.indexOf("f.roic >= 10") !== -1 && html.indexOf("FUND.rows[y]") !== -1;
+  })());
+t("v9.7: index.html — grille 🏦 : payout auto (Yahoo, indicatif) affiché pour une banque sans payout vérifié (le trou AXA de la v9.6 se remplit seul)",
+  (function () {
+    return html.indexOf("lv.po != null && b.payout == null") !== -1 &&
+      html.indexOf("payout auto \" + cacFr(lv.po * 100, 0)") !== -1;
   })());
 
 // ---------- Bilan ----------

@@ -101,14 +101,22 @@ async function quotesBatch(symbols, sess, maxAttempts) {
 // lentement : garde --max-age-targets-min (12 h côté workflows), et abandon immédiat au premier
 // 429 — l'étape n'est JAMAIS bloquante, le relevé des cotes reste valide sans objectifs.
 
-function finDataRow(fd) {
+// v9.7 : fondamentaux AUTO — la MÊME requête v10 demande aussi le module defaultKeyStatistics
+// (payoutRatio) et capte financialData.freeCashflow : ROE/croissance/marge/dette étaient déjà
+// collectés (v4.0.6), il ne manquait que le payout et le FCF pour les 4 règles 🔍 de la carte 🎯.
+// Ces valeurs voyagent dans quotes.json (rafraîchies à chaque collecte d'objectifs, 1x/12 h)
+// et dans le cache comme les objectifs — elles sont INDICATIVES (Yahoo trailing), jamais
+// « vérifiées à la main » : dans l'UI elles s'affichent « 🔄 auto Yahoo », les valeurs
+// vérifiées de fundamentals.js restent LA référence des chips.
+function finDataRow(fd, dks) {
   function num(v) { return (v && typeof v.raw === "number" && isFinite(v.raw)) ? v.raw : null; }
   return {
     tp: num(fd.targetMeanPrice), tpLo: num(fd.targetLowPrice), tpHi: num(fd.targetHighPrice),
     tpN: num(fd.numberOfAnalystOpinions),
     rec: (typeof fd.recommendationKey === "string" && fd.recommendationKey) || null,
     gRev: num(fd.revenueGrowth), gEps: num(fd.earningsGrowth),
-    mOp: num(fd.operatingMargins), roe: num(fd.returnOnEquity), de: num(fd.debtToEquity)
+    mOp: num(fd.operatingMargins), roe: num(fd.returnOnEquity), de: num(fd.debtToEquity),
+    po: num(dks && dks.payoutRatio), fcf: num(fd.freeCashflow)
   };
 }
 
@@ -147,14 +155,15 @@ function calRow(cal) {
 // et le consensus voyagent ensemble, sans augmenter le nombre de requêtes.
 async function finDataFor(sym, sess) {
   var host = (Math.random() < 0.5) ? "query1" : "query2";
+  // v9.7 : defaultKeyStatistics demandé DANS la même requête (payout auto, zéro requête en plus)
   var url = "https://" + host + ".finance.yahoo.com/v10/finance/quoteSummary/" + encodeURIComponent(sym) +
-    "?modules=financialData,calendarEvents&crumb=" + encodeURIComponent(sess.crumb);
+    "?modules=financialData,calendarEvents,defaultKeyStatistics&crumb=" + encodeURIComponent(sess.crumb);
   var r = await rawFetch(url, { headers: { "User-Agent": UA, "Accept": "application/json", "Cookie": sess.cookie } });
   if (r.status !== 200) { var e = new Error("v10 HTTP " + r.status); e.status = r.status; throw e; }
   var body = JSON.parse(await r.text());
   var res = body && body.quoteSummary && body.quoteSummary.result && body.quoteSummary.result[0];
   if (!res) return null;
-  var row = (res.financialData) ? finDataRow(res.financialData) : { tp: null, tpLo: null, tpHi: null, tpN: null, rec: null, gRev: null, gEps: null, mOp: null, roe: null, de: null };
+  var row = (res.financialData) ? finDataRow(res.financialData, res.defaultKeyStatistics) : { tp: null, tpLo: null, tpHi: null, tpN: null, rec: null, gRev: null, gEps: null, mOp: null, roe: null, de: null, po: null, fcf: null };
   var cal = calRow(res.calendarEvents);
   row.nextRes = cal.nextRes;
   row.surp = cal.surp;
@@ -173,8 +182,9 @@ async function fetchTargets(symbols, sess, opts) {
       var row = await finDataFor(sym, sess);
       // v4.1.0 : une ligne SANS objectif mais avec résultats (nextRes/surp) est conservée —
       // le fil « résultats financiers » ne doit pas disparaître quand les objectifs manquent ;
-      // le compteur `got` (couverture tpUpdated) ne compte toujours QUE les objectifs.
-      if (row && (row.tp != null || row.nextRes != null || row.surp != null)) {
+      // v9.7 : idem pour les fondamentaux auto (po/fcf) — le compteur `got` (couverture
+      // tpUpdated) ne compte toujours QUE les objectifs.
+      if (row && (row.tp != null || row.nextRes != null || row.surp != null || row.po != null || row.fcf != null)) {
         rows[sym] = row;
         if (row.tp != null) got++;
       }
@@ -226,7 +236,9 @@ function mergeTargets(q, targets) {
 // derniers objectifs CONNUS pour les lignes qui n'en ont pas (champ tpDate = âge réel, affiché
 // par l'UI ; tpUpdated reste posé uniquement par une collecte fraîche → le run suivant
 // réessaie toujours Yahoo pour rafraîchir, le cache ne masque jamais la panne).
-var TGT_CACHE_FIELDS = ["tp", "tpLo", "tpHi", "tpN", "rec", "gRev", "gEps", "mOp", "roe", "de", "nextRes", "surp"];
+// v9.7 : po (payout auto, fraction 0-1) et fcf (free cashflow, devise du titre) voyagent dans le
+// MÊME cache — un 429 Yahoo en rafale ne vide pas plus les fondamentaux auto que les objectifs.
+var TGT_CACHE_FIELDS = ["tp", "tpLo", "tpHi", "tpN", "rec", "gRev", "gEps", "mOp", "roe", "de", "nextRes", "surp", "po", "fcf"];
 function tgtCachePath() { return path.join(__dirname, "..", "targets-cache.json"); }
 function loadTgtCache(p) {
   try {
@@ -661,7 +673,8 @@ async function main() {
       prev.list.forEach(function (e) {
         if (e.tp != null) {
           // v4.1.0 : les résultats financiers (nextRes/surp) voyagent avec les objectifs
-          carried.rows[e.y] = { tp: e.tp, tpLo: e.tpLo, tpHi: e.tpHi, tpN: e.tpN, rec: e.rec, gRev: e.gRev, gEps: e.gEps, mOp: e.mOp, roe: e.roe, de: e.de, nextRes: e.nextRes != null ? e.nextRes : null, surp: e.surp != null ? e.surp : null };
+          // v9.7 : les fondamentaux auto (po/fcf) aussi
+          carried.rows[e.y] = { tp: e.tp, tpLo: e.tpLo, tpHi: e.tpHi, tpN: e.tpN, rec: e.rec, gRev: e.gRev, gEps: e.gEps, mOp: e.mOp, roe: e.roe, de: e.de, nextRes: e.nextRes != null ? e.nextRes : null, surp: e.surp != null ? e.surp : null, po: e.po != null ? e.po : null, fcf: e.fcf != null ? e.fcf : null };
           carried.got++;
         }
       });

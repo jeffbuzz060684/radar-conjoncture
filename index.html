@@ -214,7 +214,7 @@
 <header>
   <div class="hrow">
     <h1>📡 Radar <span>Conjoncture</span></h1>
-    <span class="badge">🔄 Maj auto quotidienne · <b>v9.6</b></span>
+    <span class="badge">🔄 Maj auto quotidienne · <b>v9.7</b></span>
   </div>
   <div class="hrow" style="margin-top:6px">
     <span class="chip" id="dataChip">—</span>
@@ -2434,8 +2434,21 @@ function renderLt(q) {
     scr.forEach(function (r) { scrY[r.y] = r; });
     wl.forEach(function (w) { wlY[w.y] = w; });
     var liveN = {}; q.list.forEach(function (e) { liveN[e.y] = e.n; });
+    // v9.7 : fondamentaux AUTO (Yahoo, collectés par le bot avec les objectifs — po/fcf dans
+    // les lignes du relevé) : sous-ligne 🔄 par valeur, INDICATIVE. Les valeurs vérifiées à la
+    // main ci-dessus restent LA référence des chips — l'auto sert à voir ce qui a bougé depuis.
+    var liveF = {}; q.list.forEach(function (e) { liveF[e.y] = e; });
+    var autoLineOf = function (y) {
+      var af = liveF[y] || {}, bits = [];
+      if (af.roe != null) bits.push("ROE " + cacFr(af.roe * 100, 1) + " %");
+      if (af.gRev != null) bits.push("croiss. CA " + (af.gRev > 0 ? "+" : "") + cacFr(af.gRev * 100, 1) + " %");
+      if (af.po != null) bits.push("payout " + cacFr(af.po * 100, 0) + " %");
+      if (af.fcf != null) bits.push("FCF " + cacFr(af.fcf / 1e9, 1) + " Md€");
+      if (!bits.length) return "";
+      return ' <span style="display:block;margin-top:2px;font-size:11px;color:var(--mut);white-space:normal">🔄 auto Yahoo (relevé du ' + esc(String(q.updated || "").slice(0, 10)) + ") : " + esc(bits.join(" · ")) + " — indicatif, jamais vérifié à la main</span>";
+    };
     h.push('<div style="font-weight:600;font-size:13px;margin:14px 0 4px">🔍 Fondamentaux vérifiés à la main — ce que le relevé ne mesure pas</div>');
-    h.push('<div class="mut" style="font-size:12px;line-height:1.5;margin-bottom:6px;white-space:normal">ROIC réel, croissance, payout, FCF, dette : vérifiés le <b>' + esc(String(FUND.updated)) + '</b> sur les publications 2025 (résultats annuels, dividendes, ratios réglementaires) — MAJ manuelle, jamais automatique. Chip 🔍 n/m = n métriques au vert sur m vérifiées (ROIC ≥ 10 % · croissance &gt; 0 · payout ≤ 70 % · FCF &gt; 0). Ces chiffres <b>complètent</b> le screen (ils valident ou tempèrent le proxy ROE ≥ 12 %), ils ne <b>reclassent</b> jamais.</div>');
+    h.push('<div class="mut" style="font-size:12px;line-height:1.5;margin-bottom:6px;white-space:normal">ROIC réel, croissance, payout, FCF, dette : vérifiés le <b>' + esc(String(FUND.updated)) + '</b> sur les publications 2025 (résultats annuels, dividendes, ratios réglementaires) — c\'est LA référence. Chip 🔍 n/m = n métriques au vert sur m vérifiées (ROIC ≥ 10 % · croissance &gt; 0 · payout ≤ 70 % · FCF &gt; 0). Ces chiffres <b>complètent</b> le screen (ils valident ou tempèrent le proxy ROE ≥ 12 %), ils ne <b>reclassent</b> jamais. Sous chaque ligne, un relevé <b>🔄 auto Yahoo</b> (ROE, croissance du CA, payout, FCF) rafraîchi par le bot à chaque collecte d\'objectifs — indicatif, là pour repérer ce qui a bougé depuis la vérification manuelle.</div>');
     var fKeys = [];
     for (var fk in FUND.rows) if (Object.prototype.hasOwnProperty.call(FUND.rows, fk)) fKeys.push(fk);
     for (var fi = 0; fi < fKeys.length; fi++) {
@@ -2456,7 +2469,7 @@ function renderLt(q) {
         (f.payout != null ? "payout " + cacFr(f.payout, f.payout % 1 ? 1 : 0) + " %" + (f.payoutK ? " (" + esc(f.payoutK) + ")" : "") + " · " : "") +
         (f.fcf != null ? "FCF " + cacFr(f.fcf, f.fcf < 1 ? 3 : 1) + " Md€" + (f.fcfK ? " (" + esc(f.fcfK) + ")" : "") + " · " : "") +
         (f.dette ? "dette : " + esc(f.dette) + " · " : "") +
-        esc(f.txt || "") + " · <span class=\"mut\">" + seat + "</span></div></div>" +
+        esc(f.txt || "") + " · <span class=\"mut\">" + seat + "</span>" + autoLineOf(fy) + "</div></div>" +
         '<div class="csc ' + (fTot && fOk === fTot ? "good" : "mid") + '"><b>' + (fTot ? fOk + "/" + fTot : "—") + "</b><small>🔍</small></div>" +
         "</div>"
       );
@@ -2484,7 +2497,8 @@ function renderLt(q) {
         (lv.pb != null ? " · P/B " + cacFr(lv.pb, 2) + (lv.pb < 1 ? " (sous la valeur comptable)" : "") : "") +
         (lv.dY != null ? " · rend. " + cacFr(lv.dY, 1) + " %" : "") +
         " · distribution : " + esc(b.dist || "—") +
-        (b.extra ? " · " + esc(b.extra) : "") + "</div></div>" +
+        (b.extra ? " · " + esc(b.extra) : "") +
+        (lv.po != null && b.payout == null ? " · payout auto " + cacFr(lv.po * 100, 0) + " % (Yahoo, indicatif)" : "") + "</div></div>" +
         '<div class="csc ' + (b.rote != null && b.rote >= 12 ? "good" : "mid") + '"><b>' + (b.rote != null ? cacFr(b.rote, 1) : "—") + "</b><small>ROTE %</small></div>" +
         '<div class="cpx"><div class="p">' + (lv.px != null ? cacFr(lv.px, 2) + " €" : "—") + "</div></div>" +
         "</div>"
@@ -2492,7 +2506,7 @@ function renderLt(q) {
     }
     h.push('<div class="mut" style="font-size:11px;line-height:1.5;margin-top:4px;white-space:normal">Sources : communiqués de presse officiels (invest.bnpparibas.com, societegenerale.com, presse.credit-agricole.com, axa.com) — T3/9M 2026. Pas de « zone d\u2019achat » mécanique ici : on achète une banque sur sa décote P/B ET sa capacité à distribuer (payout, rachats), pas sur un PER.</div>');
   }
-  h.push('<div class="mut" style="font-size:11px;line-height:1.5;margin-top:8px;white-space:normal">⚠️ Heuristique de tri jamais validée sur historique indépendant — pas un conseil. ROIC réel, croissance, payout et FCF : section 🔍 ci-dessus (vérifiés à la main, MAJ manuelle aux publications). Banques/assurances : grille 🏦 dédiée, pas ce screen.</div>');
+  h.push('<div class="mut" style="font-size:11px;line-height:1.5;margin-top:8px;white-space:normal">⚠️ Heuristique de tri jamais validée sur historique indépendant — pas un conseil. ROIC réel, croissance, payout et FCF : section 🔍 ci-dessus (référence vérifiée à la main + relevé 🔄 auto Yahoo rafraîchi par le bot). Banques/assurances : grille 🏦 dédiée, pas ce screen.</div>');
   body.innerHTML = h.join("");
   card.style.display = "";
 }

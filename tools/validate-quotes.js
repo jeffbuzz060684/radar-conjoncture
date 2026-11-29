@@ -59,7 +59,7 @@ if (q) {
     if (seenQ[r.y]) fail(w + "doublon ticker " + r.y);
     seenQ[r.y] = true;
     if (!isFinite(r.px) || r.px <= 0) fail(w + "px invalide : " + r.px);
-    ["chg", "per", "fper", "dY", "pb", "cap", "tp", "tpLo", "tpHi", "tpN", "gRev", "gEps", "mOp", "roe", "de", "w52lo", "w52hi"].forEach(function (k) {
+    ["chg", "per", "fper", "dY", "pb", "cap", "tp", "tpLo", "tpHi", "tpN", "gRev", "gEps", "mOp", "roe", "de", "w52lo", "w52hi", "po", "fcf"].forEach(function (k) {
       if (r[k] !== null && r[k] !== undefined && !isFinite(r[k])) fail(w + k + " invalide : " + r[k]);
     });
     if (r.w52lo != null && r.w52lo <= 0) fail(w + "plus bas 52 s. non positif : " + r.w52lo);
