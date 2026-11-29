@@ -214,7 +214,7 @@
 <header>
   <div class="hrow">
     <h1>📡 Radar <span>Conjoncture</span></h1>
-    <span class="badge">🔄 Maj auto quotidienne · <b>v9.4</b></span>
+    <span class="badge">🔄 Maj auto quotidienne · <b>v9.5</b></span>
   </div>
   <div class="hrow" style="margin-top:6px">
     <span class="chip" id="dataChip">—</span>
@@ -2369,7 +2369,7 @@ function renderLt(q) {
   var scr = CAC.ltScreen(q.list), wl = CAC.ltWatchlist(q.list);
   var h = [];
   h.push('<div class="mut" style="font-size:12px;line-height:1.5;margin-bottom:8px;white-space:normal">' +
-    'Qualité à prix raisonnable, chiffres du relevé : <b>cap ≥ 1 Md €</b> · <b>ROE ≥ 12 %</b> (proxy ROIC ≥ 10 %) · <b>marge op. ≥ médiane de référence</b> (secteur si ≥ 3 valeurs, sinon SBF coté) · <b>dette/CP ≤ 100 %</b> · <b>PER 8-25</b> (&lt; 8 = cyclique en pic, &gt; 25 = croissance surpayée) · <b>rendement 1-6 %</b> vs rendement 1-6 % (0 = pas un dividende, &gt; 6 % = zone yield trap). Banques et assurances exclues : le levier est leur métier (grille ROTE/CET1 dédiée). Score /100 = qualité 40 + prix 35 + momentum 25 (position 52 s., 100 = au plus haut). Chaque ligne porte deux ancres : son <b>plafond PER 25</b> (le cours auquel elle sort du cadre — au-dessous, la marge de sécurité) et sa <b>ligne de renfort à −20 %</b> du cours. Prix indicatifs, trailing.</div>');
+    'Qualité à prix raisonnable, chiffres du relevé : <b>cap ≥ 1 Md €</b> · <b>ROE ≥ 12 %</b> (proxy ROIC ≥ 10 %) · <b>marge op. ≥ médiane de référence</b> (secteur si ≥ 3 valeurs, sinon SBF coté) · <b>dette/CP ≤ 100 %</b> · <b>PER 8-25</b> (&lt; 8 = cyclique en pic, &gt; 25 = croissance surpayée) · <b>rendement 1-6 %</b> (0 = pas un dividende, &gt; 6 % = zone yield trap). Banques et assurances exclues : le levier est leur métier (grille ROTE/CET1 dédiée). Score /100 = qualité 40 + prix 35 + momentum 25 (position 52 s., 100 = au plus haut). Chaque ligne porte deux ancres : son <b>plafond PER 25</b> (le cours auquel elle sort du cadre — au-dessous, la marge de sécurité) et son <b>plancher 52 s.</b> (le plus bas de l’année — le prix où le marché a déjà accepté cette valeur, propre à sa volatilité réelle). Prix indicatifs, trailing.</div>');
   if (scr.length) {
     h.push('<div style="font-weight:600;font-size:13px;margin:6px 0 4px">' + scr.length + ' valeur' + (scr.length > 1 ? 's' : '') + ' passent les 6 critères — classées par opportunité</div>');
     for (var i = 0; i < scr.length; i++) {
@@ -2384,7 +2384,7 @@ function renderLt(q) {
         (r.sc && r.sc.ref != null ? " · marge " + (r.mOp != null ? cacFr(r.mOp * 100, 1) : "—") + " % vs réf. " + cacFr(r.sc.ref, 1) + " %" : "") +
         (r.sc && r.sc.pos52 != null ? " · pos. 52 s. " + cacFr(r.sc.pos52, 0) + "/100" : "") +
         (r.zone != null ? " · plafond PER 25 <b>" + cacFr(r.zone, 2) + " €</b> (marge +" + cacFr(r.zonePct, 0) + " %)" : "") +
-        (r.renfort != null ? " · renfort −20 % " + cacFr(r.renfort, 2) + " €" : "") + "</div></div>" +
+        (r.plancher != null ? " · plancher 52 s. " + cacFr(r.plancher, 2) + " € (" + cacFr(r.plancherPct, 1) + " %)" : "") + "</div></div>" +
         '<div class="csc good"><b>' + (r.score != null ? r.score : "—") + "</b><small>🎯</small></div>" +
         '<div class="cpx"><div class="p">' + (r.px != null ? cacFr(r.px, 2) + " €" : "—") + "</div></div>" +
         "</div>"
@@ -2405,7 +2405,7 @@ function renderLt(q) {
         '<div class="cn2" style="white-space:normal">PER ' + (w.per != null ? cacFr(w.per, 1) : "—") + " · rend. " + (w.dY != null ? cacFr(w.dY, 1) + " %" : "—") +
         " · ROE " + (w.roe != null ? cacFr(w.roe * 100, 0) + " %" : "—") +
         (w.zonePct != null ? " · décote à la zone : " + cacFr(w.zonePct, 1) + " %" : "") +
-        (w.renfort != null ? " · renfort −20 % " + cacFr(w.renfort, 2) + " €" : "") + "</div></div>" +
+        (w.plancher != null ? " · plancher 52 s. " + cacFr(w.plancher, 2) + " € (" + cacFr(w.plancherPct, 1) + " %)" : "") + "</div></div>" +
         '<div class="csc mid"><b>' + (w.zone != null ? cacFr(w.zone, 0) : "—") + "</b><small>zone €</small></div>" +
         '<div class="cpx"><div class="p">' + (w.px != null ? cacFr(w.px, 2) + " €" : "—") + "</div></div>" +
         "</div>"
