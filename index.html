@@ -214,7 +214,7 @@
 <header>
   <div class="hrow">
     <h1>📡 Radar <span>Conjoncture</span></h1>
-    <span class="badge">🔄 Maj auto quotidienne · <b>v9.5</b></span>
+    <span class="badge">🔄 Maj auto quotidienne · <b>v9.6</b></span>
   </div>
   <div class="hrow" style="margin-top:6px">
     <span class="chip" id="dataChip">—</span>
@@ -460,6 +460,7 @@
 <script src="vehicles.js"></script>
 <script src="logic.js"></script>
 <script src="cac.js"></script>
+<script src="fundamentals.js"></script>
 <script>
 (function () {
 "use strict";
@@ -2367,6 +2368,18 @@ function renderLt(q) {
   if (!card || !body) return;
   if (typeof CAC === "undefined" || typeof CAC.ltScreen !== "function" || typeof CAC.ltWatchlist !== "function" || !q || !q.list || !q.list.length) { card.style.display = "none"; return; }
   var scr = CAC.ltScreen(q.list), wl = CAC.ltWatchlist(q.list);
+  // v9.6 : fondamentaux vérifiés à la main (fundamentals.js) — chip par ligne : n métriques au vert
+  // sur m vérifiées (ROIC ≥ 10 %, croissance > 0, payout ≤ 70 %, FCF > 0). Complète, ne reclasse pas.
+  var fndChip = function (y) {
+    if (typeof FUND === "undefined" || !FUND || !FUND.rows || !FUND.rows[y]) return "";
+    var f = FUND.rows[y], tot = 0, ok = 0;
+    if (f.roic != null) { tot++; if (f.roic >= 10) ok++; }
+    if (f.croiss != null) { tot++; if (f.croiss > 0) ok++; }
+    if (f.payout != null) { tot++; if (f.payout <= 70) ok++; }
+    if (f.fcf != null) { tot++; if (f.fcf > 0) ok++; }
+    if (!tot) return " · <span class=\"mut\">🔍 fond. vérifiés</span>";
+    return " · <span class=\"" + (ok === tot ? "up" : "mut") + "\" style=\"font-weight:600\">🔍 " + ok + "/" + tot + " fond.</span>";
+  };
   var h = [];
   h.push('<div class="mut" style="font-size:12px;line-height:1.5;margin-bottom:8px;white-space:normal">' +
     'Qualité à prix raisonnable, chiffres du relevé : <b>cap ≥ 1 Md €</b> · <b>ROE ≥ 12 %</b> (proxy ROIC ≥ 10 %) · <b>marge op. ≥ médiane de référence</b> (secteur si ≥ 3 valeurs, sinon SBF coté) · <b>dette/CP ≤ 100 %</b> · <b>PER 8-25</b> (&lt; 8 = cyclique en pic, &gt; 25 = croissance surpayée) · <b>rendement 1-6 %</b> (0 = pas un dividende, &gt; 6 % = zone yield trap). Banques et assurances exclues : le levier est leur métier (grille ROTE/CET1 dédiée). Score /100 = qualité 40 + prix 35 + momentum 25 (position 52 s., 100 = au plus haut). Chaque ligne porte deux ancres : son <b>plafond PER 25</b> (le cours auquel elle sort du cadre — au-dessous, la marge de sécurité) et son <b>plancher 52 s.</b> (le plus bas de l’année — le prix où le marché a déjà accepté cette valeur, propre à sa volatilité réelle). Prix indicatifs, trailing.</div>');
@@ -2384,7 +2397,8 @@ function renderLt(q) {
         (r.sc && r.sc.ref != null ? " · marge " + (r.mOp != null ? cacFr(r.mOp * 100, 1) : "—") + " % vs réf. " + cacFr(r.sc.ref, 1) + " %" : "") +
         (r.sc && r.sc.pos52 != null ? " · pos. 52 s. " + cacFr(r.sc.pos52, 0) + "/100" : "") +
         (r.zone != null ? " · plafond PER 25 <b>" + cacFr(r.zone, 2) + " €</b> (marge +" + cacFr(r.zonePct, 0) + " %)" : "") +
-        (r.plancher != null ? " · plancher 52 s. " + cacFr(r.plancher, 2) + " € (" + cacFr(r.plancherPct, 1) + " %)" : "") + "</div></div>" +
+        (r.plancher != null ? " · plancher 52 s. " + cacFr(r.plancher, 2) + " € (" + cacFr(r.plancherPct, 1) + " %)" : "") +
+        fndChip(r.y) + "</div></div>" +
         '<div class="csc good"><b>' + (r.score != null ? r.score : "—") + "</b><small>🎯</small></div>" +
         '<div class="cpx"><div class="p">' + (r.px != null ? cacFr(r.px, 2) + " €" : "—") + "</div></div>" +
         "</div>"
@@ -2405,14 +2419,80 @@ function renderLt(q) {
         '<div class="cn2" style="white-space:normal">PER ' + (w.per != null ? cacFr(w.per, 1) : "—") + " · rend. " + (w.dY != null ? cacFr(w.dY, 1) + " %" : "—") +
         " · ROE " + (w.roe != null ? cacFr(w.roe * 100, 0) + " %" : "—") +
         (w.zonePct != null ? " · décote à la zone : " + cacFr(w.zonePct, 1) + " %" : "") +
-        (w.plancher != null ? " · plancher 52 s. " + cacFr(w.plancher, 2) + " € (" + cacFr(w.plancherPct, 1) + " %)" : "") + "</div></div>" +
+        (w.plancher != null ? " · plancher 52 s. " + cacFr(w.plancher, 2) + " € (" + cacFr(w.plancherPct, 1) + " %)" : "") +
+        fndChip(w.y) + "</div></div>" +
         '<div class="csc mid"><b>' + (w.zone != null ? cacFr(w.zone, 0) : "—") + "</b><small>zone €</small></div>" +
         '<div class="cpx"><div class="p">' + (w.px != null ? cacFr(w.px, 2) + " €" : "—") + "</div></div>" +
         "</div>"
       );
     }
   }
-  h.push('<div class="mut" style="font-size:11px;line-height:1.5;margin-top:8px;white-space:normal">⚠️ Heuristique de tri jamais validée sur historique indépendant — pas un conseil. Le relevé ne contient ni ROIC réel, ni croissance 3 ans, ni payout, ni FCF : à vérifier dans les rapports annuels avant tout ordre sur les finalistes. Banques/assurances : grille ROTE/CET1/P-B dédiée, pas ce screen.</div>');
+  // v9.6 — section 🔍 : fondamentaux vérifiés à la main (les métriques absentes du relevé).
+  // Parcours TOUTES les lignes de FUND (stables) et marque où chacune siège au relevé du jour.
+  if (typeof FUND !== "undefined" && FUND && FUND.rows) {
+    var scrY = {}, wlY = {};
+    scr.forEach(function (r) { scrY[r.y] = r; });
+    wl.forEach(function (w) { wlY[w.y] = w; });
+    var liveN = {}; q.list.forEach(function (e) { liveN[e.y] = e.n; });
+    h.push('<div style="font-weight:600;font-size:13px;margin:14px 0 4px">🔍 Fondamentaux vérifiés à la main — ce que le relevé ne mesure pas</div>');
+    h.push('<div class="mut" style="font-size:12px;line-height:1.5;margin-bottom:6px;white-space:normal">ROIC réel, croissance, payout, FCF, dette : vérifiés le <b>' + esc(String(FUND.updated)) + '</b> sur les publications 2025 (résultats annuels, dividendes, ratios réglementaires) — MAJ manuelle, jamais automatique. Chip 🔍 n/m = n métriques au vert sur m vérifiées (ROIC ≥ 10 % · croissance &gt; 0 · payout ≤ 70 % · FCF &gt; 0). Ces chiffres <b>complètent</b> le screen (ils valident ou tempèrent le proxy ROE ≥ 12 %), ils ne <b>reclassent</b> jamais.</div>');
+    var fKeys = [];
+    for (var fk in FUND.rows) if (Object.prototype.hasOwnProperty.call(FUND.rows, fk)) fKeys.push(fk);
+    for (var fi = 0; fi < fKeys.length; fi++) {
+      var fy = fKeys[fi], f = FUND.rows[fy];
+      var seat = scrY[fy] ? "🎯 screen" : (wlY[fy] ? "👀 watchlist" : (liveN[fy] ? "· relevé du jour" : "hors classement du jour"));
+      var fTot = 0, fOk = 0;
+      if (f.roic != null) { fTot++; if (f.roic >= 10) fOk++; }
+      if (f.croiss != null) { fTot++; if (f.croiss > 0) fOk++; }
+      if (f.payout != null) { fTot++; if (f.payout <= 70) fOk++; }
+      if (f.fcf != null) { fTot++; if (f.fcf > 0) fOk++; }
+      h.push(
+        '<div class="crow">' +
+        '<div class="crk">' + (fTot ? (fOk === fTot ? "✅" : "⚠️") : "🔍") + "</div>" +
+        '<div class="cnm"><div class="cn1">' + esc(liveN[fy] || f.n || fy) + ' <span class="mn">' + esc(String(fy).replace(".PA", "")) + "</span></div>" +
+        '<div class="cn2" style="white-space:normal">' +
+        (f.roic != null ? cacFr(f.roic, 1) + " % ROIC" + (f.roicK ? " (" + esc(f.roicK) + ")" : "") + " · " : "") +
+        (f.croiss != null ? (f.croiss > 0 ? "+" : "") + cacFr(f.croiss, 1) + " % croissance" + (f.croissK ? " (" + esc(f.croissK) + ")" : "") + " · " : "") +
+        (f.payout != null ? "payout " + cacFr(f.payout, f.payout % 1 ? 1 : 0) + " %" + (f.payoutK ? " (" + esc(f.payoutK) + ")" : "") + " · " : "") +
+        (f.fcf != null ? "FCF " + cacFr(f.fcf, f.fcf < 1 ? 3 : 1) + " Md€" + (f.fcfK ? " (" + esc(f.fcfK) + ")" : "") + " · " : "") +
+        (f.dette ? "dette : " + esc(f.dette) + " · " : "") +
+        esc(f.txt || "") + " · <span class=\"mut\">" + seat + "</span></div></div>" +
+        '<div class="csc ' + (fTot && fOk === fTot ? "good" : "mid") + '"><b>' + (fTot ? fOk + "/" + fTot : "—") + "</b><small>🔍</small></div>" +
+        "</div>"
+      );
+    }
+    h.push('<div class="mut" style="font-size:11px;line-height:1.5;margin-top:4px;white-space:normal">Sources : publications officielles des sociétés (résultats annuels 2025, communiqués dividende) et reprises sourcées (zonebourse, communiqués de presse). Lignes sans ROIC chiffré : métrique non publiée telle quelle ou non pertinente (SIIC, ROCE maison) — le reste du profil reste vérifié. Données figées au ' + esc(String(FUND.updated)) + " : à re-vérifier aux prochaines publications.</div>");
+  }
+  // v9.6 — section 🏦 : grille banques & assurance (exclues du screen : le levier est leur métier)
+  if (typeof FUND !== "undefined" && FUND && FUND.banks) {
+    var liveB = {}; q.list.forEach(function (e) { liveB[e.y] = e; });
+    h.push('<div style="font-weight:600;font-size:13px;margin:14px 0 4px">🏦 Banques &amp; assurance — grille ROTE / CET1 / P-B dédiée</div>');
+    h.push('<div class="mut" style="font-size:12px;line-height:1.5;margin-bottom:6px;white-space:normal">ROTE ≥ 12 % = créateur de valeur au-dessus du coût du capital · CET1 vs exigence SREP = marge de sécurité réglementaire · P/B = prix payé pour 1 € de fonds propres (&lt; 1 = sous la valeur comptable). P/B et rendement : relevé du jour ; ROTE/CET1/SREP : publications T3/9M 2026, vérifiées le ' + esc(String(FUND.updated)) + ".</div>");
+    var bKeys = [];
+    for (var bk in FUND.banks) if (Object.prototype.hasOwnProperty.call(FUND.banks, bk)) bKeys.push(bk);
+    for (var bi = 0; bi < bKeys.length; bi++) {
+      var by = bKeys[bi], b = FUND.banks[by], lv = liveB[by] || {};
+      h.push(
+        '<div class="crow">' +
+        '<div class="crk">🏦</div>' +
+        '<div class="cnm"><div class="cn1">' + esc(lv.n || by) + ' <span class="mn">' + esc(String(by).replace(".PA", "")) + "</span></div>" +
+        '<div class="cn2" style="white-space:normal">' +
+        (b.rote != null ? "ROTE <b>" + cacFr(b.rote, 1) + " %</b>" + (b.roteK ? " (" + esc(b.roteK) + ")" : "") + " · " : (b.roteK ? esc(b.roteK) + " · " : "")) +
+        (b.cet1 != null ? "CET1 <b>" + cacFr(b.cet1, 1) + " %</b>" : "") +
+        (b.ref ? " vs " + esc(b.ref) : "") +
+        (b.marge ? " (marge " + esc(b.marge) + ")" : "") +
+        (lv.pb != null ? " · P/B " + cacFr(lv.pb, 2) + (lv.pb < 1 ? " (sous la valeur comptable)" : "") : "") +
+        (lv.dY != null ? " · rend. " + cacFr(lv.dY, 1) + " %" : "") +
+        " · distribution : " + esc(b.dist || "—") +
+        (b.extra ? " · " + esc(b.extra) : "") + "</div></div>" +
+        '<div class="csc ' + (b.rote != null && b.rote >= 12 ? "good" : "mid") + '"><b>' + (b.rote != null ? cacFr(b.rote, 1) : "—") + "</b><small>ROTE %</small></div>" +
+        '<div class="cpx"><div class="p">' + (lv.px != null ? cacFr(lv.px, 2) + " €" : "—") + "</div></div>" +
+        "</div>"
+      );
+    }
+    h.push('<div class="mut" style="font-size:11px;line-height:1.5;margin-top:4px;white-space:normal">Sources : communiqués de presse officiels (invest.bnpparibas.com, societegenerale.com, presse.credit-agricole.com, axa.com) — T3/9M 2026. Pas de « zone d\u2019achat » mécanique ici : on achète une banque sur sa décote P/B ET sa capacité à distribuer (payout, rachats), pas sur un PER.</div>');
+  }
+  h.push('<div class="mut" style="font-size:11px;line-height:1.5;margin-top:8px;white-space:normal">⚠️ Heuristique de tri jamais validée sur historique indépendant — pas un conseil. ROIC réel, croissance, payout et FCF : section 🔍 ci-dessus (vérifiés à la main, MAJ manuelle aux publications). Banques/assurances : grille 🏦 dédiée, pas ce screen.</div>');
   body.innerHTML = h.join("");
   card.style.display = "";
 }
@@ -2517,7 +2597,8 @@ function cacDetailHtml(e, i) {
   if (e.tp != null)
     g.push("🎯 Consensus : objectif <b>" + cacFr(e.tp, 2) + " €</b> (" + cacPct(e.upX) + ")" +
       (e.tpN != null ? " · " + e.tpN + " analyste" + (e.tpN > 1 ? "s" : "") : "") +
-      (CAC_REC[e.rec] ? " · " + CAC_REC[e.rec] : ""));
+      (CAC_REC[e.rec] ? " · " + CAC_REC[e.rec] : "") +
+      (e.tpDate != null ? " · <i>objectifs du " + (cacIsoDm(String(e.tpDate).slice(0, 10)) || "—") + " (dernier relevé Yahoo accessible — cache)</i>" : ""));
   if (e.nextRes != null || e.surp != null)
     g.push("📅 Résultats : " + (e.nextRes != null ? "prochaine publication le <b>" + (cacIsoDm(e.nextRes) || "—") + "</b>" : "prochaine publication non communiquée") +
       (e.surp != null ? " · surprise EPS <b>" + (e.surp > 0 ? '<span class="up">✅ +' : (e.surp < 0 ? '<span class="dn">❌ ' : "")) + cacFr(e.surp, 1) + " %" + (e.surp !== 0 ? "</span>" : "") + "</b> (moyenne des derniers trimestres)" : ""));
