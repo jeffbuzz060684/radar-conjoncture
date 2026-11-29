@@ -458,8 +458,29 @@ var CAC = (function () {
   }
 
   // le screen : les lignes qui passent les 6 critères, triées par score d'opportunité desc
+  // v9.4 : ancres de prix communes à TOUTES les lignes (screen + watchlist) :
+  //  - zone  = plafond PER 25 : le cours auquel la valeur atteint la borne HAUTE du cadre
+  //    (pour une ligne du screen, cours < zone → marge de sécurité ; pour une ligne premium,
+  //    cours > zone → décote nécessaire pour RENTRER dans le cadre) ;
+  //  - zonePct = écart signé du cours à ce plafond, en % ;
+  //  - renfort = cours × 0,8 : la ligne de renfort à -20 % sous le cours (règle simple, affichée telle quelle).
+  // Prix indicatifs, trailing (le PER bouge avec le cours et les résultats).
+  function ltZones(px, per) {
+    if (!isNum(px) || !(px > 0) || !isNum(per) || !(per > 0)) return { zone: null, zonePct: null, renfort: null };
+    var z = Math.round(px * 25 / per * 100) / 100;
+    return {
+      zone: z,
+      zonePct: Math.round((z / px - 1) * 1000) / 10,
+      renfort: Math.round(px * 0.8 * 100) / 100
+    };
+  }
+
   function ltScreen(list) {
     var rows = ltEval(list).filter(function (r) { return r.ok; });
+    for (var i = 0; i < rows.length; i++) {
+      var zz = ltZones(rows[i].px, rows[i].per);   // v9.4 : plafond PER 25 + renfort -20 % sur CHAQUE ligne
+      rows[i].zone = zz.zone; rows[i].zonePct = zz.zonePct; rows[i].renfort = zz.renfort;
+    }
     rows.sort(function (a, b) {
       var d = (b.score != null ? b.score : -1) - (a.score != null ? a.score : -1);
       if (d !== 0) return d;
@@ -488,10 +509,13 @@ var CAC = (function () {
       rows.push({
         n: e.n, mn: e.mn, g: e.g, sec: e.sec, px: e.px, per: e.per, dY: e.dY, roe: q.roe, mOp: q.mOp, de: q.de,
         zone: (isNum(e.px) && e.px > 0) ? Math.round(e.px * 25 / e.per * 100) / 100 : null,
+        zonePct: null, renfort: null,   // v9.4 : remplis juste après (plafond PER 25 + renfort -20 %)
         score: null
       });
     }
     for (var j = 0; j < rows.length; j++) {
+      var zz = ltZones(rows[j].px, rows[j].per);   // v9.4 : plafond PER 25 + renfort -20 % sur CHAQUE ligne
+      rows[j].zonePct = zz.zonePct; rows[j].renfort = zz.renfort;
       var sc = ltScore(list.filter(function (e) { return e && e.n === rows[j].n; })[0] || null, refs);
       rows[j].score = sc ? sc.total : null;
     }
@@ -504,7 +528,7 @@ var CAC = (function () {
     valScores: valScores, oppScores: oppScores, upXOf: upXOf, consPct: consPct,
     cacScores: cacScores, cacFilter: cacFilter, cacSort: cacSort, macroState: macroState,
     pipeline: pipeline, ltRefs: ltRefs, ltScore: ltScore, ltEval: ltEval,
-    ltScreen: ltScreen, ltWatchlist: ltWatchlist
+    ltScreen: ltScreen, ltWatchlist: ltWatchlist, ltZones: ltZones
   };
 })();
 if (typeof module !== "undefined" && module.exports) { module.exports = CAC; }
