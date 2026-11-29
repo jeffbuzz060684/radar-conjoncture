@@ -214,7 +214,7 @@
 <header>
   <div class="hrow">
     <h1>📡 Radar <span>Conjoncture</span></h1>
-    <span class="badge">🔄 Maj auto quotidienne · <b>v9.2</b></span>
+    <span class="badge">🔄 Maj auto quotidienne · <b>v9.3</b></span>
   </div>
   <div class="hrow" style="margin-top:6px">
     <span class="chip" id="dataChip">—</span>
@@ -434,6 +434,10 @@
     <div class="cacWarn" id="cacBanner" style="display:none"></div>
     <input id="cacQ" class="cacSearch" type="search" placeholder="Rechercher une valeur du classement…" autocomplete="off">
     <div id="cacList"><div class="empty">Cotes pas encore récupérées — le premier relevé arrive à l'ouverture en ligne.<br><button id="btnCacRetry" style="margin-top:10px;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:8px 14px;font-size:13px;cursor:pointer">Réessayer</button></div></div>
+    <div class="card" id="ltCard" style="display:none">
+      <h2>🎯 Screen long terme</h2>
+      <div id="ltBody"></div>
+    </div>
     <div class="card">
       <h2>🧮 Méthode</h2>
       <div class="mut" style="font-size:12px;line-height:1.5">
@@ -2353,6 +2357,62 @@ var CAC_VERD = {
 };
 var CAC_REC = { strong_buy: "fort achat", buy: "achat", hold: "conserver", underperform: "sous-perf.", sell: "vente" };
 
+// v9.3 : rendu du screen long terme « qualité à prix raisonnable » — 6 critères mesurables
+// sur le relevé (cap ≥ 1 Md, ROE ≥ 12 % proxy ROIC, marge op. ≥ médiane de référence, dette/CP
+// ≤ 100 %, PER 8-25, rendement 1-6 %) + watchlist premium (PER 25-40, zone d'accumulation à
+// PER 25). Les banques/assurances sont exclues par construction (levier = métier). Score
+// d'opportunité /100 : qualité 40 + prix 35 + momentum 25. Heuristique jamais validée : pas un conseil.
+function renderLt(q) {
+  var card = $("ltCard"), body = $("ltBody");
+  if (!card || !body) return;
+  if (typeof CAC === "undefined" || typeof CAC.ltScreen !== "function" || typeof CAC.ltWatchlist !== "function" || !q || !q.list || !q.list.length) { card.style.display = "none"; return; }
+  var scr = CAC.ltScreen(q.list), wl = CAC.ltWatchlist(q.list);
+  var h = [];
+  h.push('<div class="mut" style="font-size:12px;line-height:1.5;margin-bottom:8px;white-space:normal">' +
+    'Qualité à prix raisonnable, chiffres du relevé : <b>cap ≥ 1 Md €</b> · <b>ROE ≥ 12 %</b> (proxy ROIC ≥ 10 %) · <b>marge op. ≥ médiane de référence</b> (secteur si ≥ 3 valeurs, sinon SBF coté) · <b>dette/CP ≤ 100 %</b> · <b>PER 8-25</b> (&lt; 8 = cyclique en pic, &gt; 25 = croissance surpayée) · <b>rendement 1-6 %</b> (0 = pas un dividende, &gt; 6 % = zone yield trap). Banques et assurances exclues : le levier est leur métier (grille ROTE/CET1 dédiée). Score /100 = qualité 40 + prix 35 + momentum 25 (position 52 s., 100 = au plus haut).</div>');
+  if (scr.length) {
+    h.push('<div style="font-weight:600;font-size:13px;margin:6px 0 4px">' + scr.length + ' valeur' + (scr.length > 1 ? 's' : '') + ' passent les 6 critères — classées par opportunité</div>');
+    for (var i = 0; i < scr.length; i++) {
+      var r = scr[i], c = r.checks || {};
+      h.push(
+        '<div class="crow">' +
+        '<div class="crk">' + (i + 1) + "</div>" +
+        '<div class="cnm"><div class="cn1">' + esc(r.n) + ' <span class="mn">' + esc(r.mn || "") + "</span></div>" +
+        '<div class="cn2" style="white-space:normal">PER ' + (r.per != null ? cacFr(r.per, 1) : "—") + " · rend. " + (r.dY != null ? cacFr(r.dY, 1) + " %" : "—") +
+        " · ROE " + (r.roe != null ? cacFr(r.roe * 100, 0) + " %" : "—") +
+        " · dette/CP " + (r.de != null ? cacFr(r.de, 0) + " %" : "—") +
+        (r.sc && r.sc.ref != null ? " · marge " + (r.mOp != null ? cacFr(r.mOp * 100, 1) : "—") + " % vs réf. " + cacFr(r.sc.ref, 1) + " %" : "") +
+        (r.sc && r.sc.pos52 != null ? " · pos. 52 s. " + cacFr(r.sc.pos52, 0) + "/100" : "") + "</div></div>" +
+        '<div class="csc good"><b>' + (r.score != null ? r.score : "—") + "</b><small>🎯</small></div>" +
+        '<div class="cpx"><div class="p">' + (r.px != null ? cacFr(r.px, 2) + " €" : "—") + "</div></div>" +
+        "</div>"
+      );
+    }
+  } else {
+    h.push('<div class="empty">Aucune valeur ne passe les 6 critères sur ce relevé.</div>');
+  }
+  if (wl.length) {
+    h.push('<div style="font-weight:600;font-size:13px;margin:12px 0 4px">👀 Watchlist premium — qualité au-dessus du lot, prix au-dessus du PER 25</div>');
+    h.push('<div class="mut" style="font-size:12px;line-height:1.5;margin-bottom:6px;white-space:normal">Même qualité (ROE ≥ 12 %, marge vs référence, dette ≤ 250 %, rendement ≥ 0,8 %) mais PER entre 25 et 40 : pas un achat au prix du marché. Zone d\u2019accumulation = cours ramené à un PER 25 (indicatif, trailing).</div>');
+    for (var j = 0; j < wl.length; j++) {
+      var w = wl[j];
+      h.push(
+        '<div class="crow">' +
+        '<div class="crk">' + (j + 1) + "</div>" +
+        '<div class="cnm"><div class="cn1">' + esc(w.n) + ' <span class="mn">' + esc(w.mn || "") + "</span></div>" +
+        '<div class="cn2" style="white-space:normal">PER ' + (w.per != null ? cacFr(w.per, 1) : "—") + " · rend. " + (w.dY != null ? cacFr(w.dY, 1) + " %" : "—") +
+        " · ROE " + (w.roe != null ? cacFr(w.roe * 100, 0) + " %" : "—") + "</div></div>" +
+        '<div class="csc mid"><b>' + (w.zone != null ? cacFr(w.zone, 0) : "—") + "</b><small>zone €</small></div>" +
+        '<div class="cpx"><div class="p">' + (w.px != null ? cacFr(w.px, 2) + " €" : "—") + "</div></div>" +
+        "</div>"
+      );
+    }
+  }
+  h.push('<div class="mut" style="font-size:11px;line-height:1.5;margin-top:8px;white-space:normal">⚠️ Heuristique de tri jamais validée sur historique indépendant — pas un conseil. Le relevé ne contient ni ROIC réel, ni croissance 3 ans, ni payout, ni FCF : à vérifier dans les rapports annuels avant tout ordre sur les finalistes. Banques/assurances : grille ROTE/CET1/P-B dédiée, pas ce screen.</div>');
+  body.innerHTML = h.join("");
+  card.style.display = "";
+}
+
 function renderCacData(q) {
   if (typeof CAC === "undefined" || !CAC.pipeline) return;   // garde anti-skew : cac.js absent/périmé → onglet silencieux, jamais une page blanche
   if (!q || !q.list || !q.list.length) return;   // état d'attente déjà en place
@@ -2401,6 +2461,8 @@ function renderCacData(q) {
   if (q.ok === false) warns.push("⚠️ dernier relevé incomplet — les cotes affichées sont le dernier relevé valide.");
   var bw = $("cacBanner");
   if (warns.length) { bw.innerHTML = warns.join(" "); bw.style.display = ""; } else { bw.style.display = "none"; }
+  // v9.3 : screen long terme (garde interne → carte masquée si cac.js périmé)
+  renderLt(q);
   // recherche
   var query = cacState.query;
   if (query) rows = rows.filter(function (e) {
