@@ -370,8 +370,8 @@ t("fetch-daily: ne touche ni reserve ni paliersDone", fd.indexOf("reserve") === 
 // ---------- index.html, logic.js, sw.js, auto.js livrés ----------
 var html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 t("index.html: script auto.js référencé", html.indexOf('<script src="auto.js"></script>') !== -1);
-t("index.html: badge v9.2", html.indexOf("<b>v9.2</b>") !== -1 && html.indexOf("<b>v9.1</b>") === -1 && html.indexOf("<b>v8.2</b>") === -1 && html.indexOf("<b>v8.1</b>") === -1 && html.indexOf("<b>v8.0</b>") === -1);
-t("index.html: aucun ancien badge v9.1/v8.2/v8.0/v7.8/v7.7/v7.6/v7.5/v7.4/v7.3/v7.2/v7.1/v7.0/v6.3/v6.2/v6.1/v6.0/v5.13/v5.12.1/v5.12/v5.11/v5.10/v5.9/v5.8/v5.7/v5.6/v5.5/v5.4/v5.3/v5.2/v5.1/v5/v4.2/v4.1/v4/v3/v2/v1", ["<b>v9.1</b>", "<b>v8.2</b>", "<b>v8.0</b>", "<b>v7.8</b>", "<b>v7.7</b>", "<b>v7.6</b>", "<b>v7.5</b>", "<b>v7.4</b>", "<b>v7.3</b>", "<b>v7.2</b>", "<b>v7.1</b>", "<b>v7.0</b>", "<b>v6.3</b>", "<b>v6.2</b>", "<b>v6.1</b>", "<b>v6.0</b>", "<b>v5.13</b>", "<b>v5.12.1</b>", "<b>v5.12</b>", "<b>v5.11</b>", "<b>v5.10</b>", "<b>v5.9</b>", "<b>v5.8</b>", "<b>v5.7</b>", "<b>v5.6</b>", "<b>v5.5</b>", "<b>v5.4</b>", "<b>v5.3</b>", "<b>v5.2</b>", "<b>v5.1</b>", "<b>v5</b>", "<b>v4.2</b>", "<b>v4.1</b>", "<b>v4</b>", "<b>v3</b>", "<b>v2</b>", "<b>v1</b>"].every(function (b) { return html.indexOf(b) === -1; }));
+t("index.html: badge v9.3", html.indexOf("<b>v9.3</b>") !== -1 && html.indexOf("<b>v9.2</b>") === -1 && html.indexOf("<b>v9.1</b>") === -1 && html.indexOf("<b>v8.2</b>") === -1 && html.indexOf("<b>v8.1</b>") === -1 && html.indexOf("<b>v8.0</b>") === -1);
+t("index.html: aucun ancien badge v9.2/v9.1/v8.2/v8.0/v7.8/v7.7/v7.6/v7.5/v7.4/v7.3/v7.2/v7.1/v7.0/v6.3/v6.2/v6.1/v6.0/v5.13/v5.12.1/v5.12/v5.11/v5.10/v5.9/v5.8/v5.7/v5.6/v5.5/v5.4/v5.3/v5.2/v5.1/v5/v4.2/v4.1/v4/v3/v2/v1", ["<b>v9.2</b>", "<b>v9.1</b>", "<b>v8.2</b>", "<b>v8.0</b>", "<b>v7.8</b>", "<b>v7.7</b>", "<b>v7.6</b>", "<b>v7.5</b>", "<b>v7.4</b>", "<b>v7.3</b>", "<b>v7.2</b>", "<b>v7.1</b>", "<b>v7.0</b>", "<b>v6.3</b>", "<b>v6.2</b>", "<b>v6.1</b>", "<b>v6.0</b>", "<b>v5.13</b>", "<b>v5.12.1</b>", "<b>v5.12</b>", "<b>v5.11</b>", "<b>v5.10</b>", "<b>v5.9</b>", "<b>v5.8</b>", "<b>v5.7</b>", "<b>v5.6</b>", "<b>v5.5</b>", "<b>v5.4</b>", "<b>v5.3</b>", "<b>v5.2</b>", "<b>v5.1</b>", "<b>v5</b>", "<b>v4.2</b>", "<b>v4.1</b>", "<b>v4</b>", "<b>v3</b>", "<b>v2</b>", "<b>v1</b>"].every(function (b) { return html.indexOf(b) === -1; }));
 t("index.html: badge « Maj auto quotidienne »", html.indexOf("Maj auto quotidienne") !== -1);
 t("index.html: logic.js chargé entre vehicles.js et le script UI inline",
   html.indexOf('<script src="vehicles.js"></script>') !== -1 &&
@@ -397,8 +397,8 @@ t("index.html: rendu des instruments (VEHICULES[a.id])", html.indexOf("VEHICULES
 t("index.html: encodage propre (pas de mojibake Ã)", html.indexOf("Ã") === -1);
 t("index.html: VIX lissé utilisé dans le scoring (vixEff, désormais dans logic.js)", srcLogic.indexOf("der.vixEff") !== -1 && srcLogic.indexOf("vixEff") !== -1);
 var sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-t("sw.js: cache v39", sw.indexOf('CACHE = "radar-v39"') !== -1 && sw.indexOf('CACHE = "radar-v38"') === -1 && sw.indexOf('CACHE = "radar-v37"') === -1 && sw.indexOf('CACHE = "radar-v35"') === -1);
-t("sw.js: anciens caches v38/v37/v36/v34/v33/v32/v31/v30/v29/v28/v27/v26/v25/v24/v23/v22/v21/v20/v16/v15/v14/v13/v12/v11/v10/v9/v8/v7/v6/v5/v4 absents (v3 omis : préfixe des caches v30+, comme v1/v2 l'ont été aux époques v10/v20)", ["radar-v38", "radar-v37", "radar-v36", "radar-v34", "radar-v33", "radar-v32", "radar-v31", "radar-v30", "radar-v29", "radar-v28", "radar-v27", "radar-v26", "radar-v25", "radar-v24", "radar-v23", "radar-v22", "radar-v21", "radar-v20", "radar-v16", "radar-v15", "radar-v14", "radar-v13", "radar-v12", "radar-v11", "radar-v10", "radar-v9", "radar-v8", "radar-v7", "radar-v6", "radar-v5", "radar-v4"].every(function (c) { return sw.indexOf(c) === -1; }));
+t("sw.js: cache v40", sw.indexOf('CACHE = "radar-v40"') !== -1 && sw.indexOf('CACHE = "radar-v39"') === -1 && sw.indexOf('CACHE = "radar-v38"') === -1 && sw.indexOf('CACHE = "radar-v37"') === -1 && sw.indexOf('CACHE = "radar-v35"') === -1);
+t("sw.js: anciens caches v39/v38/v37/v36/v34/v33/v32/v31/v30/v29/v28/v27/v26/v25/v24/v23/v22/v21/v20/v16/v15/v14/v13/v12/v11/v10/v9/v8/v7/v6/v5 absents (v4 ET v3 omis : préfixes des caches v40+/v30+)", ["radar-v39", "radar-v38", "radar-v37", "radar-v36", "radar-v34", "radar-v33", "radar-v32", "radar-v31", "radar-v30", "radar-v29", "radar-v28", "radar-v27", "radar-v26", "radar-v25", "radar-v24", "radar-v23", "radar-v22", "radar-v21", "radar-v20", "radar-v16", "radar-v15", "radar-v14", "radar-v13", "radar-v12", "radar-v11", "radar-v10", "radar-v9", "radar-v8", "radar-v7", "radar-v6", "radar-v5"].every(function (c) { return sw.indexOf(c) === -1; }));
 t("sw.js: logic.js dans le shell", sw.indexOf('"./logic.js"') !== -1);
 t("sw.js: vehicles.js dans le shell", sw.indexOf('"./vehicles.js"') !== -1);
 t("sw.js: shell réseau d'abord + repli cache (plus aucun skew HTML frais / JS périmé)",
@@ -1883,6 +1883,111 @@ t("v9.2: interdits TTE corrigés — plan 200 €/mois MAINTENU (plus de « basc
   srcLogic.indexOf("plan 200 €/mois MAINTENU") !== -1 && srcLogic.indexOf("basculés sur DCAM") === -1 && srcLogic.indexOf("30–32 %") !== -1 && srcLogic.indexOf("jamais le socle DCAM") !== -1);
 t("v9.2: index.html — carte 📍 « Rien de spécial » cite les versements automatiques (1 475 €/mois, PEA le 07) ; plus aucun reste de l'ancien socle",
   html.indexOf("tes versements automatiques coulent — 1 475 €/mois") !== -1 && html.indexOf("800 € DCAM") === -1 && html.indexOf("1 000 €/mois tout compris") === -1);
+
+// ---------- v9.3 : screen long terme « qualité à prix raisonnable » (demande du 29/11/2026) ----------
+t("v9.3: cac.js exporte le screen long terme (ltRefs, ltScore, ltEval, ltScreen, ltWatchlist)",
+  !!(CACM.ltRefs && CACM.ltScore && CACM.ltEval && CACM.ltScreen && CACM.ltWatchlist));
+t("v9.3: ltEval — fixture synthétique : chaque critère tue sa ligne (cap, ROE, marge vs réf., dette, PER 8-25, rendement 1-6) et la ligne complète passe",
+  (function () {
+    var l = [
+      { n: "OK", sec: "S1", px: 100, cap: 5e9, per: 12, dY: 3, roe: 0.18, mOp: 0.20, de: 40, w52lo: 80, w52hi: 120 },   // passe tout
+      { n: "PETCAP", sec: "S1", px: 50, cap: 5e8, per: 12, dY: 3, roe: 0.18, mOp: 0.20, de: 40 },                       // cap < 1 Md
+      { n: "FAIBLEROE", sec: "S1", px: 50, cap: 5e9, per: 12, dY: 3, roe: 0.09, mOp: 0.20, de: 40 },                    // ROE < 12 %
+      { n: "FAIBLEMARGE", sec: "S1", px: 50, cap: 5e9, per: 12, dY: 3, roe: 0.18, mOp: 0.001, de: 40 },                 // marge < référence
+      { n: "ENDETTEE", sec: "S1", px: 50, cap: 5e9, per: 12, dY: 3, roe: 0.18, mOp: 0.20, de: 150 },                    // dette/CP > 100 %
+      { n: "PERBAS", sec: "S1", px: 50, cap: 5e9, per: 6, dY: 3, roe: 0.18, mOp: 0.20, de: 40 },                        // PER < 8 (cyclique en pic)
+      { n: "PERHAUT", sec: "S1", px: 50, cap: 5e9, per: 28, dY: 3, roe: 0.18, mOp: 0.20, de: 40 },                     // PER > 25 (surpayée — pas watchlist non plus : > 25 exige les autres critères qualité)
+      { n: "SANSDIV", sec: "S1", px: 50, cap: 5e9, per: 12, dY: 0.2, roe: 0.18, mOp: 0.20, de: 40 },                    // rendement < 1 %
+      { n: "YIELDTRAP", sec: "S1", px: 50, cap: 5e9, per: 12, dY: 9, roe: 0.18, mOp: 0.20, de: 40 }                     // rendement > 6 %
+    ];
+    var ev = CACM.ltEval(l), names = {};
+    ev.forEach(function (r) { names[r.n] = r; });
+    var scr = CACM.ltScreen(l);
+    return scr.length === 1 && scr[0].n === "OK" &&
+      names.PETCAP.ok === false && names.PETCAP.checks.cap === false &&
+      names.FAIBLEROE.ok === false && names.FAIBLEROE.checks.roe === false &&
+      names.FAIBLEMARGE.ok === false && names.FAIBLEMARGE.checks.mOp === false &&
+      names.ENDETTEE.ok === false && names.ENDETTEE.checks.de === false &&
+      names.PERBAS.ok === false && names.PERBAS.checks.per === false &&
+      names.PERHAUT.ok === false && names.PERHAUT.checks.per === false &&
+      names.SANSDIV.ok === false && names.SANSDIV.checks.dY === false &&
+      names.YIELDTRAP.ok === false && names.YIELDTRAP.checks.dY === false;
+  })());
+t("v9.3: ltRefs — médiane de référence PAR SECTEUR seulement si ≥ 3 valeurs, sinon repli sur le SBF coté global (leçon TotalEnergies : Energy Minerals = 2 membres)",
+  (function () {
+    var l = [
+      { n: "A1", sec: "Sec2", mOp: 0.10 }, { n: "A2", sec: "Sec2", mOp: 0.20 },                                   // 2 valeurs → index (jamais sector)
+      { n: "B1", sec: "Sec3", mOp: 0.05 }, { n: "B2", sec: "Sec3", mOp: 0.10 }, { n: "B3", sec: "Sec3", mOp: 0.30 }, // 3 valeurs → sector, médiane 0.10
+      { n: "C1", sec: "Autre", mOp: 0.15 }
+    ];
+    var refs = CACM.ltRefs(l);
+    return refs.mode["Sec2"] === "index" && refs.mode["Sec3"] === "sector" && Math.abs(refs.sec["Sec3"] - 0.10) < 1e-9 &&
+      Math.abs(refs.global - 0.125) < 1e-9;   // médiane globale des 6 marges : 0.05,0.10,0.10,0.15,0.20,0.30 → (0.10+0.15)/2 = 0.125
+  })());
+t("v9.3: une banque est rejetée PAR CONSTRUCTION par le critère dette/CP ≤ 100 % (le levier est leur métier — il leur faut la grille ROTE/CET1 dédiée)",
+  (function () {
+    var l = [
+      { n: "BANQUE", sec: "Banks", px: 70, cap: 30e9, per: 9, dY: 5, roe: 0.13, mOp: 0.30, de: 320, w52lo: 60, w52hi: 80 },
+      { n: "INDUSTRIE", sec: "Indus", px: 70, cap: 30e9, per: 9, dY: 5, roe: 0.13, mOp: 0.30, de: 60, w52lo: 60, w52hi: 80 }
+    ];
+    var ev = CACM.ltEval(l), by = {};
+    ev.forEach(function (r) { by[r.n] = r; });
+    return by.BANQUE.ok === false && by.BANQUE.checks.de === false && by.INDUSTRIE.ok === true;
+  })());
+t("v9.3: ltWatchlist — qualité premium PER 25-40, zone d'accumulation = cours ramené à PER 25, dette ≤ 250 %, rendement ≥ 0,8 % ; JAMAIS de chevauchement avec ltScreen",
+  (function () {
+    var l = [
+      { n: "PREMIUM", sec: "S1", px: 172.70, cap: 90e9, per: 34.54, dY: 1.8, roe: 0.15, mOp: 0.22, de: 60, w52lo: 140, w52hi: 200 },
+      { n: "CHERE", sec: "S1", px: 50, cap: 5e9, per: 45, dY: 1.5, roe: 0.15, mOp: 0.22, de: 60 },   // PER > 40 → ni screen ni watchlist
+      { n: "EQUILIBREE", sec: "S1", px: 100, cap: 5e9, per: 15, dY: 3, roe: 0.15, mOp: 0.22, de: 60, w52lo: 80, w52hi: 120 }
+    ];
+    var wl = CACM.ltWatchlist(l), scr = CACM.ltScreen(l);
+    var wBy = {}; wl.forEach(function (r) { wBy[r.n] = r; });
+    var sBy = {}; scr.forEach(function (r) { sBy[r.n] = r; });
+    return wl.length === 1 && wBy.PREMIUM && Math.abs(wBy.PREMIUM.zone - (172.70 * 25 / 34.54)) < 0.01 &&   // px*25/per
+      !wBy.CHERE && !wBy.EQUILIBREE && sBy.EQUILIBREE &&
+      wl.every(function (r) { return !sBy[r.n]; });   // disjoint du screen
+  })());
+t("v9.3: ltScore — null si PER ou ROE manquant (on n'invente pas de score) ; borné 0-100 sinon ; ltScreen trié par score décroissant puis nom",
+  (function () {
+    var l = [
+      { n: "SSPER", sec: "S1", px: 50, cap: 5e9, dY: 3, roe: 0.15, mOp: 0.20, de: 40, w52lo: 40, w52hi: 60 },
+      { n: "SSROE", sec: "S1", px: 50, cap: 5e9, per: 12, dY: 3, mOp: 0.20, de: 40, w52lo: 40, w52hi: 60 },
+      { n: "MID", sec: "S1", px: 100, cap: 5e9, per: 12, dY: 3, roe: 0.15, mOp: 0.20, de: 40, w52lo: 80, w52hi: 120 },
+      { n: "TOP", sec: "S1", px: 100, cap: 5e9, per: 9, dY: 4, roe: 0.25, mOp: 0.30, de: 20, w52lo: 90, w52hi: 101, pb: 1 }
+    ];
+    var refs = CACM.ltRefs(l);
+    var s1 = CACM.ltScore(l[0], refs), s2 = CACM.ltScore(l[1], refs);
+    var mid = CACM.ltScore(l[2], refs), top = CACM.ltScore(l[3], refs);
+    var scr = CACM.ltScreen(l);
+    return s1 === null && s2 === null &&
+      mid != null && mid.total >= 0 && mid.total <= 100 &&
+      top != null && top.total > mid.total &&
+      scr.length === 2 && scr[0].n === "TOP" && scr[1].n === "MID";
+  })());
+t("v9.3: invariants sur le quotes.json réel — toute ligne ltScreen satisfait les 6 critères chiffre par chiffre, ltWatchlist respecte son propre cadre, et les deux listes sont disjointes",
+  (function () {
+    var q = null;
+    try { q = JSON.parse(fs.readFileSync(path.join(ROOT, "quotes.json"), "utf8")); } catch (e) {}
+    if (!q || !q.list || !q.list.length) return true;   // pas de relevé → test neutre (le cron le ramène)
+    var scr = CACM.ltScreen(q.list), wl = CACM.ltWatchlist(q.list);
+    var sBy = {}; scr.forEach(function (r) { sBy[r.n] = 1; });
+    return scr.every(function (r) { return r.ok === true && r.checks.cap && r.checks.roe && r.checks.mOp && r.checks.de && r.checks.per && r.checks.dY; }) &&
+      wl.every(function (r) { return r.per > 25 && r.per <= 40 && r.zone != null && !sBy[r.n]; });
+  })());
+t("v9.3: index.html — carte 🎯 Screen long terme dans l'onglet CAC (avant la carte 🧮 Méthode), rendue par renderLt(q) appelé après le bandeau d'avertissement",
+  (function () {
+    var iCard = html.indexOf('id="ltCard"'), iMeth = html.indexOf("🧮 Méthode"), iCall = html.indexOf("renderLt(q)");
+    return iCard !== -1 && iMeth !== -1 && iCard < iMeth && iCall !== -1 && iCall > html.indexOf('id="cacBanner"');
+  })());
+t("v9.3: index.html — garde anti-skew renderLt (typeof CAC.ltScreen), tout nom de valeur passé par esc(), white-space normal + avertissement « pas un conseil »",
+  html.indexOf('typeof CAC.ltScreen !== "function"') !== -1 &&
+  html.indexOf("ROIC réel, ni croissance 3 ans, ni payout, ni FCF") !== -1 &&
+  /renderLt/.test(html) && (function () {
+    var i = html.indexOf("function renderLt"), j = html.indexOf("function renderCacData");
+    var body = html.slice(i, j > i ? j : i + 6000);
+    return body.indexOf("esc(r.n)") !== -1 && body.indexOf("esc(w.n)") !== -1 && body.indexOf("white-space:normal") !== -1;
+  })());
 
 // ---------- Bilan ----------
 var fail = results.filter(function (r) { return !r.ok; });
