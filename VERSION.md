@@ -33,3 +33,5 @@ S copié)/`validate-quotes.js`/`build-sbf120.js` (helpers de parsing inlinés, p
 - 2026-11-29 : relance du déploiement Pages v9.3 (échec transitoire du pas « Déployer » du run #123, toutes les validations étaient au vert avant lui).
 
 <!-- relance déploiement v9.6 : échecs transitoires de deploy-pages@v4 le 29/11 au soir -->
+
+<!-- relance déploiement v9.7 : run Pages en échec transitoire le 29/11 au soir (même pattern que le run #123 v9.3 et les 2 échecs v9.6), CI 592/592 au vert au SHA a5bd29c5, secours cotations du bot déjà commis (079e51de) -->
