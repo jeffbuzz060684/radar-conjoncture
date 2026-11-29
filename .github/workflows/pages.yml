@@ -39,14 +39,14 @@ jobs:
             echo "cotes fraîches générées pour ce déploiement"
             git config user.name "radar-bot"
             git config user.email "actions@github.com"
-            git add quotes.json ops.json
+            git add quotes.json ops.json targets-cache.json
             if ! git diff --cached --quiet; then
               git commit -m "quotes: secours déploiement $(date -u '+%Y-%m-%d %Hh%M UTC')"
               git pull --rebase origin main
               git push || echo "::warning::push quotes.json en échec (rebase ?) — déploiement servi quand même"
             fi
           else
-            git checkout -- quotes.json ops.json 2>/dev/null || true
+            git checkout -- quotes.json ops.json targets-cache.json 2>/dev/null || true
             echo "::warning::Relevé des cotes en échec (ou invalide) — quotes.json du dernier commit servi s'il existe"
           fi
         env:

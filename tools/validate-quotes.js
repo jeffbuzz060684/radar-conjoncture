@@ -69,6 +69,10 @@ if (q) {
     // v4.1.0 : résultats financiers — prochaine publication (date ISO stricte) + surprise EPS (finie)
     if (r.nextRes !== null && r.nextRes !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(r.nextRes))) fail(w + "nextRes non YYYY-MM-DD : " + r.nextRes);
     if (r.surp !== null && r.surp !== undefined && !isFinite(r.surp)) fail(w + "surp invalide : " + r.surp);
+    // v4.2.0 : objectifs issus du cache — tpDate = date de collecte (ISO stricte), jamais posée
+    // sans tp ; un tp SANS tpDate = collecte fraîche Yahoo (légitime).
+    if (r.tpDate !== null && r.tpDate !== undefined && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(String(r.tpDate))) fail(w + "tpDate non ISO : " + r.tpDate);
+    if (r.tpDate != null && r.tp == null) fail(w + "tpDate sans objectif tp");
     if (!r.n || !r.mn || !r.g) fail(w + "champ n/mn/g manquant");
   });
   // v4.1.0 : indice CAC 40 dédié — toléré absent (repli TV : idx EST le CAC 40), sinon px positif
@@ -86,6 +90,9 @@ if (q) {
     if (mg.bceDir !== null && mg.bceDir !== undefined && ["hausse", "baisse", "stable"].indexOf(mg.bceDir) < 0) fail(mw + "bceDir inconnu : " + mg.bceDir);
     if (mg.src !== null && mg.src !== undefined && typeof mg.src !== "string") fail(mw + "src non chaîne");
   }
+  // v4.2.0 : tpCache (date du cache des objectifs appliqué au relevé) — toléré absent,
+  // sinon ISO strict (même format que tpUpdated)
+  if (q.tpCache !== null && q.tpCache !== undefined && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(String(q.tpCache))) fail("quotes.json : tpCache non ISO : " + q.tpCache);
   // si le relevé s'est bien passé, il doit couvrir l'essentiel de l'indice (garde 90 % côté fetch,
   // on re-vérifie ici : ok=true avec la moitié des valeurs manquantes = incohérence)
   if (q.ok && q.list.length < 108) fail("quotes.json : ok=true mais seulement " + q.list.length + "/120 cotes");

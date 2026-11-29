@@ -217,6 +217,63 @@ function mergeTargets(q, targets) {
   return q;
 }
 
+// v4.2.0 : CACHE PERSISTANT des objectifs — targets-cache.json (à la racine, commité par le cron).
+// Racine du problème (relevé du 28/11 : 0 objectif) : les objectifs ne survivaient que via le
+// « carry » du quotes.json précédent, qui exige prev.tpUpdated NON null. Le premier jour de 429
+// en rafale posait tpUpdated = null, et TOUS les objectifs étaient perdus pour de bon — alors
+// que Yahoo les re-sert identiques dès qu'il revient. Le cache casse cette spirale : chaque
+// collecte réussie MET À JOUR le cache par ticker (avec sa date), et chaque relevé reçoit les
+// derniers objectifs CONNUS pour les lignes qui n'en ont pas (champ tpDate = âge réel, affiché
+// par l'UI ; tpUpdated reste posé uniquement par une collecte fraîche → le run suivant
+// réessaie toujours Yahoo pour rafraîchir, le cache ne masque jamais la panne).
+var TGT_CACHE_FIELDS = ["tp", "tpLo", "tpHi", "tpN", "rec", "gRev", "gEps", "mOp", "roe", "de", "nextRes", "surp"];
+function tgtCachePath() { return path.join(__dirname, "..", "targets-cache.json"); }
+function loadTgtCache(p) {
+  try {
+    var c = JSON.parse(fs.readFileSync(p || tgtCachePath(), "utf8"));
+    if (c && typeof c === "object" && c.rows && typeof c.rows === "object") return c;
+  } catch (e) { /* pas de cache encore, ou illisible : on repart à vide */ }
+  return { updated: null, rows: {} };
+}
+function saveTgtCache(cache, p) {
+  try { fs.writeFileSync(p || tgtCachePath(), JSON.stringify(cache)); }
+  catch (e) { log("[targets-cache] écriture impossible (non bloquant) : " + e.message); }
+}
+// Met à jour le cache depuis un résultat de collecte ({ rows: {ticker: champs} }) — uniquement
+// les lignes AVEC objectif (c'est eux qu'on ne veut plus perdre) ; les tickers absents du
+// résultat gardent leur entrée précédente. Retourne le nombre d'entrées écrites.
+function updTgtCache(cache, rows) {
+  if (!cache || !cache.rows || !rows) return 0;
+  var d = new Date().toISOString().replace(/\.\d+Z$/, "Z"), n = 0;
+  for (var y in rows) if (Object.prototype.hasOwnProperty.call(rows, y)) {
+    var r = rows[y];
+    if (!r || r.tp == null) continue;
+    var entry = { d: d };
+    TGT_CACHE_FIELDS.forEach(function (k) { entry[k] = (r[k] != null) ? r[k] : null; });
+    cache.rows[y] = entry;
+    n++;
+  }
+  if (n > 0 && (!cache.updated || cache.updated < d)) cache.updated = d;
+  return n;
+}
+// Applique le cache à un relevé : chaque ligne SANS objectif reçoit les derniers objectifs
+// connus (champs + tpDate = date de collecte du cache). Retourne le nombre de lignes remplies.
+// Ne touche ni aux lignes qui ont déjà un objectif, ni à tpUpdated (le cache n'est pas une
+// collecte fraîche).
+function applyTgtCache(q, cache) {
+  if (!cache || !cache.rows || !q || !q.list) return 0;
+  var n = 0;
+  q.list.forEach(function (e) {
+    if (e.tp != null) return;
+    var c = cache.rows[e.y];
+    if (!c || c.tp == null) return;
+    TGT_CACHE_FIELDS.forEach(function (k) { if (c[k] != null) e[k] = c[k]; });
+    e.tpDate = c.d;
+    n++;
+  });
+  return n;
+}
+
 // Normalise une réponse v7/quote en ligne compacte (noms de champs courts — quotes.json est servi au
 // navigateur : taille maîtrisée). null -> champ absent.
 function quoteRow(q) {
@@ -554,10 +611,10 @@ async function main() {
         log("[quotes] relevé précédent frais (" + age + " min < " + maxAge + ") — pas de nouvelle collecte (anti-doublon)");
         // les cotes sont fraîches mais les objectifs/macro peuvent être périmés : étapes ciblées,
         // on ne touche à RIEN d'autre du fichier (cotes, indice, composition d'origine).
-        var dirty = false;
+        var dirty = false, t0 = null;
         if (!targetsFresh() && prev.list && prev.list.length) {
           try {
-            var t0 = await fetchTargetsAuto(prev.list.map(function (e) { return e.y; }), {});
+            t0 = await fetchTargetsAuto(prev.list.map(function (e) { return e.y; }), {});
             if (t0.got > 0) {
               mergeTargets(prev, t0);
               dirty = true;
@@ -565,6 +622,15 @@ async function main() {
             } else log("[targets] aucun objectif récupéré");
           } catch (eT) { log("[targets] étape en échec (non bloquant) : " + eT.message); }
         } else if (targetsFresh()) { log("[targets] objectifs précédents frais — rien à faire"); }
+        // v4.2.0 : cache des objectifs — mis à jour après chaque collecte réussie, et appliqué
+        // aux lignes encore sans objectif (le 28/11, un 429 en rafale laissait le fichier SANS
+        // AUCUN objectif alors que les précédents étaient connus).
+        var cache = loadTgtCache();
+        if (t0 && t0.got > 0 && updTgtCache(cache, t0.rows) > 0) saveTgtCache(cache);
+        if (cache.updated) {
+          var filledPrev = applyTgtCache(prev, cache);
+          if (filledPrev > 0) { dirty = true; log("[targets-cache] " + filledPrev + " lignes re-remplies par le cache (" + cache.updated + ")"); }
+        }
         // v4.1.0 : la macro est rafraîchie MÊME quand cotes et objectifs sont frais (elle vit
         // dans un autre fichier côté Radar et suit son propre rythme — hebdo vérifié + quotidien)
         var mBefore = (prev.macro && prev.macro.updated) || null;
@@ -583,6 +649,9 @@ async function main() {
     // étape objectifs (v4.0.6) : non bloquante. Si les objectifs du fichier précédent sont
     // frais, on les REPORTe sur le nouveau relevé (l'objectif ne dépend pas du relevé en cours) ;
     // sinon on collecte (Yahoo v10 — le repli TradingView n'a pas d'objectifs, la colonne est null).
+    // v4.2.0 : le cache des objectifs vit TOUT AU LONG du run — les collectes fraîches
+    // l'enrichissent, et il complète le relevé à la fin (lignes sans objectif).
+    var cache = loadTgtCache(), cacheDirty = false;
     if (prev && targetsFresh() && prev.list) {
       var carried = { rows: {}, got: 0 };
       prev.list.forEach(function (e) {
@@ -594,6 +663,9 @@ async function main() {
       });
       if (carried.got >= Math.ceil(out.list.length * 0.6)) {
         mergeTargets(out, carried); out.tpUpdated = prev.tpUpdated;
+        // v4.2.0 : date réelle des objectifs reportés + apprentissage du cache
+        out.list.forEach(function (e) { if (e.tp != null) e.tpDate = prev.tpUpdated; });
+        if (updTgtCache(cache, carried.rows) > 0) cacheDirty = true;
         log("[targets] objectifs précédents reportés sur le nouveau relevé (" + carried.got + ")");
       }
     }
@@ -601,9 +673,19 @@ async function main() {
       try {
         var t1 = await fetchTargetsAuto(out.list.map(function (e) { return e.y; }), {});
         mergeTargets(out, t1);
+        if (t1.got > 0 && updTgtCache(cache, t1.rows) > 0) cacheDirty = true;
         log("[targets] " + t1.got + "/" + out.list.length + " objectifs intégrés" + (out.tpUpdated ? "" : " (couverture insuffisante — tpUpdated non posé)"));
       } catch (eT) { log("[targets] étape en échec (non bloquant) : " + eT.message); }
     }
+    // v4.2.0 : dernière ligne de défense — les lignes ENCORE sans objectif reçoivent les derniers
+    // objectifs CONNUS du cache (tpDate = âge réel). Yahoo en rafale de 429 ne vide plus jamais
+    // la colonne objectif : elle redevient simplement « datée ».
+    var filled = applyTgtCache(out, cache);
+    if (filled > 0) {
+      log("[targets-cache] " + filled + " objectifs restaurés par le cache du " + (cache.updated || "?"));
+      out.tpCache = cache.updated;
+    }
+    if (cacheDirty || filled > 0) saveTgtCache(cache);
     // v4.1.0 : macro du Radar Conjoncture (bandeau 🌍 de l'onglet CAC 40) — non bloquante
     await applyMacro(out, prev, { maxAgeMacroMin: maxAgeMacro });
     fs.writeFileSync(dest, JSON.stringify(out));
@@ -622,4 +704,4 @@ async function main() {
   }
 }
 if (require.main === module) main();
-module.exports = { yahooSession: yahooSession, quotesBatch: quotesBatch, quoteRow: quoteRow, fetchQuotes: fetchQuotes, setFetchForTests: setFetchForTests, fetchQuotesTv: fetchQuotesTv, tvScan: tvScan, tvTicker: tvTicker, fetchQuotesAuto: fetchQuotesAuto, ageMinutesOf: ageMinutesOf, setDeadline: setDeadline, finDataRow: finDataRow, finDataFor: finDataFor, fetchTargets: fetchTargets, fetchTargetsAuto: fetchTargetsAuto, mergeTargets: mergeTargets, calRow: calRow, radarJson: radarJson, fetchMacro: fetchMacro, applyMacro: applyMacro };
+module.exports = { yahooSession: yahooSession, quotesBatch: quotesBatch, quoteRow: quoteRow, fetchQuotes: fetchQuotes, setFetchForTests: setFetchForTests, fetchQuotesTv: fetchQuotesTv, tvScan: tvScan, tvTicker: tvTicker, fetchQuotesAuto: fetchQuotesAuto, ageMinutesOf: ageMinutesOf, setDeadline: setDeadline, finDataRow: finDataRow, finDataFor: finDataFor, fetchTargets: fetchTargets, fetchTargetsAuto: fetchTargetsAuto, mergeTargets: mergeTargets, calRow: calRow, radarJson: radarJson, fetchMacro: fetchMacro, applyMacro: applyMacro, loadTgtCache: loadTgtCache, saveTgtCache: saveTgtCache, updTgtCache: updTgtCache, applyTgtCache: applyTgtCache, tgtCachePath: tgtCachePath };

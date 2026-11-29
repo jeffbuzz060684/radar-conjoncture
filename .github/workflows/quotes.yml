@@ -41,10 +41,12 @@ jobs:
         run: |
           # git status --porcelain (et pas git diff --quiet) — ops.json est non tracké au
           # premier run, un simple diff l'ignorerait silencieusement.
-          if [ -n "$(git status --porcelain quotes.json ops.json)" ]; then
+          # v4.2.0 : targets-cache.json part du commit — c'est la mémoire des objectifs
+          # (le cron la maintient, un 429 Yahoo ne vide plus jamais la colonne objectif).
+          if [ -n "$(git status --porcelain quotes.json ops.json targets-cache.json)" ]; then
             git config user.name "radar-bot"
             git config user.email "actions@github.com"
-            git add quotes.json ops.json
+            git add quotes.json ops.json targets-cache.json
             git commit -m "quotes: SBF 120 $(date -u '+%Y-%m-%d %Hh%M UTC')"
             git pull --rebase origin main
             git push

@@ -434,7 +434,7 @@ var CAC = (function () {
       var ref = ltRefFor(e, refs);
       var sc = ltScore(e, refs);
       out.push({
-        n: e.n, mn: e.mn, g: e.g, sec: e.sec, px: e.px, cap: e.cap, w52lo: e.w52lo,
+        n: e.n, mn: e.mn, y: e.y, g: e.g, sec: e.sec, px: e.px, cap: e.cap, w52lo: e.w52lo,   // v9.6 : y (ticker) voyage avec la ligne — identité pour les fondamentaux vérifiés
         per: (isNum(e.per) && e.per > 0) ? e.per : null,
         dY: isNum(e.dY) ? e.dY : null,
         pb: (isNum(e.pb) && e.pb > 0) ? e.pb : null,
@@ -513,7 +513,7 @@ var CAC = (function () {
       if (!isNum(e.per) || e.per <= 25 || e.per > 40) continue;
       if (!isNum(e.dY) || e.dY < 0.8) continue;
       rows.push({
-        n: e.n, mn: e.mn, g: e.g, sec: e.sec, px: e.px, per: e.per, dY: e.dY, roe: q.roe, mOp: q.mOp, de: q.de, w52lo: e.w52lo,
+        n: e.n, mn: e.mn, y: e.y, g: e.g, sec: e.sec, px: e.px, per: e.per, dY: e.dY, roe: q.roe, mOp: q.mOp, de: q.de, w52lo: e.w52lo,   // v9.6 : y (ticker) voyage avec la ligne
         zone: (isNum(e.px) && e.px > 0) ? Math.round(e.px * 25 / e.per * 100) / 100 : null,
         zonePct: null, plancher: null, plancherPct: null,   // v9.5 : remplis juste après (plafond PER 25 + plancher 52 s.)
         score: null
