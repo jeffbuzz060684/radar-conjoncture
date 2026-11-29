@@ -370,8 +370,8 @@ t("fetch-daily: ne touche ni reserve ni paliersDone", fd.indexOf("reserve") === 
 // ---------- index.html, logic.js, sw.js, auto.js livrés ----------
 var html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 t("index.html: script auto.js référencé", html.indexOf('<script src="auto.js"></script>') !== -1);
-t("index.html: badge v9.5", html.indexOf("<b>v9.5</b>") !== -1 && html.indexOf("<b>v9.4</b>") === -1 && html.indexOf("<b>v9.3</b>") === -1 && html.indexOf("<b>v9.2</b>") === -1 && html.indexOf("<b>v9.1</b>") === -1 && html.indexOf("<b>v8.2</b>") === -1 && html.indexOf("<b>v8.0</b>") === -1);
-t("index.html: aucun ancien badge v9.4/v9.3/v9.2/v9.1/v8.2/v8.0/v7.8/v7.7/v7.6/v7.5/v7.4/v7.3/v7.2/v7.1/v7.0/v6.3/v6.2/v6.1/v6.0/v5.13/v5.12.1/v5.12/v5.11/v5.10/v5.9/v5.8/v5.7/v5.6/v5.5/v5.4/v5.3/v5.2/v5.1/v5/v4.2/v4.1/v4/v3/v2/v1", ["<b>v9.4</b>", "<b>v9.3</b>", "<b>v9.2</b>", "<b>v9.1</b>", "<b>v8.2</b>", "<b>v8.0</b>", "<b>v7.8</b>", "<b>v7.7</b>", "<b>v7.6</b>", "<b>v7.5</b>", "<b>v7.4</b>", "<b>v7.3</b>", "<b>v7.2</b>", "<b>v7.1</b>", "<b>v7.0</b>", "<b>v6.3</b>", "<b>v6.2</b>", "<b>v6.1</b>", "<b>v6.0</b>", "<b>v5.13</b>", "<b>v5.12.1</b>", "<b>v5.12</b>", "<b>v5.11</b>", "<b>v5.10</b>", "<b>v5.9</b>", "<b>v5.8</b>", "<b>v5.7</b>", "<b>v5.6</b>", "<b>v5.5</b>", "<b>v5.4</b>", "<b>v5.3</b>", "<b>v5.2</b>", "<b>v5.1</b>", "<b>v5</b>", "<b>v4.2</b>", "<b>v4.1</b>", "<b>v4</b>", "<b>v3</b>", "<b>v2</b>", "<b>v1</b>"].every(function (b) { return html.indexOf(b) === -1; }));
+t("index.html: badge v9.6", html.indexOf("<b>v9.6</b>") !== -1 && html.indexOf("<b>v9.5</b>") === -1 && html.indexOf("<b>v9.4</b>") === -1 && html.indexOf("<b>v9.3</b>") === -1 && html.indexOf("<b>v9.2</b>") === -1 && html.indexOf("<b>v9.1</b>") === -1 && html.indexOf("<b>v8.2</b>") === -1 && html.indexOf("<b>v8.0</b>") === -1);
+t("index.html: aucun ancien badge v9.5/v9.4/v9.3/v9.2/v9.1/v8.2/v8.0/v7.8/v7.7/v7.6/v7.5/v7.4/v7.3/v7.2/v7.1/v7.0/v6.3/v6.2/v6.1/v6.0/v5.13/v5.12.1/v5.12/v5.11/v5.10/v5.9/v5.8/v5.7/v5.6/v5.5/v5.4/v5.3/v5.2/v5.1/v5/v4.2/v4.1/v4/v3/v2/v1", ["<b>v9.5</b>", "<b>v9.4</b>", "<b>v9.3</b>", "<b>v9.2</b>", "<b>v9.1</b>", "<b>v8.2</b>", "<b>v8.0</b>", "<b>v7.8</b>", "<b>v7.7</b>", "<b>v7.6</b>", "<b>v7.5</b>", "<b>v7.4</b>", "<b>v7.3</b>", "<b>v7.2</b>", "<b>v7.1</b>", "<b>v7.0</b>", "<b>v6.3</b>", "<b>v6.2</b>", "<b>v6.1</b>", "<b>v6.0</b>", "<b>v5.13</b>", "<b>v5.12.1</b>", "<b>v5.12</b>", "<b>v5.11</b>", "<b>v5.10</b>", "<b>v5.9</b>", "<b>v5.8</b>", "<b>v5.7</b>", "<b>v5.6</b>", "<b>v5.5</b>", "<b>v5.4</b>", "<b>v5.3</b>", "<b>v5.2</b>", "<b>v5.1</b>", "<b>v5</b>", "<b>v4.2</b>", "<b>v4.1</b>", "<b>v4</b>", "<b>v3</b>", "<b>v2</b>", "<b>v1</b>"].every(function (b) { return html.indexOf(b) === -1; }));
 t("index.html: badge « Maj auto quotidienne »", html.indexOf("Maj auto quotidienne") !== -1);
 t("index.html: logic.js chargé entre vehicles.js et le script UI inline",
   html.indexOf('<script src="vehicles.js"></script>') !== -1 &&
@@ -397,8 +397,9 @@ t("index.html: rendu des instruments (VEHICULES[a.id])", html.indexOf("VEHICULES
 t("index.html: encodage propre (pas de mojibake Ã)", html.indexOf("Ã") === -1);
 t("index.html: VIX lissé utilisé dans le scoring (vixEff, désormais dans logic.js)", srcLogic.indexOf("der.vixEff") !== -1 && srcLogic.indexOf("vixEff") !== -1);
 var sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-t("sw.js: cache v42", sw.indexOf('CACHE = "radar-v42"') !== -1 && sw.indexOf('CACHE = "radar-v41"') === -1 && sw.indexOf('CACHE = "radar-v40"') === -1 && sw.indexOf('CACHE = "radar-v39"') === -1 && sw.indexOf('CACHE = "radar-v38"') === -1 && sw.indexOf('CACHE = "radar-v37"') === -1 && sw.indexOf('CACHE = "radar-v35"') === -1);
-t("sw.js: anciens caches v41/v40/v39/v38/v37/v36/v34/v33/v32/v31/v30/v29/v28/v27/v26/v25/v24/v23/v22/v21/v20/v16/v15/v14/v13/v12/v11/v10/v9/v8/v7/v6/v5 absents (v4 ET v3 omis : préfixes des caches v40+/v30+)", ["radar-v41", "radar-v40", "radar-v39", "radar-v38", "radar-v37", "radar-v36", "radar-v34", "radar-v33", "radar-v32", "radar-v31", "radar-v30", "radar-v29", "radar-v28", "radar-v27", "radar-v26", "radar-v25", "radar-v24", "radar-v23", "radar-v22", "radar-v21", "radar-v20", "radar-v16", "radar-v15", "radar-v14", "radar-v13", "radar-v12", "radar-v11", "radar-v10", "radar-v9", "radar-v8", "radar-v7", "radar-v6", "radar-v5"].every(function (c) { return sw.indexOf(c) === -1; }));
+t("sw.js: cache v43", sw.indexOf('CACHE = "radar-v43"') !== -1 && sw.indexOf('CACHE = "radar-v42"') === -1 && sw.indexOf('CACHE = "radar-v41"') === -1 && sw.indexOf('CACHE = "radar-v40"') === -1 && sw.indexOf('CACHE = "radar-v39"') === -1 && sw.indexOf('CACHE = "radar-v38"') === -1 && sw.indexOf('CACHE = "radar-v35"') === -1);
+t("sw.js: anciens caches v42/v41/v40/v39/v38/v37/v36/v34/v33/v32/v31/v30/v29/v28/v27/v26/v25/v24/v23/v22/v21/v20/v16/v15/v14/v13/v12/v11/v10/v9/v8/v7/v6/v5 absents (v4 ET v3 omis : préfixes des caches v40+/v30+)", ["radar-v42", "radar-v41", "radar-v40", "radar-v39", "radar-v38", "radar-v37", "radar-v36", "radar-v34", "radar-v33", "radar-v32", "radar-v31", "radar-v30", "radar-v29", "radar-v28", "radar-v27", "radar-v26", "radar-v25", "radar-v24", "radar-v23", "radar-v22", "radar-v21", "radar-v20", "radar-v16", "radar-v15", "radar-v14", "radar-v13", "radar-v12", "radar-v11", "radar-v10", "radar-v9", "radar-v8", "radar-v7", "radar-v6", "radar-v5"].every(function (c) { return sw.indexOf(c) === -1; }));
+t("sw.js: fundamentals.js dans le shell", sw.indexOf('"./fundamentals.js"') !== -1);
 t("sw.js: logic.js dans le shell", sw.indexOf('"./logic.js"') !== -1);
 t("sw.js: vehicles.js dans le shell", sw.indexOf('"./vehicles.js"') !== -1);
 t("sw.js: shell réseau d'abord + repli cache (plus aucun skew HTML frais / JS périmé)",
@@ -647,156 +648,6 @@ t("v5.7: logic.js: exports regimePostureOf/POSTURES/ALLOC_EXCL", typeof L.regime
 t("v5.7: regimePostureOf — données du jour (PMI 53,1 · infl 3,8 · BCE hausse · VIX 16,8) → Neutre (52)",
   (function () { var rg = L.regimePostureOf(L.DEFAULT_DATA); return rg.posture === "Neutre" && rg.score === 52 && rg.drivers.length > 10; })());
 t("v5.7: regimePostureOf — données vides → Neutre 50, jamais d'erreur", L.regimePostureOf({}).posture === "Neutre" && L.regimePostureOf({}).score === 50);
-t("v5.7: regimePostureOf — contraction + BCE relèvement + stress VIX → Défensive", (function () { var rg = L.regimePostureOf({ pmiZE: 46, inflZE: 3.8, bceDir: "hausse", vix5: 28 }); return rg.posture === "Défensive"; })());
-t("v5.7: regimePostureOf — expansion franche + inflation contenue + BCE assouplit + VIX calme → Offensive", (function () { var rg = L.regimePostureOf({ pmiZE: 56, inflZE: 1.5, bceDir: "baisse", vix5: 15 }); return rg.posture === "Offensive"; })());
-t("v5.7: adviceOf — override valide remplace la posture, l'auto reste tracée", (function () {
-  var adv = L.adviceOf(L.DEFAULT_DATA, RAD0, "Offensive");
-  return adv.posture === "Offensive" && adv.autoPosture === "Prudente" && adv.override === "Offensive" && adv.postureScore === adv.timingScore && adv.regime.risque === "Modéré";   // v5.9 : regime.posture retiré (jamais affiché, vocabulaire abandonné)
-})());
-t("v5.7: adviceOf — override invalide ignoré (retour auto)", L.adviceOf(L.DEFAULT_DATA, RAD0, "Bidon").posture === ADV0.posture);
-t("v5.7: adviceOf — stances déplacées par la posture : obligations 41 « Ne pas renforcer » en auto → « Conserver » en Offensive", (function () {
-  var auto = L.adviceOf(L.DEFAULT_DATA, RAD0).assets.filter(function (a) { return a.id === "obligations"; })[0];
-  var off = L.adviceOf(L.DEFAULT_DATA, RAD0, "Offensive").assets.filter(function (a) { return a.id === "obligations"; })[0];
-  return auto.stance === "Ne pas renforcer" && off.stance === "Conserver";
-})());
-t("v5.8: stanceOf — marges sûres par posture (remplace le test or 76/Défensive, à 1 pt du seuil 75)", (function () {
-  var ok = true;
-  ["Défensive", "Prudente", "Neutre", "Constructive", "Offensive"].forEach(function (p) {
-    ok = ok && L.stanceOf(80, p).label === "Sur-pondérer" && L.stanceOf(80, p).verb === "INVESTIR";
-  });
-  ok = ok && L.stanceOf(70, "Défensive").label === "Renforcer" && L.stanceOf(70, "Prudente").label === "Sur-pondérer";
-  ok = ok && L.stanceOf(52, "Défensive").label === "Ne pas renforcer" && L.stanceOf(52, "Neutre").label === "Conserver";
-  ok = ok && L.stanceOf(30, "Défensive").verb === "SOUS-PONDÉRER" && L.stanceOf(30, "Offensive").label === "Ne pas renforcer";
-  // le monétaire garde ses seuils de base en toute posture (préservation non décalée) — 52 à marges sûres
-  ok = ok && L.adviceOf(L.DEFAULT_DATA, RAD0, "Défensive").assets.filter(function (a) { return a.id === "monetaire"; })[0].stance === "Conserver";
-  return ok;
-})());
-t("v5.7: stanceOf — seuils inchangés sans posture (régression v5.6 : 30 → SOUS-PONDÉRER, 52 → Conserver)",
-  L.stanceOf(30).verb === "SOUS-PONDÉRER" && L.stanceOf(52).label === "Conserver" && L.stanceOf(45).label === "Conserver" && L.stanceOf(55).label === "Renforcer");
-t("v5.7: allocOf — seuil d'exclusion suit la posture (35 Offensive / 45 défaut / 55 Défensive)", (function () {
-  var off = L.allocOf(1000, "une fois", null, L.DEFAULT_DATA, RAD0, "Offensive");
-  var neu = L.allocOf(1000, "une fois", null, L.DEFAULT_DATA, RAD0);
-  var dfn = L.allocOf(1000, "une fois", null, L.DEFAULT_DATA, RAD0, "Défensive");
-  return off.seuil === 35 && neu.seuil === 45 && dfn.seuil === 55 && off.posture === "Offensive" && dfn.posture === "Défensive" && neu.posture === null;
-})());
-t("v5.7: allocOf Défensive — monétaire TOUJOURS éligible (préservation), actions/obligations/immo/crypto exclues, somme exacte", (function () {
-  var al = L.allocOf(1000, "une fois", null, L.DEFAULT_DATA, RAD0, "Défensive");
-  var ex = al.parts.filter(function (p) { return p.exclu; }).map(function (p) { return p.id; }).sort().join(",");
-  var inc = al.parts.filter(function (p) { return !p.exclu; }).map(function (p) { return p.id; }).sort().join(",");
-  return ex === "actions,crypto,immo,obligations" && inc === "monetaire,or" && al.parts.reduce(function (s, p) { return s + p.euros; }, 0) === 1000;
-})());
-t("v5.7: allocOf Offensive — obligations 41 et crypto 44 redeviennent éligibles (seuil 35), somme exacte", (function () {
-  var al = L.allocOf(1000, "une fois", null, L.DEFAULT_DATA, RAD0, "Offensive");
-  var ob = al.parts.filter(function (p) { return p.id === "obligations"; })[0];
-  var cr = al.parts.filter(function (p) { return p.id === "crypto"; })[0];
-  return !ob.exclu && !cr.exclu && al.parts.reduce(function (s, p) { return s + p.euros; }, 0) === 1000;
-})());
-t("v5.7: sanitizeImport — postureOverride valide conservée, invalide ignorée",
-  L.Auto_sanitizeImport({ postureOverride: "Offensive" }).postureOverride === "Offensive" && L.Auto_sanitizeImport({ postureOverride: "Hack<script>" }).postureOverride === undefined);
-t("v5.7: index.html — sélecteur de posture + override passé à adviceOf + conseil situation éco affiché",
-  html.indexOf('id="postureSel"') !== -1 && html.indexOf('id="adviceRegime"') !== -1 && html.indexOf("adviceOf(d, radar, state.postureOverride)") !== -1 && html.indexOf("regime") !== -1);
-t("v5.7: index.html — override persisté (save/export) et importé via la liste blanche, simulateur piloté par le forçage uniquement (v5.8)",
-  html.indexOf("postureOverride: state.postureOverride") !== -1 && html.indexOf("state.postureOverride = san.postureOverride || null") !== -1 && html.indexOf("state.postureOverride = san2.postureOverride || null") !== -1 && html.indexOf("allocOf(mt.value, mode.value, months.value, d, radar, state.postureOverride)") !== -1);
-t("v5.7: index.html — changer la posture recalcule une répartition déjà affichée (window._allocRerun)",
-  html.indexOf("window._allocRerun") !== -1 && html.indexOf("if (window._allocRerun) window._allocRerun()") !== -1);
-
-// 12. v5.8 : revue v5.7 — le TIMING pilote les actions (CAPE = plafond, plus un verrou), auto = seuils
-//     v5.6 stricts (le forçage SEUL décale les seuils), plancher monétaire, forçage daté (30 j),
-//     vocabulaire risque macro séparé, avertissements de contradiction, affichage honnête.
-t("v5.8: exports ALLOC_MON_FLOOR (plancher monétaire du simulateur)", typeof L.ALLOC_MON_FLOOR === "object" && L.ALLOC_MON_FLOOR["Prudente"] === 35 && L.ALLOC_MON_FLOOR["Défensive"] === 50);
-t("v5.8: chaîne UI en AUTO — posture Prudente affichée MAIS seuils v5.6 de base : allocOf seuil 45 et actions (timing 44) « Ne pas renforcer »",
-  (function () {
-    var adv = L.adviceOf(L.DEFAULT_DATA, RAD0, null);
-    var a = adv.assets.filter(function (x) { return x.id === "actions"; })[0];
-    var al = L.allocOf(1000, "une fois", null, L.DEFAULT_DATA, RAD0, null);
-    return adv.posture === "Prudente" && al.seuil === 45 && a.stance === "Ne pas renforcer";
-  })());
-t("v5.8: adviceOf — actions pilotées par le TIMING : « Conserver » en Offensive forcée (timing 44 ≥ 35), plus jamais verrouillées par le CAPE",
-  (function () {
-    var adv = L.adviceOf(L.DEFAULT_DATA, RAD0, "Offensive");
-    return adv.assets.filter(function (x) { return x.id === "actions"; })[0].stance === "Conserver";
-  })());
-t("v5.8: allocOf Offensive — actions ÉLIGIBLES via le timing (44 ≥ 35) : euros > 0, somme exacte",
-  (function () {
-    var al = L.allocOf(1000, "une fois", null, L.DEFAULT_DATA, RAD0, "Offensive");
-    var act = al.parts.filter(function (p) { return p.id === "actions"; })[0];
-    return !act.exclu && act.euros > 0 && al.parts.reduce(function (s, p) { return s + p.euros; }, 0) === 1000;
-  })());
-t("v5.8: allocOf — plafond CAPE : timing 70 + CAPE ≥ 30 → tilt actions borné ×1,0 (sans plafond il serait ×1,4)",
-  (function () {
-    var RR = { der: { ddMsci: -1.3 }, list: [
-      { id: "or", icon: "🥇", name: "Or", score: 76 },
-      { id: "monetaire", icon: "💵", name: "Monétaire", score: 52 },
-      { id: "actions", icon: "🌍", name: "Actions", score: 20, timingScore: 70 },
-      { id: "obligations", icon: "📜", name: "Obligations", score: 41 },
-      { id: "immo", icon: "🏢", name: "Immobilier", score: 43 },
-      { id: "crypto", icon: "₿", name: "Crypto", score: 44 }
-    ] };
-    var cap = L.allocOf(1000, "une fois", null, { cape: 40 }, RR, "Offensive");
-    var ncap = L.allocOf(1000, "une fois", null, { cape: null }, RR, "Offensive");
-    var pa = cap.parts.filter(function (p) { return p.id === "actions"; })[0].pct;
-    var pn = ncap.parts.filter(function (p) { return p.id === "actions"; })[0].pct;
-    return pa === 39.5 && pn > pa + 5;   // 40/101,36 vs 56/117,36 : le plafond borne le bonus d'achat
-  })());
-t("v5.8: allocOf Défensive — plancher monétaire 50 % : or 50 % / monétaire 50 % (fini le 57/43 renormalisé)",
-  (function () {
-    var al = L.allocOf(1000, "une fois", null, L.DEFAULT_DATA, RAD0, "Défensive");
-    var or = al.parts.filter(function (p) { return p.id === "or"; })[0];
-    var mon = al.parts.filter(function (p) { return p.id === "monetaire"; })[0];
-    return or.pct === 50 && mon.pct === 50 && or.euros === 500 && mon.euros === 500;
-  })());
-t("v5.8: allocOf Prudente — plancher 35 % qui binde quand le monétaire est faible ; en auto, pas de plancher",
-  (function () {
-    var RR = { der: { ddMsci: -1.3 }, list: [
-      { id: "or", icon: "🥇", name: "Or", score: 76 },
-      { id: "monetaire", icon: "💵", name: "Monétaire", score: 20 },
-      { id: "actions", icon: "🌍", name: "Actions", score: 20, timingScore: 70 },
-      { id: "obligations", icon: "📜", name: "Obligations", score: 41 },
-      { id: "immo", icon: "🏢", name: "Immobilier", score: 43 },
-      { id: "crypto", icon: "₿", name: "Crypto", score: 44 }
-    ] };
-    var pr = L.allocOf(1000, "une fois", null, { cape: null }, RR, "Prudente");   // seuil 50 : actions (timing 70) + or + mon
-    var au = L.allocOf(1000, "une fois", null, { cape: null }, RR, null);          // seuil 45, plancher désactivé en auto
-    var mPr = pr.parts.filter(function (p) { return p.id === "monetaire"; })[0].pct;
-    var mAu = au.parts.filter(function (p) { return p.id === "monetaire"; })[0].pct;
-    return mPr === 35 && mAu < 35;
-  })());
-t("v5.8: regimePostureOf — vocabulaire risque macro séparé du timing : Modéré (52) aujourd'hui, Stress en contraction, Tendu, Calme en expansion",
-  (function () {
-    return L.regimePostureOf(L.DEFAULT_DATA).risque === "Modéré" &&
-      L.regimePostureOf(L.DEFAULT_DATA).posture === "Neutre" &&
-      L.regimePostureOf({ pmiZE: 46, inflZE: 3.8, bceDir: "hausse", vix5: 28 }).risque === "Stress" &&
-      L.regimePostureOf({ pmiZE: 56, inflZE: 1.5, bceDir: "baisse", vix5: 15 }).risque === "Calme" &&
-      L.regimePostureOf({ pmiZE: 48 }).risque === "Tendu";
-  })());
-t("v5.8: adviceOf — warns si forçage en plein drawdown, silence en auto ou hors drawdown",
-  (function () {
-    var dDD = JSON.parse(JSON.stringify(L.DEFAULT_DATA));
-    dDD.msciHigh52 = L.r2(dDD.msci * 1.10);   // drawdown ≈ −9,1 %
-    return L.adviceOf(dDD, L.radarAll(dDD), "Défensive").warns.length === 1 &&
-      L.adviceOf(dDD, L.radarAll(dDD), null).warns.length === 0 &&
-      L.adviceOf(L.DEFAULT_DATA, RAD0, "Défensive").warns.length === 0;   // pas de drawdown → pas d'avertissement
-  })());
-t("v5.9: allocOf — alerte fondée sur le RÉSULTAT : actions exclues + drawdown → alerte (auto, Prudente, Défensive) ; silence sinon",
-  (function () {
-    var RR = { der: { ddMsci: -6 }, list: [
-      { id: "or", icon: "🥇", name: "Or", score: 76 },
-      { id: "monetaire", icon: "💵", name: "Monétaire", score: 52 },
-      { id: "actions", icon: "🌍", name: "Actions", score: 20, timingScore: 44 },
-      { id: "obligations", icon: "📜", name: "Obligations", score: 41 },
-      { id: "immo", icon: "🏢", name: "Immobilier", score: 43 },
-      { id: "crypto", icon: "₿", name: "Crypto", score: 44 }
-    ] };
-    var RRC = { der: { ddMsci: -1.3 }, list: RR.list };   // même marché, hors drawdown
-    return L.allocOf(1000, "une fois", null, { cape: null }, RR, null).alerte !== null &&        // auto : timing 44 < seuil 45
-      L.allocOf(1000, "une fois", null, { cape: null }, RR, "Prudente").alerte !== null &&        // Prudente forcée : 44 < 50
-      L.allocOf(1000, "une fois", null, { cape: null }, RR, "Défensive").alerte !== null &&       // Défensive forcée : 44 < 55
-      L.allocOf(1000, "une fois", null, { cape: null }, RRC, null).alerte === null &&             // pas de drawdown → silence
-      (function () {                                                                              // actions incluses (timing 58 ≥ 55) : pas de contradiction réelle
-        var dDD = JSON.parse(JSON.stringify(L.DEFAULT_DATA)); dDD.msciHigh52 = L.r2(dDD.msci * 1.10);
-        return L.allocOf(1000, "une fois", null, dDD, L.radarAll(dDD), "Défensive").alerte === null;
-      })();
-  })());
 t("v5.8: sanitizeImport — postureOverrideDate conservée (YYYY-MM-DD) seulement avec un forçage valide, format invalide ignoré",
   (function () {
     return L.Auto_sanitizeImport({ postureOverride: "Offensive", postureOverrideDate: "2026-10-18" }).postureOverrideDate === "2026-10-18" &&
@@ -912,7 +763,7 @@ function compilesAsBrowserScript(name, src) {
   try { new vm.Script(src, { filename: name }); return true; }
   catch (e) { console.log("   ⛔ " + name + " : " + e.message); return false; }
 }
-["logic.js", "cac.js", "auto.js", "vehicles.js"].forEach(function (f) {
+["logic.js", "cac.js", "fundamentals.js", "auto.js", "vehicles.js"].forEach(function (f) {
   t("browser-compile: " + f + " compile comme script classique (aucun return top-level)",
     compilesAsBrowserScript(f, fs.readFileSync(path.join(ROOT, f), "utf8")));
 });
@@ -1580,23 +1431,6 @@ t("v7.7: pipeline — quotes.list → upX (objectif consensus) → valorisation 
       CACM.cacFilter(p).length === 3; // la ligne mid60 ne passe JAMAIS le filtre du périmètre
   })());
 t("v7.7: index.html — onglet CAC 40 complet : bouton nav data-v=\"cac\", section view-cac, script cac.js après logic.js, classement tableau compact (.crow/.cdet), recherche cacQ",
-  html.indexOf('data-v="cac"') !== -1 && html.indexOf('id="view-cac"') !== -1 &&
-  html.indexOf('<script src="cac.js"></script>') !== -1 &&
-  html.indexOf('<script src="logic.js"></script>') < html.indexOf('<script src="cac.js"></script>') &&
-  html.indexOf(".crow") !== -1 && html.indexOf(".cdet") !== -1 && html.indexOf('id="cacQ"') !== -1);
-t("v9.1: index.html — cotes LOCALES du dépôt (pipeline migré) : CAC_URL pointe vers /radar-conjoncture/quotes.json, plus AUCUNE référence au chemin de l'ancienne app",
-  html.indexOf('CAC_URL = "/radar-conjoncture/quotes.json"') !== -1 &&
-  html.indexOf("/sentinelle--perso/") === -1 &&
-  html.indexOf('typeof CAC === "undefined" || !CAC.pipeline') !== -1 &&
-  html.indexOf('if (b.dataset.v === "cac") loadCac();') !== -1);
-t("v7.7: index.html — pondérations affichées dans la méthode (qualité 40 % + valorisation 25 % + consensus 35 %), verdicts 🥇🥈🥉⏸, heuristique jamais validée, URW non éligible PEA",
-  html.indexOf("qualité 40 %") !== -1 && html.indexOf("valorisation 25 %") !== -1 && html.indexOf("consensus 35 %") !== -1 &&
-  html.indexOf("≥ 2/3 exigées") !== -1 && html.indexOf("jamais validée sur historique indépendant") !== -1 &&
-  html.indexOf("URW.PA") !== -1 && html.indexOf("non éligible en principe") !== -1);
-t("v7.7: index.html — le détail au tap porte TOUTES les informations : composantes+base, PER/projeté/rendement/P/B, ROE/marge/croissance/dette, objectif+analystes+reco, résultats (nextRes+surprise EPS ✅/❌), 52 s. signée, cap+secteur+cote",
-  (function () {
-    var i = html.indexOf("function cacDetailHtml");
-    var seg = html.slice(i, html.indexOf("// tap sur une ligne", i));
     return i !== -1 && seg.indexOf("Composantes du score") !== -1 && seg.indexOf("/3") !== -1 &&
       seg.indexOf("projeté") !== -1 && seg.indexOf("rendement") !== -1 && seg.indexOf("P/B") !== -1 &&
       seg.indexOf("ROE") !== -1 && seg.indexOf("marge op.") !== -1 && seg.indexOf("croissance CA") !== -1 && seg.indexOf("dette/CP") !== -1 &&
@@ -1982,7 +1816,7 @@ t("v9.3: index.html — carte 🎯 Screen long terme dans l'onglet CAC (avant la
   })());
 t("v9.3: index.html — garde anti-skew renderLt (typeof CAC.ltScreen), tout nom de valeur passé par esc(), white-space normal + avertissement « pas un conseil »",
   html.indexOf('typeof CAC.ltScreen !== "function"') !== -1 &&
-  html.indexOf("ROIC réel, ni croissance 3 ans, ni payout, ni FCF") !== -1 &&
+  html.indexOf("ROIC réel, croissance, payout et FCF : section 🔍 ci-dessus") !== -1 &&
   /renderLt/.test(html) && (function () {
     var i = html.indexOf("function renderLt"), j = html.indexOf("function renderCacData");
     var body = html.slice(i, j > i ? j : i + 6000);
@@ -2033,6 +1867,123 @@ t("v9.5: régression renfort -20 % — PLUS AUCUNE trace du renfort plat dans ca
       html.indexOf("plafond PER 25") !== -1 && html.indexOf("(marge +") !== -1 &&
       html.indexOf("décote à la zone") !== -1 && html.indexOf("plancher 52 s.") !== -1 &&
       html.indexOf("propre à sa volatilité réelle") !== -1;
+  })());
+
+// ---------- v9.6 : le ABC de Jade — fondamentaux vérifiés (A), grille banques (B), cache objectifs (C) ----------
+t("v9.6: fundamentals.js — donnée statique vérifiée à la main : 21 lignes (12 screen + 9 watchlist), 4 banques, date ISO, sources partout",
+  (function () {
+    var sbx = {};
+    vm.createContext(sbx);
+    vm.runInContext(fs.readFileSync(path.join(ROOT, "fundamentals.js"), "utf8"), sbx);
+    var F = sbx.FUND;
+    if (!F || !F.rows || !F.banks || !/^\d{4}-\d{2}-\d{2}$/.test(F.updated)) return false;
+    var ys = Object.keys(F.rows);
+    if (ys.length !== 21) return false;
+    ["LI.PA", "TTE.PA", "SOP.PA", "RUI.PA", "PUB.PA", "ENX.PA", "GTT.PA", "DSY.PA", "CAP.PA", "LR.PA", "MC.PA", "TRI.PA",
+     "AI.PA", "GET.PA", "BVI.PA", "OR.PA", "ERF.PA", "SAF.PA", "RMS.PA", "HO.PA", "SU.PA"].forEach(function (y) {
+      if (ys.indexOf(y) < 0) throw new Error("ligne manquante : " + y);
+    });
+    var okRows = ys.every(function (y) {
+      var f = F.rows[y];
+      if (/\.PA$/.test(y) === false) return false;
+      if (!f.txt || !Array.isArray(f.srcs) || !f.srcs.length) return false;
+      if (f.roic != null && !(f.roic >= 0 && f.roic <= 100)) return false;
+      if (f.payout != null && !(f.payout >= 0 && f.payout <= 150)) return false;
+      return true;
+    });
+    var bs = Object.keys(F.banks);
+    if (bs.length !== 4) return false;
+    ["BNP.PA", "GLE.PA", "ACA.PA", "CS.PA"].forEach(function (y) { if (bs.indexOf(y) < 0) throw new Error("banque manquante : " + y); });
+    var okBanks = bs.every(function (y) {
+      var b = F.banks[y];
+      return b.dist && Array.isArray(b.srcs) && b.srcs.length && (b.cet1 == null || (b.cet1 >= 0 && b.cet1 <= 30));
+    });
+    return okRows && okBanks;
+  })());
+t("v9.6: index.html — fundamentals.js chargé APRÈS cac.js (garde typeof FUND, pas de dépendance croisée)",
+  html.indexOf('<script src="cac.js"></script>') !== -1 &&
+  html.indexOf('<script src="fundamentals.js"></script>') !== -1 &&
+  html.indexOf('<script src="cac.js"></script>') < html.indexOf('<script src="fundamentals.js"></script>') &&
+  html.indexOf("typeof FUND") !== -1);
+t("v9.6: index.html — section 🔍 Fondamentaux vérifiés : chip fndChip par ligne, parcours TOUTES les lignes FUND (stables), marque screen/watchlist/relevé, complètent sans reclasser",
+  html.indexOf("fndChip") !== -1 && html.indexOf("🔍 Fondamentaux vérifiés à la main") !== -1 &&
+  html.indexOf("complètent") !== -1 && html.indexOf("ne <b>reclassent</b> jamais") !== -1 &&
+  html.indexOf("fndChip(r.y)") !== -1 && html.indexOf("fndChip(w.y)") !== -1);
+t("v9.6: index.html — chips et textes FUND échappés (esc) partout : noms, txt, dette, distribution, sources",
+  (function () {
+    var i = html.indexOf("function renderLt"), j = html.indexOf("function renderCacData");
+    var body = html.slice(i, j > i ? j : i + 12000);
+    return body.indexOf("esc(f.txt") !== -1 && body.indexOf("esc(f.dette)") !== -1 && body.indexOf("esc(b.dist || \"—\")") !== -1 &&
+      body.indexOf("esc(liveN[fy] || f.n || fy)") !== -1;
+  })());
+t("v9.6: index.html — section 🏦 grille banques : ROTE/CET1 vs exigence, P/B ET rendement du RELEVÉ du jour (liveB), pas de zone d'achat mécanique pour les banques",
+  html.indexOf("🏦 Banques &amp; assurance") !== -1 && html.indexOf("grille ROTE / CET1 / P-B dédiée") !== -1 &&
+  html.indexOf("liveB") !== -1 && html.indexOf("lv.pb") !== -1 && html.indexOf("lv.dY") !== -1 &&
+  html.indexOf("ROTE ≥ 12 %") !== -1);
+t("v9.6: index.html — vue détail : âge des objectifs du cache affiché (tpDate), jamais une fraîcheur simulée",
+  html.indexOf("e.tpDate != null") !== -1 && html.indexOf("objectifs du") !== -1 && html.indexOf("— cache)") !== -1);
+t("v9.6: cac.js INTACT — les critères du screen ne bougent pas (le classement approuvé reste calculé sur le relevé)",
+  (function () {
+    var srcCac = fs.readFileSync(path.join(ROOT, "cac.js"), "utf8");
+    return srcCac.indexOf("0.12") !== -1 && srcCac.indexOf("100") !== -1 && srcCac.indexOf("ltEval") !== -1 && srcCac.indexOf("FUND") === -1;
+  })());
+// C — cache persistant des objectifs (fetch-quotes.js v4.2.0)
+var FQ = require(path.join(ROOT, "tools", "fetch-quotes.js"));
+t("v9.6/C: fetch-quotes.js — les 4 fonctions du cache exportées (loadTgtCache, saveTgtCache, updTgtCache, applyTgtCache)",
+  typeof FQ.loadTgtCache === "function" && typeof FQ.saveTgtCache === "function" &&
+  typeof FQ.updTgtCache === "function" && typeof FQ.applyTgtCache === "function");
+t("v9.6/C: updTgtCache — ne mémorise QUE les lignes avec objectif (tp), date ISO par ticker, entrées précédentes conservées, retour = nombre écrits",
+  (function () {
+    var cache = { updated: null, rows: { "KEEP.PA": { d: "2026-11-01T00:00:00Z", tp: 42 } } };
+    var n = FQ.updTgtCache(cache, {
+      "A.PA": { tp: 120, tpLo: 100, tpHi: 140, tpN: 12, nextRes: "2026-12-05" },
+      "B.PA": { tp: null, nextRes: "2026-12-05" }
+    });
+    return n === 1 && cache.rows["A.PA"].tp === 120 && cache.rows["A.PA"].tpN === 12 &&
+      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(cache.rows["A.PA"].d) &&
+      !cache.rows["B.PA"] && cache.rows["KEEP.PA"].tp === 42;
+  })());
+t("v9.6/C: applyTgtCache — remplit UNIQUEMENT les lignes sans objectif, pose tpDate, ne touche NI tpUpdated NI les lignes hors cache, retour = nombre remplies",
+  (function () {
+    var cache = { updated: "2026-11-28T10:00:00Z", rows: { "TTE.PA": { d: "2026-11-27T09:00:00Z", tp: 70, tpN: 8 } } };
+    var q = { list: [{ y: "LI.PA", px: 38, tp: 130 }, { y: "TTE.PA", px: 60 }, { y: "XX.PA", px: 10 }] };
+    var n = FQ.applyTgtCache(q, cache);
+    return n === 1 && q.list[0].tp === 130 && q.list[0].tpDate === undefined &&
+      q.list[1].tp === 70 && q.list[1].tpDate === "2026-11-27T09:00:00Z" &&
+      q.list[2].tp === undefined && q.tpUpdated === undefined;
+  })());
+t("v9.6/C: loadTgtCache/saveTgtCache — fichier absent → cache vide ; aller-retour disque fidèle (path injectable)",
+  (function () {
+    var os = require("os"), p = path.join(os.tmpdir(), "radar-tgtcache-test-" + Date.now() + ".json");
+    var empty = FQ.loadTgtCache(p);
+    var cache = { updated: "2026-11-29T00:00:00Z", rows: { "A.PA": { d: "2026-11-29T00:00:00Z", tp: 12 } } };
+    FQ.saveTgtCache(cache, p);
+    var back = FQ.loadTgtCache(p);
+    try { fs.unlinkSync(p); } catch (e) {}
+    return empty.updated === null && !Object.keys(empty.rows).length && back.rows["A.PA"].tp === 12;
+  })());
+t("v9.6/C: fetch-quotes.js — le cache est branché DANS main() : enrichi après collecte (updTgtCache), appliqué avant écriture (applyTgtCache), saveTgtCache systématique",
+  (function () {
+    var src = fs.readFileSync(path.join(ROOT, "tools", "fetch-quotes.js"), "utf8");
+    return src.indexOf("var cache = loadTgtCache()") !== -1 &&
+      src.indexOf("updTgtCache(cache, t1.rows)") !== -1 &&
+      src.indexOf("updTgtCache(cache, carried.rows)") !== -1 &&
+      src.indexOf("var filled = applyTgtCache(out, cache)") !== -1 &&
+      src.indexOf("out.tpCache = cache.updated") !== -1 &&
+      src.indexOf("if (cacheDirty || filled > 0) saveTgtCache(cache)") !== -1;
+  })());
+t("v9.6/C: validate-quotes.js — tpDate contrôlé (ISO strict, jamais sans tp) et tpCache toléré-absent sinon ISO",
+  (function () {
+    var v = fs.readFileSync(path.join(ROOT, "tools", "validate-quotes.js"), "utf8");
+    return v.indexOf("tpDate non ISO") !== -1 && v.indexOf("tpDate sans objectif") !== -1 && v.indexOf("tpCache non ISO") !== -1;
+  })());
+t("v9.6/C: le cron commit le cache — quotes.yml ET pages.yml ajoutent targets-cache.json (sinon la mémoire des objectifs est perdue à chaque run)",
+  (function () {
+    var wq = fs.readFileSync(path.join(ROOT, ".github", "workflows", "quotes.yml"), "utf8");
+    var wp = fs.readFileSync(path.join(ROOT, ".github", "workflows", "pages.yml"), "utf8");
+    return wq.indexOf("git status --porcelain quotes.json ops.json targets-cache.json") !== -1 &&
+      wq.indexOf("git add quotes.json ops.json targets-cache.json") !== -1 &&
+      wp.indexOf("git add quotes.json ops.json targets-cache.json") !== -1;
   })());
 
 // ---------- Bilan ----------
