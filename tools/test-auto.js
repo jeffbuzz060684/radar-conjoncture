@@ -2129,7 +2129,7 @@ t("v9.6/C: loadTgtCache/saveTgtCache — fichier absent → cache vide ; aller-r
     try { fs.unlinkSync(p); } catch (e) {}
     return empty.updated === null && !Object.keys(empty.rows).length && back.rows["A.PA"].tp === 12;
   })());
-t("v9.6/C: fetch-quotes.js — le cache est branché DANS main() : enrichi après collecte (updTgtCache), appliqué avant écriture (applyTgtCache), saveTgtCache systématique",
+t("v9.6/C: fetch-quotes.js — le cache est branché DANS main() : enrichi après collecte (updTgtCache), appliqué avant écriture (applyTgtCache), saveTgtCache systématique, fichier créé dès le premier run (sinon git add échoue)",
   (function () {
     var src = fs.readFileSync(path.join(ROOT, "tools", "fetch-quotes.js"), "utf8");
     return src.indexOf("var cache = loadTgtCache()") !== -1 &&
@@ -2137,7 +2137,8 @@ t("v9.6/C: fetch-quotes.js — le cache est branché DANS main() : enrichi aprè
       src.indexOf("updTgtCache(cache, carried.rows)") !== -1 &&
       src.indexOf("var filled = applyTgtCache(out, cache)") !== -1 &&
       src.indexOf("out.tpCache = cache.updated") !== -1 &&
-      src.indexOf("if (cacheDirty || filled > 0) saveTgtCache(cache)") !== -1;
+      src.indexOf("if (cacheDirty || filled > 0) saveTgtCache(cache)") !== -1 &&
+      src.indexOf('if (!fs.existsSync(tgtCachePath())) saveTgtCache(loadTgtCache());') !== -1;
   })());
 t("v9.6/C: validate-quotes.js — tpDate contrôlé (ISO strict, jamais sans tp) et tpCache toléré-absent sinon ISO",
   (function () {
