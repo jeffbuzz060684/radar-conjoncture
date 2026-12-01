@@ -3,7 +3,7 @@
  "nom": "iShares Core MSCI World (EUR, Euronext Amsterdam)",
  "source": "Yahoo Finance — API chart, interval 1mo (clôture du dernier jour de bourse du mois)",
  "devise": "EUR",
- "maj": "2026-11-22",
+ "maj": "2026-12-01",
  "serie": [
   {
    "ym": "2009-09",
@@ -828,6 +828,10 @@
   {
    "ym": "2026-10",
    "close": 129.7
+  },
+  {
+   "ym": "2026-11",
+   "close": 127.23
   }
  ]
 }
