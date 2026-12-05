@@ -1,0 +1,154 @@
+{
+  "meta": {
+    "source": "Seed vérifié à la main — justETF, émetteurs (Amundi, iShares, BNP, Invesco, CoinShares), fundfactsapi, extraETF. Remplacé automatiquement par le screener complet au premier passage du workflow.",
+    "fetchedAt": "2026-12-05T12:00:00Z",
+    "seed": true,
+    "counts": { "total": 12, "pea": 6 }
+  },
+  "funds": [
+    {
+      "isin": "IE00B4L5Y983", "name": "iShares Core MSCI World UCITS ETF USD (Acc)", "ticker": "EUNL",
+      "wkn": "A0RPWH", "valor": "10608388", "instrument": "ETF", "strategy": "Long-only", "pea": null,
+      "index": "MSCI World", "domicile": "Irlande", "currency": "USD", "hedged": false,
+      "inception": "2009-09-25", "distribution": "Accumulating", "replication": "Physique (échantillonnage)",
+      "ter": 0.20, "sizeMln": 130934, "holdings": 1247, "sustainable": false, "securitiesLending": false,
+      "returns": { "ytd": null, "w1": null, "m1": null, "m3": null, "m6": null, "y1": 16.42, "y3": null, "y5": null },
+      "vol": { "y1": null, "y3": null, "y5": null },
+      "rpr": { "y1": null, "y3": null, "y5": null },
+      "dd": { "max": null, "y1": null, "y3": null, "y5": null },
+      "divYield": { "last": null, "lastYear": null }
+    },
+    {
+      "isin": "IE00B5BMR087", "name": "iShares Core S&P 500 UCITS ETF USD (Acc)", "ticker": "CSPX",
+      "wkn": "A1KXP9", "valor": "11353717", "instrument": "ETF", "strategy": "Long-only", "pea": null,
+      "index": "S&P 500", "domicile": "Irlande", "currency": "USD", "hedged": false,
+      "inception": "2010-05-19", "distribution": "Accumulating", "replication": "Physical (full replication)",
+      "ter": 0.07, "sizeMln": 114133, "holdings": 505, "sustainable": false, "securitiesLending": true,
+      "returns": { "ytd": null, "w1": null, "m1": null, "m3": null, "m6": null, "y1": null, "y3": null, "y5": null },
+      "vol": { "y1": null, "y3": null, "y5": null },
+      "rpr": { "y1": null, "y3": null, "y5": null },
+      "dd": { "max": null, "y1": null, "y3": null, "y5": null },
+      "divYield": { "last": null, "lastYear": null }
+    },
+    {
+      "isin": "FR001400U5Q4", "name": "Amundi PEA Monde (MSCI World) UCITS ETF Acc", "ticker": "DCAM",
+      "wkn": null, "valor": null, "instrument": "ETF", "strategy": "Long-only", "pea": true,
+      "index": "MSCI World", "domicile": "France", "currency": "EUR", "hedged": false,
+      "inception": null, "distribution": "Accumulating", "replication": "Synthétique (swap)",
+      "ter": 0.20, "sizeMln": null, "holdings": null, "sustainable": false, "securitiesLending": false,
+      "returns": { "ytd": null, "w1": null, "m1": null, "m3": null, "m6": null, "y1": null, "y3": null, "y5": null },
+      "vol": { "y1": null, "y3": null, "y5": null },
+      "rpr": { "y1": null, "y3": null, "y5": null },
+      "dd": { "max": null, "y1": null, "y3": null, "y5": null },
+      "divYield": { "last": null, "lastYear": null }
+    },
+    {
+      "isin": "IE0002XZSHO1", "name": "iShares MSCI World Swap UCITS ETF EUR (Acc)", "ticker": "WPEA",
+      "wkn": null, "valor": null, "instrument": "ETF", "strategy": "Long-only", "pea": true,
+      "index": "MSCI World", "domicile": "Irlande", "currency": "EUR", "hedged": false,
+      "inception": null, "distribution": "Accumulating", "replication": "Synthétique (swap)",
+      "ter": 0.20, "sizeMln": null, "holdings": null, "sustainable": false, "securitiesLending": false,
+      "returns": { "ytd": null, "w1": null, "m1": null, "m3": null, "m6": null, "y1": null, "y3": null, "y5": null },
+      "vol": { "y1": null, "y3": null, "y5": null },
+      "rpr": { "y1": null, "y3": null, "y5": null },
+      "dd": { "max": null, "y1": null, "y3": null, "y5": null },
+      "divYield": { "last": null, "lastYear": null }
+    },
+    {
+      "isin": "LU1681043599", "name": "Amundi MSCI World Swap UCITS ETF EUR Acc", "ticker": "CW8",
+      "wkn": null, "valor": null, "instrument": "ETF", "strategy": "Long-only", "pea": true,
+      "index": "MSCI World", "domicile": "Luxembourg", "currency": "EUR", "hedged": false,
+      "inception": null, "distribution": "Accumulating", "replication": "Synthétique (swap)",
+      "ter": 0.38, "sizeMln": null, "holdings": null, "sustainable": false, "securitiesLending": false,
+      "returns": { "ytd": null, "w1": null, "m1": null, "m3": null, "m6": null, "y1": null, "y3": null, "y5": null },
+      "vol": { "y1": null, "y3": null, "y5": null },
+      "rpr": { "y1": null, "y3": null, "y5": null },
+      "dd": { "max": null, "y1": null, "y3": null, "y5": null },
+      "divYield": { "last": null, "lastYear": null }
+    },
+    {
+      "isin": "FR0007052782", "name": "Amundi ETF CAC 40 UCITS ETF EUR Dist", "ticker": "CAC",
+      "wkn": null, "valor": null, "instrument": "ETF", "strategy": "Long-only", "pea": true,
+      "index": "CAC 40", "domicile": "France", "currency": "EUR", "hedged": false,
+      "inception": null, "distribution": "Distributing", "replication": "Physique (échantillonnage)",
+      "ter": 0.25, "sizeMln": null, "holdings": null, "sustainable": false, "securitiesLending": false,
+      "returns": { "ytd": null, "w1": null, "m1": null, "m3": null, "m6": null, "y1": null, "y3": null, "y5": null },
+      "vol": { "y1": null, "y3": null, "y5": null },
+      "rpr": { "y1": null, "y3": null, "y5": null },
+      "dd": { "max": null, "y1": null, "y3": null, "y5": null },
+      "divYield": { "last": null, "lastYear": null }
+    },
+    {
+      "isin": "FR0013380607", "name": "Amundi ETF CAC 40 UCITS ETF EUR Acc", "ticker": "CACC",
+      "wkn": null, "valor": null, "instrument": "ETF", "strategy": "Long-only", "pea": true,
+      "index": "CAC 40", "domicile": "France", "currency": "EUR", "hedged": false,
+      "inception": null, "distribution": "Accumulating", "replication": "Physique (échantillonnage)",
+      "ter": 0.25, "sizeMln": null, "holdings": null, "sustainable": false, "securitiesLending": false,
+      "returns": { "ytd": null, "w1": null, "m1": null, "m3": null, "m6": null, "y1": null, "y3": null, "y5": null },
+      "vol": { "y1": null, "y3": null, "y5": null },
+      "rpr": { "y1": null, "y3": null, "y5": null },
+      "dd": { "max": null, "y1": null, "y3": null, "y5": null },
+      "divYield": { "last": null, "lastYear": null }
+    },
+    {
+      "isin": "LU3215541056", "name": "BNP Easy EUR Overnight Return PEA UCITS ETF Acc", "ticker": "OVNI",
+      "wkn": null, "valor": null, "instrument": "ETF", "strategy": "Long-only", "pea": true,
+      "index": "EUR Overnight Return", "domicile": "Luxembourg", "currency": "EUR", "hedged": false,
+      "inception": "2026-03-30", "distribution": "Accumulating", "replication": "Physique (échantillonnage)",
+      "ter": 0.05, "sizeMln": 71, "holdings": null, "sustainable": false, "securitiesLending": false,
+      "returns": { "ytd": null, "w1": null, "m1": null, "m3": null, "m6": null, "y1": null, "y3": null, "y5": null },
+      "vol": { "y1": null, "y3": null, "y5": null },
+      "rpr": { "y1": null, "y3": null, "y5": null },
+      "dd": { "max": null, "y1": null, "y3": null, "y5": null },
+      "divYield": { "last": null, "lastYear": null }
+    },
+    {
+      "isin": "IE00B4WXJJ64", "name": "iShares Core € Govt Bond UCITS ETF EUR (Dist)", "ticker": "IEGA",
+      "wkn": null, "valor": null, "instrument": "ETF", "strategy": "Long-only", "pea": null,
+      "index": "Euro Government Bond", "domicile": "Irlande", "currency": "EUR", "hedged": false,
+      "inception": null, "distribution": "Distributing", "replication": "Physical (optimised)",
+      "ter": 0.07, "sizeMln": null, "holdings": null, "sustainable": false, "securitiesLending": false,
+      "returns": { "ytd": null, "w1": null, "m1": null, "m3": null, "m6": null, "y1": null, "y3": null, "y5": null },
+      "vol": { "y1": null, "y3": null, "y5": null },
+      "rpr": { "y1": null, "y3": null, "y5": null },
+      "dd": { "max": null, "y1": null, "y3": null, "y5": null },
+      "divYield": { "last": null, "lastYear": null }
+    },
+    {
+      "isin": "IE00B579F325", "name": "Invesco Physical Gold ETC", "ticker": "SGLD",
+      "wkn": "A1KXP0", "valor": null, "instrument": "ETC", "strategy": "Long-only", "pea": null,
+      "index": "Prix de l'or (LBMA Gold Price)", "domicile": "Irlande", "currency": "USD", "hedged": false,
+      "inception": null, "distribution": "Accumulating", "replication": "Physique (dépôt physique)",
+      "ter": 0.12, "sizeMln": null, "holdings": 1, "sustainable": false, "securitiesLending": false,
+      "returns": { "ytd": null, "w1": null, "m1": null, "m3": null, "m6": null, "y1": null, "y3": null, "y5": null },
+      "vol": { "y1": null, "y3": null, "y5": null },
+      "rpr": { "y1": null, "y3": null, "y5": null },
+      "dd": { "max": null, "y1": null, "y3": null, "y5": null },
+      "divYield": { "last": null, "lastYear": null }
+    },
+    {
+      "isin": "GB00BLD4ZL17", "name": "CoinShares Physical Bitcoin ETP", "ticker": "BITC",
+      "wkn": null, "valor": null, "instrument": "ETC", "strategy": "Long-only", "pea": null,
+      "index": "Bitcoin (BTC)", "domicile": "Jersey", "currency": "USD", "hedged": false,
+      "inception": null, "distribution": "Accumulating", "replication": "Physique (dépôt physique)",
+      "ter": 0.15, "sizeMln": null, "holdings": 1, "sustainable": false, "securitiesLending": false,
+      "returns": { "ytd": null, "w1": null, "m1": null, "m3": null, "m6": null, "y1": null, "y3": null, "y5": null },
+      "vol": { "y1": null, "y3": null, "y5": null },
+      "rpr": { "y1": null, "y3": null, "y5": null },
+      "dd": { "max": null, "y1": null, "y3": null, "y5": null },
+      "divYield": { "last": null, "lastYear": null }
+    },
+    {
+      "isin": "IE00B53L3W79", "name": "iShares Core EURO STOXX 50 UCITS ETF EUR (Acc)", "ticker": "CSX5",
+      "wkn": null, "valor": null, "instrument": "ETF", "strategy": "Long-only", "pea": null,
+      "index": "EURO STOXX 50", "domicile": "Irlande", "currency": "EUR", "hedged": false,
+      "inception": null, "distribution": "Accumulating", "replication": "Physical (full replication)",
+      "ter": null, "sizeMln": null, "holdings": null, "sustainable": false, "securitiesLending": false,
+      "returns": { "ytd": null, "w1": null, "m1": null, "m3": null, "m6": null, "y1": null, "y3": null, "y5": null },
+      "vol": { "y1": null, "y3": null, "y5": null },
+      "rpr": { "y1": null, "y3": null, "y5": null },
+      "dd": { "max": null, "y1": null, "y3": null, "y5": null },
+      "divYield": { "last": null, "lastYear": null }
+    }
+  ]
+}

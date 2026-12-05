@@ -1,0 +1,12 @@
+{
+  "note": "Fallback PEA si le filtre pea=true du screener justETF ne répond pas. Source principale = filtre PEA du screener. Liste de secours vérifiée le 2026-12-05 (dcatracker.fr/etf-eligibles-pea, justETF, émetteurs).",
+  "verified": "2026-12-05",
+  "isins": [
+    "FR001400U5Q4",
+    "IE0002XZSHO1",
+    "LU1681043599",
+    "FR0007052782",
+    "FR0013380607",
+    "LU3215541056"
+  ]
+}

@@ -1,5 +1,5 @@
-var CACHE = "radar-v46";
-var SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./logic.js", "./cac.js", "./fundamentals.js", "./auto.js", "./vehicles.js"];
+var CACHE = "radar-v47";
+var SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./logic.js", "./cac.js", "./fundamentals.js", "./scanner.js", "./auto.js", "./vehicles.js"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
@@ -18,6 +18,8 @@ self.addEventListener("fetch", function (e) {
   var url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return; // jamais de cache pour les API externes (CoinGecko, ntfy, Telegram)
   // data.json & data-daily.json : toujours le réseau d'abord (maj), cache en secours hors ligne
+  // (v10.0 : les etf-catalogue.json / etf-details.json suivent la même voie via la branche
+  // générique ci-dessous — réseau d'abord, cache en secours, jamais de skew de version)
   if (url.pathname.indexOf("data.json") !== -1 || url.pathname.indexOf("data-daily.json") !== -1) {
     e.respondWith(fetch(e.request).then(function (r) {
       var copy = r.clone();
