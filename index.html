@@ -214,7 +214,7 @@
 <header>
   <div class="hrow">
     <h1>📡 Radar <span>Conjoncture</span></h1>
-    <span class="badge">🔄 Maj auto quotidienne · <b>v9.8</b></span>
+    <span class="badge">🔄 Maj auto quotidienne · <b>v9.9</b></span>
   </div>
   <div class="hrow" style="margin-top:6px">
     <span class="chip" id="dataChip">—</span>
@@ -243,17 +243,14 @@
 
     <div class="card expert" id="decisionCard">
       <h2>🎯 Ma décision</h2>
-      <div class="mut" style="margin-bottom:8px">La synthèse qui répond à « investir au bon moment, sur le bon actif » : ton flux du mois, la lecture d'un éventuel supplément, et ton stock. Tout dérive des fonctions déjà affichées plus bas (paliers, conseil, simulateur) — aucune donnée ni seuil nouveau. Pour la répartition exacte d'un apport, le simulateur 🧮 ci-dessous reste l'outil de saisie — la carte ne redemande jamais un montant. Les montants réels (bouton ✏️ de la carte 👤) restent sur ton téléphone, jamais exportés, jamais sur GitHub.</div>
+      <div class="mut" style="margin-bottom:8px">La synthèse qui répond à « investir au bon moment, sur le bon actif » : ton flux du mois, où va le prochain euro, la lecture d'un éventuel supplément, et ton stock. Tout dérive des fonctions déjà affichées plus bas (paliers, conseil, simulateur) — aucune donnée ni seuil nouveau. Pour la répartition exacte d'un apport, le simulateur 🧮 ci-dessous reste l'outil de saisie — la carte ne redemande jamais un montant. Les montants réels (bouton ✏️ de la carte 👤) restent sur ton téléphone, jamais exportés, jamais sur GitHub.</div>
       <div id="decFlux" class="verdict" style="margin-top:8px">—</div>
-      <div id="decSuppOut" style="margin-top:8px">—</div>
-      <div id="decStock" style="margin-top:8px">—</div>
-    </div>
-
-    <div class="card expert" id="cascadeCard">
-      <h2>💧 Ton prochain euro</h2>
-      <div class="mut" style="margin-bottom:8px">La cascade officielle de tes versements, gravée le 22/11/2026 : à chaque ouverture, elle lit TON patrimoine réel (montants de la carte 👤, ✏️ + auto 💼) et le contexte du jour, et te dit où va le prochain euro — dans l'ordre : Livret A sacré (≥ 16 000 €) → palier de baisse franchi (déploiement DCAM) → poche sécurisée sous 24 % (fonds euro AV) → moteur DCAM en PEA. Les satellites (or 1–5 %, BTC ≤ 2 %, Small Cap Value ~5 %) se lisent à doses fixes, en dernier. La cascade désigne une DESTINATION, jamais un montant : la répartition exacte d'un apport se calcule dans le simulateur 🧮. Même moteur que 🎯/💼/🧮 (aucune contradiction possible le même jour) ; montants réels sur ton téléphone uniquement, jamais exportés, jamais sur GitHub.</div>
+      <div style="font-weight:600;font-size:13px;margin:12px 0 4px">💧 Ton prochain euro — la cascade officielle de tes versements</div>
+      <div class="mut" style="font-size:12px;line-height:1.5;margin-bottom:6px;white-space:normal">Gravée le 22/11/2026, elle lit TON patrimoine réel (✏️ + auto 💼) et le contexte du jour, et désigne la destination prioritaire du prochain euro — dans l'ordre : Livret A sacré (≥ 16 000 €) → palier de baisse franchi (déploiement DCAM) → poche sécurisée sous 24 % (fonds euro AV) → moteur DCAM en PEA. Les satellites (or 1–5 %, BTC ≤ 2 %, Small Cap Value ~5 %) se lisent à doses fixes, en dernier. La cascade désigne une DESTINATION, jamais un montant : la répartition exacte d'un apport se calcule dans le simulateur 🧮. Même moteur que 💼/🧮 (aucune contradiction possible le même jour).</div>
       <div id="cascDest" style="margin-top:8px">—</div>
       <div id="cascDet" style="margin-top:8px">—</div>
+      <div id="decSuppOut" style="margin-top:12px">—</div>
+      <div id="decStock" style="margin-top:8px">—</div>
     </div>
 
     <div class="card expert">
@@ -2501,10 +2498,12 @@ function renderLt(q) {
       if (!bits.length) return "";
       return ' <span style="display:block;margin-top:2px;font-size:11px;color:var(--mut);white-space:normal">🔄 auto Yahoo (relevé du ' + esc(String(q.updated || "").slice(0, 10)) + ") : " + esc(bits.join(" · ")) + " — indicatif, jamais vérifié à la main</span>";
     };
-    h.push('<div style="font-weight:600;font-size:13px;margin:14px 0 4px">🔍 Fondamentaux vérifiés à la main — ce que le relevé ne mesure pas</div>');
-    h.push('<div class="mut" style="font-size:12px;line-height:1.5;margin-bottom:6px;white-space:normal">ROIC réel, croissance, payout, FCF, dette : vérifiés le <b>' + esc(String(FUND.updated)) + '</b> sur les publications 2025 (résultats annuels, dividendes, ratios réglementaires) — c\'est LA référence. Chip 🔍 n/m = n métriques au vert sur m vérifiées (ROIC ≥ 10 % · croissance &gt; 0 · payout ≤ 70 % · FCF &gt; 0). Ces chiffres <b>complètent</b> le screen (ils valident ou tempèrent le proxy ROE ≥ 12 %), ils ne <b>reclassent</b> jamais. Sous chaque ligne, un relevé <b>🔄 auto Yahoo</b> (ROE, croissance du CA, payout, FCF) rafraîchi par le bot à chaque collecte d\'objectifs — indicatif, là pour repérer ce qui a bougé depuis la vérification manuelle.</div>');
     var fKeys = [];
     for (var fk in FUND.rows) if (Object.prototype.hasOwnProperty.call(FUND.rows, fk)) fKeys.push(fk);
+    // v9.9 : section repliable — les fondamentaux restent à un tap mais ne déroulent plus
+    // ~21 lignes au premier écran de la carte (le journal 📜, le screen et la watchlist restent visibles).
+    h.push('<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;font-size:13px">🔍 Fondamentaux vérifiés à la main — ' + fKeys.length + ' valeurs, ce que le relevé ne mesure pas</summary>');
+    h.push('<div class="mut" style="font-size:12px;line-height:1.5;margin-bottom:6px;white-space:normal">ROIC réel, croissance, payout, FCF, dette : vérifiés le <b>' + esc(String(FUND.updated)) + '</b> sur les publications 2025 (résultats annuels, dividendes, ratios réglementaires) — c\'est LA référence. Chip 🔍 n/m = n métriques au vert sur m vérifiées (ROIC ≥ 10 % · croissance &gt; 0 · payout ≤ 70 % · FCF &gt; 0). Ces chiffres <b>complètent</b> le screen (ils valident ou tempèrent le proxy ROE ≥ 12 %), ils ne <b>reclassent</b> jamais. Sous chaque ligne, un relevé <b>🔄 auto Yahoo</b> (ROE, croissance du CA, payout, FCF) rafraîchi par le bot à chaque collecte d\'objectifs — indicatif, là pour repérer ce qui a bougé depuis la vérification manuelle.</div>');
     for (var fi = 0; fi < fKeys.length; fi++) {
       var fy = fKeys[fi], f = FUND.rows[fy];
       var seat = scrY[fy] ? "🎯 screen" : (wlY[fy] ? "👀 watchlist" : (liveN[fy] ? "· relevé du jour" : "hors classement du jour"));
@@ -2529,14 +2528,16 @@ function renderLt(q) {
       );
     }
     h.push('<div class="mut" style="font-size:11px;line-height:1.5;margin-top:4px;white-space:normal">Sources : publications officielles des sociétés (résultats annuels 2025, communiqués dividende) et reprises sourcées (zonebourse, communiqués de presse). Lignes sans ROIC chiffré : métrique non publiée telle quelle ou non pertinente (SIIC, ROCE maison) — le reste du profil reste vérifié. Données figées au ' + esc(String(FUND.updated)) + " : à re-vérifier aux prochaines publications.</div>");
+    h.push("</details>");
   }
   // v9.6 — section 🏦 : grille banques & assurance (exclues du screen : le levier est leur métier)
   if (typeof FUND !== "undefined" && FUND && FUND.banks) {
     var liveB = {}; q.list.forEach(function (e) { liveB[e.y] = e; });
-    h.push('<div style="font-weight:600;font-size:13px;margin:14px 0 4px">🏦 Banques &amp; assurance — grille ROTE / CET1 / P-B dédiée</div>');
-    h.push('<div class="mut" style="font-size:12px;line-height:1.5;margin-bottom:6px;white-space:normal">ROTE ≥ 12 % = créateur de valeur au-dessus du coût du capital · CET1 vs exigence SREP = marge de sécurité réglementaire · P/B = prix payé pour 1 € de fonds propres (&lt; 1 = sous la valeur comptable). P/B et rendement : relevé du jour ; ROTE/CET1/SREP : publications T3/9M 2026, vérifiées le ' + esc(String(FUND.updated)) + ".</div>");
     var bKeys = [];
     for (var bk in FUND.banks) if (Object.prototype.hasOwnProperty.call(FUND.banks, bk)) bKeys.push(bk);
+    // v9.9 : grille repliable elle aussi — la carte 🎯 affiche d'abord le journal 📜 et les listes.
+    h.push('<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;font-size:13px">🏦 Banques &amp; assurance — grille ROTE / CET1 / P-B dédiée (' + bKeys.length + ' établissements)</summary>');
+    h.push('<div class="mut" style="font-size:12px;line-height:1.5;margin-bottom:6px;white-space:normal">ROTE ≥ 12 % = créateur de valeur au-dessus du coût du capital · CET1 vs exigence SREP = marge de sécurité réglementaire · P/B = prix payé pour 1 € de fonds propres (&lt; 1 = sous la valeur comptable). P/B et rendement : relevé du jour ; ROTE/CET1/SREP : publications T3/9M 2026, vérifiées le ' + esc(String(FUND.updated)) + ".</div>");
     for (var bi = 0; bi < bKeys.length; bi++) {
       var by = bKeys[bi], b = FUND.banks[by], lv = liveB[by] || {};
       h.push(
@@ -2559,6 +2560,7 @@ function renderLt(q) {
       );
     }
     h.push('<div class="mut" style="font-size:11px;line-height:1.5;margin-top:4px;white-space:normal">Sources : communiqués de presse officiels (invest.bnpparibas.com, societegenerale.com, presse.credit-agricole.com, axa.com) — T3/9M 2026. Pas de « zone d\u2019achat » mécanique ici : on achète une banque sur sa décote P/B ET sa capacité à distribuer (payout, rachats), pas sur un PER.</div>');
+    h.push("</details>");
   }
   h.push('<div class="mut" style="font-size:11px;line-height:1.5;margin-top:8px;white-space:normal">⚠️ Heuristique de tri jamais validée sur historique indépendant — pas un conseil. ROIC réel, croissance, payout et FCF : section 🔍 ci-dessus (référence vérifiée à la main + relevé 🔄 auto Yahoo rafraîchi par le bot). Banques/assurances : grille 🏦 dédiée, pas ce screen.</div>');
   body.innerHTML = h.join("");

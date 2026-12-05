@@ -370,7 +370,7 @@ t("fetch-daily: ne touche ni reserve ni paliersDone", fd.indexOf("reserve") === 
 // ---------- index.html, logic.js, sw.js, auto.js livrés ----------
 var html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 t("index.html: script auto.js référencé", html.indexOf('<script src="auto.js"></script>') !== -1);
-t("index.html: badge v9.8", html.indexOf("<b>v9.8</b>") !== -1 && html.indexOf("<b>v9.7</b>") === -1 && html.indexOf("<b>v9.6</b>") === -1 && html.indexOf("<b>v9.5</b>") === -1 && html.indexOf("<b>v9.4</b>") === -1 && html.indexOf("<b>v9.3</b>") === -1 && html.indexOf("<b>v9.2</b>") === -1 && html.indexOf("<b>v9.1</b>") === -1 && html.indexOf("<b>v8.2</b>") === -1 && html.indexOf("<b>v8.0</b>") === -1);
+t("index.html: badge v9.9", html.indexOf("<b>v9.9</b>") !== -1 && html.indexOf("<b>v9.8</b>") === -1 && html.indexOf("<b>v9.7</b>") === -1 && html.indexOf("<b>v9.6</b>") === -1 && html.indexOf("<b>v9.5</b>") === -1 && html.indexOf("<b>v9.4</b>") === -1 && html.indexOf("<b>v9.3</b>") === -1 && html.indexOf("<b>v9.2</b>") === -1 && html.indexOf("<b>v9.1</b>") === -1 && html.indexOf("<b>v8.2</b>") === -1 && html.indexOf("<b>v8.0</b>") === -1);
 t("index.html: aucun ancien badge v9.7/v9.6/v9.5/v9.4/v9.3/v9.2/v9.1/v8.2/v8.0/v7.8/v7.7/v7.6/v7.5/v7.4/v7.3/v7.2/v7.1/v7.0/v6.3/v6.2/v6.1/v6.0/v5.13/v5.12.1/v5.12/v5.11/v5.10/v5.9/v5.8/v5.7/v5.6/v5.5/v5.4/v5.3/v5.2/v5.1/v5/v4.2/v4.1/v4/v3/v2/v1", ["<b>v9.7</b>", "<b>v9.6</b>", "<b>v9.5</b>", "<b>v9.4</b>", "<b>v9.3</b>", "<b>v9.2</b>", "<b>v9.1</b>", "<b>v8.2</b>", "<b>v8.0</b>", "<b>v7.8</b>", "<b>v7.7</b>", "<b>v7.6</b>", "<b>v7.5</b>", "<b>v7.4</b>", "<b>v7.3</b>", "<b>v7.2</b>", "<b>v7.1</b>", "<b>v7.0</b>", "<b>v6.3</b>", "<b>v6.2</b>", "<b>v6.1</b>", "<b>v6.0</b>", "<b>v5.13</b>", "<b>v5.12.1</b>", "<b>v5.12</b>", "<b>v5.11</b>", "<b>v5.10</b>", "<b>v5.9</b>", "<b>v5.8</b>", "<b>v5.7</b>", "<b>v5.6</b>", "<b>v5.5</b>", "<b>v5.4</b>", "<b>v5.3</b>", "<b>v5.2</b>", "<b>v5.1</b>", "<b>v5</b>", "<b>v4.2</b>", "<b>v4.1</b>", "<b>v4</b>", "<b>v3</b>", "<b>v2</b>", "<b>v1</b>"].every(function (b) { return html.indexOf(b) === -1; }));
 t("index.html: badge « Maj auto quotidienne »", html.indexOf("Maj auto quotidienne") !== -1);
 t("index.html: logic.js chargé entre vehicles.js et le script UI inline",
@@ -397,7 +397,7 @@ t("index.html: rendu des instruments (VEHICULES[a.id])", html.indexOf("VEHICULES
 t("index.html: encodage propre (pas de mojibake Ã)", html.indexOf("Ã") === -1);
 t("index.html: VIX lissé utilisé dans le scoring (vixEff, désormais dans logic.js)", srcLogic.indexOf("der.vixEff") !== -1 && srcLogic.indexOf("vixEff") !== -1);
 var sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-t("sw.js: cache v45", sw.indexOf('CACHE = "radar-v45"') !== -1 && sw.indexOf('CACHE = "radar-v44"') === -1 && sw.indexOf('CACHE = "radar-v43"') === -1 && sw.indexOf('CACHE = "radar-v42"') === -1 && sw.indexOf('CACHE = "radar-v41"') === -1 && sw.indexOf('CACHE = "radar-v40"') === -1 && sw.indexOf('CACHE = "radar-v39"') === -1 && sw.indexOf('CACHE = "radar-v38"') === -1 && sw.indexOf('CACHE = "radar-v35"') === -1);
+t("sw.js: cache v46", sw.indexOf('CACHE = "radar-v46"') !== -1 && sw.indexOf('CACHE = "radar-v45"') === -1 && sw.indexOf('CACHE = "radar-v44"') === -1 && sw.indexOf('CACHE = "radar-v43"') === -1 && sw.indexOf('CACHE = "radar-v42"') === -1 && sw.indexOf('CACHE = "radar-v41"') === -1 && sw.indexOf('CACHE = "radar-v40"') === -1 && sw.indexOf('CACHE = "radar-v39"') === -1 && sw.indexOf('CACHE = "radar-v38"') === -1 && sw.indexOf('CACHE = "radar-v35"') === -1);
 t("sw.js: anciens caches v44/v43/v42/v41/v40/v39/v38/v37/v36/v34/v33/v32/v31/v30/v29/v28/v27/v26/v25/v24/v23/v22/v21/v20/v16/v15/v14/v13/v12/v11/v10/v9/v8/v7/v6/v5 absents (v4 ET v3 omis : préfixes des caches v40+/v30+)", ["radar-v44", "radar-v43", "radar-v42", "radar-v41", "radar-v40", "radar-v39", "radar-v38", "radar-v37", "radar-v36", "radar-v34", "radar-v33", "radar-v32", "radar-v31", "radar-v30", "radar-v29", "radar-v28", "radar-v27", "radar-v26", "radar-v25", "radar-v24", "radar-v23", "radar-v22", "radar-v21", "radar-v20", "radar-v16", "radar-v15", "radar-v14", "radar-v13", "radar-v12", "radar-v11", "radar-v10", "radar-v9", "radar-v8", "radar-v7", "radar-v6", "radar-v5"].every(function (c) { return sw.indexOf(c) === -1; }));
 t("sw.js: fundamentals.js dans le shell", sw.indexOf('"./fundamentals.js"') !== -1);
 t("sw.js: logic.js dans le shell", sw.indexOf('"./logic.js"') !== -1);
@@ -1666,9 +1666,11 @@ t("v8.0: hiérarchie des 5 règles + note gravée 22/11/2026 + disclaimer (desti
   cas2.note.indexOf("22/11/2026") !== -1 && cas2.note.indexOf("DESTINATION") !== -1 && cas2.note.indexOf("jamais un montant") !== -1);
 t("v8.0: robustesse — radar dégénéré {der:{}} ne crashe pas (piège 35 : adviceOf sous try/catch, .list absent toléré)",
   (function () { var c = L.cascadeOf(CAS_D, { der: {} }, CAS_REELS, null); return c.dispo === true && c.destination !== null; })());
-t("v8.0: index.html — carte 💧 rendue entre 🎯 Ma décision et Classement des actifs (cascadeCard + cascDest + cascDet)",
-  html.indexOf('id="cascadeCard"') > html.indexOf('id="decisionCard"') &&
-  html.indexOf('id="cascadeCard"') < html.indexOf("<h2>Classement des actifs</h2>") &&
+t("v8.0→v9.9: carte 💧 FUSIONNÉE dans 🎯 Ma décision — cascadeCard supprimée, cascDest/cascDet DANS decisionCard (v9.9 : une carte de moins en vue 🧭)",
+  html.indexOf('id="cascadeCard"') === -1 &&
+  html.indexOf('id="cascDest"') > html.indexOf('id="decisionCard"') &&
+  html.indexOf('id="cascDet"') > html.indexOf('id="decisionCard"') &&
+  html.indexOf('id="cascDet"') < html.indexOf('id="decStock"') &&
   html.indexOf("💧 Ton prochain euro") !== -1 && html.indexOf('id="cascDest"') !== -1 && html.indexOf('id="cascDet"') !== -1);
 t("v8.0: index.html — renderCascade défini (garde typeof anti-skew, esc() sur tout textuel) et appelé UNE fois dans renderRadar juste après renderDecision",
   html.indexOf("function renderCascade") !== -1 && html.indexOf("typeof cascadeOf") !== -1 &&
@@ -1689,8 +1691,8 @@ t("v8.1: mode simple PAR DÉFAUT — bouton 🧭 dans le header + préférence �
   html.indexOf('body.simple .card.expert { display: none; }') !== -1 &&
   html.indexOf('localStorage.getItem("radar-simple") !== "tout"') !== -1 &&
   html.indexOf('localStorage.setItem("radar-simple"') !== -1);
-t("v8.1: exactement 8 cartes expert repliées, patrimoine 👤 et Aujourd'hui JAMAIS expertes",
-  (html.match(/class="card expert"/g) || []).length === 8 &&
+t("v8.1→v9.9: exactement 7 cartes expert repliées (💧 fusionnée dans 🎯 en v9.9), patrimoine 👤 et Aujourd'hui JAMAIS expertes",
+  (html.match(/class="card expert"/g) || []).length === 7 &&
   html.indexOf('class="card" id="patrimoineCard"') !== -1 &&
   html.indexOf('class="card" id="aujourdhuiCard"') !== -1);
 t("v8.1: applyMode défensif (document.body absent → pas de crash, sim DOM/null-safe)",
@@ -1713,8 +1715,8 @@ t("v8.1: import en 1 geste — mêmes règles que l'onglet 💼 (enveloppes obli
   html.indexOf("window.PatrimoineRender()") !== -1);
 t("v8.1: la carte répond à l'ouverture — 1 ligne pourquoi par état de cascade (aujWhyOf : livret/palier/securise/moteur)",
   ["livret:", "palier:", "securise:", "moteur:"].every(function (k) { return html.indexOf(k) !== -1; }));
-t("v8.1: la vue complète reste INTACTE derrière 🧭 — aucune carte supprimée (regime/🎯/💧/classement/🏆/paliers/conseil/🧮 tous présents)",
-  ["regimeCard", "decisionCard", "cascadeCard", "oppCard", "adviceCard", "patrimoineCard"].every(function (c) { return html.indexOf('id="' + c + '"') !== -1; }) &&
+t("v8.1→v9.9: la vue complète reste LISIBLE derrière 🧭 — aucune fonctionnalité perdue (regime/🎯+💧/classement/🏆/paliers/conseil/🧮 tous présents, 💧 fusionnée)",
+  ["regimeCard", "decisionCard", "oppCard", "adviceCard", "patrimoineCard"].every(function (c) { return html.indexOf('id="' + c + '"') !== -1; }) &&
   html.indexOf("<h2>Classement des actifs</h2>") !== -1 &&
   html.indexOf("Ta stratégie PEA — paliers tactiques") !== -1 &&
   html.indexOf("🧮 Simulateur d'apport") !== -1);
@@ -2363,12 +2365,22 @@ t("v9.8: workflows — quotes.yml ET pages.yml committent screen-log.json avec l
     return wq.indexOf("git add quotes.json ops.json targets-cache.json screen-log.json") !== -1 &&
       wp.indexOf("git add quotes.json ops.json targets-cache.json screen-log.json") !== -1;
   })());
-t("v9.8: screen-log.json livré — baseline réelle parsée : 21 valeurs (12 screen + 9 watch), 0 événement, lastEval cohérent",
+t("v9.8: screen-log.json livré — parsé et SAIN, structurellement neutre (le bot le fait vivre : ne JAMAIS figer ses effectifs — piège du 05/12 : 21/0 est devenu 20/1 au premier mouvement réel)",
   (function () {
     var lg = SL.loadLog(path.join(ROOT, "screen-log.json"));
-    var nScr = 0, nWat = 0;
-    Object.keys(lg.status).forEach(function (y) { if (lg.status[y].s === "screen") nScr++; else nWat++; });
-    return nScr === 12 && nWat === 9 && lg.events.length === 0 && /^\d{4}-\d{2}-\d{2}$/.test(lg.lastEval || "");
+    var keys = Object.keys(lg.status);
+    if (!keys.length) return false;
+    for (var i = 0; i < keys.length; i++) {
+      var st = lg.status[keys[i]];
+      if (!st || (st.s !== "screen" && st.s !== "watch")) return false;
+      if (st.since != null && !/^\d{4}-\d{2}-\d{2}$/.test(String(st.since))) return false;
+    }
+    if (!Array.isArray(lg.events)) return false;
+    for (var j = 0; j < lg.events.length; j++) {
+      var ev = lg.events[j];
+      if (!ev || !ev.d || (ev.list !== "screen" && ev.list !== "watch") || (ev.type !== "in" && ev.type !== "out")) return false;
+    }
+    return /^\d{4}-\d{2}-\d{2}$/.test(lg.lastEval || "");
   })());
 t("v9.8: index.html — LOG_URL/LOG_CACHE + loadCacLog (cache hors ligne, re-rendu de la carte 🎯 seule) + section 📜 (10 derniers, raison, IN/OUT) + badge 🆕 (≤ 7 j) + esc() sur tout texte d'événement",
   (function () {
@@ -2380,6 +2392,20 @@ t("v9.8: index.html — LOG_URL/LOG_CACHE + loadCacLog (cache hors ligne, re-ren
       html.indexOf("newChip(r.y)") !== -1 && html.indexOf("newChip(w.y)") !== -1 &&
       html.indexOf("🆕") !== -1 && html.indexOf("days <= 7") !== -1;
   })());
+
+// ---------- v9.9 : simplification — carte 🎯 CAC aérée (🔍/🏦 repliables) + fusion 💧 dans 🎯 (retour de Jade « app trop complexe ») ----------
+t("v9.9: carte 🎯 CAC — sections 🔍 fondamentaux et 🏦 banques en <details> REPLIÉS (réduites au tap, jamais supprimées)",
+  html.split('<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;font-size:13px">').length - 1 === 2 &&
+  html.indexOf('<summary style="cursor:pointer;font-weight:600;font-size:13px">🔍 Fondamentaux vérifiés à la main') !== -1 &&
+  html.indexOf('<summary style="cursor:pointer;font-weight:600;font-size:13px">🏦 Banques &amp; assurance') !== -1 &&
+  html.split("</details>").length - 1 >= 2);
+t("v9.9: carte 🎯 CAC — l'essentiel reste DÉROULÉ : journal 📜 PUIS screen PUIS watchlist, tous AVANT les sections repliables",
+  html.indexOf("Mouvements récents") < html.indexOf("passent les 6 critères") &&
+  html.indexOf("passent les 6 critères") < html.indexOf("Watchlist premium") &&
+  html.indexOf("Watchlist premium") < html.indexOf('<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;font-size:13px">🔍 Fondamentaux vérifiés à la main') &&
+  html.indexOf("Mouvements récents") !== -1);
+t("v9.9: les chips 🔍 n/m restent sur les lignes du screen et de la watchlist (l'info courte survit au repli de la section longue)",
+  html.indexOf("fndChip(r.y)") !== -1 && html.indexOf("fndChip(w.y)") !== -1);
 
 // ---------- Bilan ----------
 var fail = results.filter(function (r) { return !r.ok; });
