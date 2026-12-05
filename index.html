@@ -214,7 +214,7 @@
 <header>
   <div class="hrow">
     <h1>📡 Radar <span>Conjoncture</span></h1>
-    <span class="badge">🔄 Maj auto quotidienne · <b>v9.9</b></span>
+    <span class="badge">🔄 Maj auto quotidienne · <b>v10.0</b></span>
   </div>
   <div class="hrow" style="margin-top:6px">
     <span class="chip" id="dataChip">—</span>
@@ -442,11 +442,16 @@
       </div>
     </div>
   </section>
+
+  <section id="view-etf">
+    <div id="scannerRoot"></div>
+  </section>
 </main>
 
 <nav>
   <button data-v="radar" class="on"><span class="ni">📡</span>Radar</button>
   <button data-v="cac"><span class="ni">🇫🇷</span>CAC 40</button>
+  <button data-v="etf"><span class="ni">🔎</span>ETF</button>
   <button data-v="donnees"><span class="ni">✏️</span>Données</button>
   <button data-v="suivi"><span class="ni">📈</span>Suivi</button>
   <button data-v="patrimoine"><span class="ni">💼</span>Patrimoine</button>
@@ -458,6 +463,7 @@
 <script src="logic.js"></script>
 <script src="cac.js"></script>
 <script src="fundamentals.js"></script>
+<script src="scanner.js"></script>
 <script>
 (function () {
 "use strict";
@@ -1485,6 +1491,7 @@ Array.prototype.forEach.call(document.querySelectorAll("nav button"), function (
     if (b.dataset.v === "suivi") renderSuivi();
     if (b.dataset.v === "cac") loadCac();   // v7.7 : onglet CAC 40 — affiche le cache puis rafraîchit en ligne
     if (b.dataset.v === "patrimoine" && window.PatrimoineRender) window.PatrimoineRender();   // v7.0 : données 💼 toujours fraîches à l'ouverture de l'onglet
+    if (b.dataset.v === "etf" && window.ScannerRender) window.ScannerRender();   // v10.0 : onglet 🔎 Scanner ETF — construit l'UI puis charge le catalogue
     if (b.dataset.v === "radar") renderRadar();   // v7.0 : retour au Radar → re-render (les montants auto 💼 ou ✏️ ont pu bouger)
   });
 });
