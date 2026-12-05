@@ -1,0 +1,47 @@
+name: Données ETF (justETF)
+# v10.0 — 🔎 Scanner ETF : rafraîchissement hebdo du catalogue (lundi 6h30 Paris)
+# et des fiches détaillées (top 300 par encours + tous les PEA), puis commit +
+# redéploiement Pages. Si justETF est injoignable, rien n'est commité : l'onglet
+# sert le catalogue du commit précédent (et le seed en dernier recours).
+on:
+  schedule:
+    - cron: "30 5 * * 1" # lundi 05:30 UTC = 06:30 Paris
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write # gh workflow run pages.yml après le commit (redéploiement)
+concurrency:
+  group: "etf-data"
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Fetch du catalogue complet (3 400+ ETF/ETC/ETN, justETF screener)
+        run: node tools/fetch-etf-catalog.js
+      - name: Fetch des fiches détaillées (top 300 par encours + tous les PEA)
+        run: node tools/fetch-etf-details.js --limit 300
+      - name: Validation qualité (échec → pas de commit)
+        run: node tools/validate-etf.js
+      - name: Commit si changé
+        run: |
+          git config user.name "radar-bot"
+          git config user.email "actions@github.com"
+          git add etf-catalogue.json etf-details.json
+          if git diff --cached --quiet; then
+            echo "Aucun changement de données ETF — pas de commit."
+          else
+            git commit -m "etf: catalogue du $(date -u '+%Y-%m-%d %Hh%M UTC')"
+            git pull --rebase origin main
+            git push
+            echo "COMMITTED=true" >> "$GITHUB_ENV"
+          fi
+      - name: Redéployer Pages (le push du GITHUB_TOKEN ne déclenche rien)
+        if: env.COMMITTED == 'true'
+        run: gh workflow run pages.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}

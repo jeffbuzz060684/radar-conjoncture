@@ -52,6 +52,14 @@ jobs:
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           HEALTHCHECKS_URL: ${{ secrets.HEALTHCHECKS_URL }}
+      - name: Rafraîchir le catalogue ETF (best effort, v10.0)
+        # 🔎 Scanner ETF : le runner tente un fetch justeETF complet avant l'upload —
+        # l'artifact déployé est frais même sans commit (le commit hebdo, c'est le cron
+        # etf-data.yml). Non bloquant : en cas d'échec/blocage IP, le etf-catalogue.json
+        # du dernier commit est servi, et l'onglet retombe de toute façon sur le seed.
+        run: |
+          node tools/fetch-etf-catalog.js || echo "::warning::fetch catalogue ETF en échec — catalogue du dernier commit servi"
+          node tools/fetch-etf-details.js --limit 80 || echo "::warning::fetch détails ETF en échec — etf-details.json du dernier commit servi"
       - uses: actions/configure-pages@v5
         with:
           enablement: true

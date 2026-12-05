@@ -15,5 +15,11 @@ jobs:
           node-version: 20
       - name: Harnais de tests (0 échec obligatoire avant publication)
         run: node tools/test-auto.js
+      - name: Tests du scanner ETF (v10.0)
+        run: node tools/test-scanner.js
+      - name: Simulation DOM du scanner ETF (v10.0)
+        run: node tools/sim-scanner.js
       - name: Validation des fichiers de données
         run: node tools/validate-data.js
+      - name: Validation des données ETF (v10.0)
+        run: node tools/validate-etf.js
