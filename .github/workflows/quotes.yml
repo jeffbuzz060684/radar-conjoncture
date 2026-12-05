@@ -46,7 +46,7 @@ jobs:
           if [ -n "$(git status --porcelain quotes.json ops.json targets-cache.json)" ]; then
             git config user.name "radar-bot"
             git config user.email "actions@github.com"
-            git add quotes.json ops.json targets-cache.json
+            git add quotes.json ops.json targets-cache.json screen-log.json
             git commit -m "quotes: SBF 120 $(date -u '+%Y-%m-%d %Hh%M UTC')"
             git pull --rebase origin main
             git push

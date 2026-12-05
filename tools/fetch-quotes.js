@@ -13,6 +13,7 @@ var fs = require("fs");
 var path = require("path");
 var OPS = require("./ops.js");
 var NTFY_Q = require("./ntfy-quotes.js"); // v9.1 : notifyNtfy local (l'ancienne dépendance fetch-insiders.js n'existe pas ici)
+var SL = require("./screen-log.js"); // v9.8 : journal des mouvements du screen (entrées/sorties)
 
 var UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36";
 var FETCH_IMPL = (typeof fetch === "function") ? fetch : null;
@@ -577,6 +578,27 @@ async function alertOps(alerts) {
   log("[ops] " + n + "/" + alerts.length + " alerte(s) de panne envoyée(s)");
 }
 
+// v9.8 : journal des mouvements du screen (entrées/sorties) — une évaluation par jour sur le
+// relevé, chaque mouvement devient un événement daté + notification ntfy. Jamais bloquant.
+async function screenLogStep(dest) {
+  try {
+    var res = SL.updateFromQuotes(dest, {});
+    if (res.changed && res.events.length) {
+      log("[screen-log] " + res.events.length + " mouvement(s) au screen/watchlist :");
+      SL.eventsToMsgs(res.events).forEach(function (m) { log("  " + m); });
+      var topic = String(process.env.NTFY_TOPIC || "").trim();
+      if (topic) {
+        var n = await NTFY_Q.notifyNtfy(topic, SL.eventsToMsgs(res.events), "Radar — screen long terme : mouvements");
+        log("[screen-log] " + n + "/" + res.events.length + " notification(s) envoyée(s)");
+      } else log("[screen-log] NTFY_TOPIC non défini — notification non envoyée");
+    } else if (res.changed && res.baseline) {
+      log("[screen-log] baseline écrite (statut de départ, aucun événement fabriqué)");
+    } else {
+      log("[screen-log] rien à faire : " + (res.reason || "aucun changement"));
+    }
+  } catch (eSl) { log("[screen-log] étape en échec (non bloquant) : " + eSl.message); }
+}
+
 // v4.0.8 : mémoire ops + alertes de transition + dead man's switch. Jamais bloquant : une
 // erreur ici ne doit jamais empêcher un relevé de cotes d'être commité.
 async function opsSuccess() {
@@ -596,6 +618,9 @@ async function main() {
   // fait échouer le workflow quand aucune collecte d'objectifs n'a eu lieu (vu au déploiement v9.6 :
   // run Pages du dimanche, Yahoo en échec, aucun objectif → pas de fichier → pathspec en erreur).
   if (!fs.existsSync(tgtCachePath())) saveTgtCache(loadTgtCache());
+  // v9.8 : même garde pour screen-log.json — le `git add` du workflow ne doit jamais tomber
+  // sur un pathspec manquant (le journal s'écrit au premier run utile, mais le fichier existe)
+  try { SL.ensure(); } catch (eSl) { log("[screen-log] ensure en échec (non bloquant) : " + eSl.message); }
   // v4.0.4 anti-double collecte : --max-age-min=N (utilisé par le secours de pages.yml) —
   // si le quotes.json existant a moins de N minutes, on ne re-collecte PAS (le cron quotes.yml
   // couvre déjà la cadence). Sans l'option, on collecte toujours (workflow cotes dédié).
@@ -656,6 +681,7 @@ async function main() {
           log("[macro] relevé macro écrit (cotes inchangées)");
         }
         if (dirty) fs.writeFileSync(dest, JSON.stringify(prev));
+        await screenLogStep(dest);   // v9.8 : le journal peut évaluer le jour même sur un relevé frais
         await opsSuccess();
         return;
       }
@@ -707,6 +733,7 @@ async function main() {
     await applyMacro(out, prev, { maxAgeMacroMin: maxAgeMacro });
     fs.writeFileSync(dest, JSON.stringify(out));
     log("[quotes] écrit : " + out.n + " valeurs" + (out.missing.length ? " (manquantes : " + out.missing.join(", ") + ")" : "") + " -> " + dest);
+    await screenLogStep(dest);   // v9.8 : journal des mouvements du screen (entrées/sorties) + ntfy
     await opsSuccess();
   } catch (e) {
     console.error("[quotes] ÉCHEC — quotes.json précédent conservé : " + e.message);
@@ -721,4 +748,4 @@ async function main() {
   }
 }
 if (require.main === module) main();
-module.exports = { yahooSession: yahooSession, quotesBatch: quotesBatch, quoteRow: quoteRow, fetchQuotes: fetchQuotes, setFetchForTests: setFetchForTests, fetchQuotesTv: fetchQuotesTv, tvScan: tvScan, tvTicker: tvTicker, fetchQuotesAuto: fetchQuotesAuto, ageMinutesOf: ageMinutesOf, setDeadline: setDeadline, finDataRow: finDataRow, finDataFor: finDataFor, fetchTargets: fetchTargets, fetchTargetsAuto: fetchTargetsAuto, mergeTargets: mergeTargets, calRow: calRow, radarJson: radarJson, fetchMacro: fetchMacro, applyMacro: applyMacro, loadTgtCache: loadTgtCache, saveTgtCache: saveTgtCache, updTgtCache: updTgtCache, applyTgtCache: applyTgtCache, tgtCachePath: tgtCachePath };
+module.exports = { yahooSession: yahooSession, quotesBatch: quotesBatch, quoteRow: quoteRow, fetchQuotes: fetchQuotes, setFetchForTests: setFetchForTests, fetchQuotesTv: fetchQuotesTv, tvScan: tvScan, tvTicker: tvTicker, fetchQuotesAuto: fetchQuotesAuto, ageMinutesOf: ageMinutesOf, setDeadline: setDeadline, finDataRow: finDataRow, finDataFor: finDataFor, fetchTargets: fetchTargets, fetchTargetsAuto: fetchTargetsAuto, mergeTargets: mergeTargets, calRow: calRow, radarJson: radarJson, fetchMacro: fetchMacro, applyMacro: applyMacro, loadTgtCache: loadTgtCache, saveTgtCache: saveTgtCache, updTgtCache: updTgtCache, applyTgtCache: applyTgtCache, tgtCachePath: tgtCachePath, screenLogStep: screenLogStep };

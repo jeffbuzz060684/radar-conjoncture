@@ -74,6 +74,15 @@ store["radar-versements"] = JSON.stringify([
   { label: "CTO Trade Republic — Sparpläne (5 plans × 25 €)", montant: 125, jour: "mensuel", detail: "ESG Multi-Asset · WEHI USD · Managed Futures · Global Efficient Core · S&P 500 Top 20" }
 ]);
 
+// v9.8 : journal des mouvements du screen pré-chargé (comme sur le téléphone de Jade : le bot
+// l'a déjà écrit — TOTALENERGIES entrée au screen il y a 2 j → section 📜 + badge 🆕 attendus)
+var slD2 = new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10);
+store["radar-cac-log-v1"] = JSON.stringify({
+  updated: new Date().toISOString(), lastEval: slD2,
+  status: { "TTE.PA": { s: "screen", since: slD2, n: "TOTALENERGIES", score: 83 } },
+  events: [{ d: slD2, t: "TOTALENERGIES", y: "TTE.PA", list: "screen", type: "in", why: "6 critères OK (score 83)", score: 83 }]
+});
+
 function run(src, name) {
   try { vm.runInContext(src, sandbox, { filename: name }); return null; }
   catch (e) { return name + " ⛔ " + e.message; }
@@ -484,6 +493,27 @@ Promise.resolve().then(function () {}).then(function () {}).then(function () {
     txt("ltBody").indexOf("4/4 fond.") !== -1 && txt("ltBody").indexOf("12,6 % ROIC") !== -1);
   ck("v9.7 : grille 🏦 — payout auto 48 % (Yahoo, indicatif) affiché pour AXA dont le payout n'est pas vérifié à la main",
     txt("ltBody").indexOf("payout auto 48 % (Yahoo, indicatif)") !== -1);
+
+  // v9.8 : journal des mouvements — la section 📜 rend l'événement du seed (entrée TOTALENERGIES
+  // au screen il y a 2 j) avec sa raison et sa date ; badge 🆕 sur la ligne du screen (≤ 7 j).
+  ck("v9.8 : section 📜 Mouvements récents — l'entrée TOTALENERGIES au screen rendue avec sa raison chiffrée et sa date",
+    txt("ltBody").indexOf("Mouvements récents") !== -1 && txt("ltBody").indexOf("entrées et sorties constatées par le bot") !== -1 &&
+    txt("ltBody").indexOf("entre au screen 🎯") !== -1 && txt("ltBody").indexOf("6 critères OK (score 83)") !== -1 &&
+    txt("ltBody").indexOf(slD2) !== -1);
+  ck("v9.8 : badge 🆕 sur la ligne TOTALENERGIES du screen (entrée il y a 2 j, ≤ 7 j — jamais sur la baseline)",
+    (function () {
+      var iScreen = txt("ltBody").indexOf("passent les 6 critères");   // la ligne du screen, PAS l'événement 📜
+      var iTte = txt("ltBody").indexOf("TOTALENERGIES", iScreen);
+      return iScreen !== -1 && iTte !== -1 && txt("ltBody").slice(iTte, iTte + 500).indexOf("🆕") !== -1;
+    })());
+  // sans journal (cache vide / bot pas encore passé) → la section disparaît PROPREMENT, jamais de crash
+  sandbox.cacState.log = null;
+  var skewLog = true;
+  try { sandbox.renderCacData(fx); } catch (eLog) { skewLog = false; }
+  ck("v9.8 : sans journal (cacState.log null) → pas de section 📜 ni de badge 🆕, pas de crash, la carte 🎯 reste rendue",
+    skewLog && txt("ltBody").indexOf("Mouvements récents") === -1 && txt("ltBody").indexOf("TOTALENERGIES") !== -1);
+  sandbox.cacState.log = JSON.parse(store["radar-cac-log-v1"]);   // restauration pour la suite du scénario
+  sandbox.renderCacData(fx);
 
   // détail complet au tap (rendu masqué dans la ligne)
   ck("v7.7 : détail TOTALENERGIES rendu — composantes + base 3/3, objectif 72 € (+20 %, 18 analystes), surprise EPS ✅ +4,2 %, publication 05/02/2027, 52 s., cote Boursorama",

@@ -214,7 +214,7 @@
 <header>
   <div class="hrow">
     <h1>📡 Radar <span>Conjoncture</span></h1>
-    <span class="badge">🔄 Maj auto quotidienne · <b>v9.7</b></span>
+    <span class="badge">🔄 Maj auto quotidienne · <b>v9.8</b></span>
   </div>
   <div class="hrow" style="margin-top:6px">
     <span class="chip" id="dataChip">—</span>
@@ -2315,11 +2315,27 @@ function renderEpisodes() {
 // + le secours de chaque déploiement Pages. Composition : sbf120.json (rebuild mensuel).
 var CAC_URL = "/radar-conjoncture/quotes.json";
 var CAC_CACHE = "radar-cac-quotes-v1";
-var cacState = { q: null, loading: false, lastTry: 0, query: "" };
+var LOG_URL = "/radar-conjoncture/screen-log.json";   // v9.8 : journal des mouvements du screen (tenu par le bot)
+var LOG_CACHE = "radar-cac-log-v1";
+var cacState = { q: null, log: null, loading: false, lastTry: 0, query: "" };
 (function cacInit() {
   try { var raw = localStorage.getItem(CAC_CACHE); if (raw) cacState.q = JSON.parse(raw); } catch (e) {}
+  try { var rawL = localStorage.getItem(LOG_CACHE); if (rawL) cacState.log = JSON.parse(rawL); } catch (e) {}
 })();
 function cacSave(q) { try { localStorage.setItem(CAC_CACHE, JSON.stringify(q)); } catch (e) {} }
+
+// v9.8 : journal des mouvements — chargé en parallèle du relevé (petit fichier, 1 maj/jour max),
+// mis en cache pour le hors ligne, puis re-rendu de la SEULE carte 🎯 (pas la page entière).
+function loadCacLog() {
+  fetch(LOG_URL).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (lg) {
+      if (!lg || typeof lg !== "object" || !Array.isArray(lg.events)) return;
+      cacState.log = lg;
+      try { localStorage.setItem(LOG_CACHE, JSON.stringify(lg)); } catch (e) {}
+      if (cacState.q) renderLt(cacState.q);
+    })
+    .catch(function () {});
+}
 
 function loadCac(force) {
   renderCacData(cacState.q);
@@ -2329,6 +2345,7 @@ function loadCac(force) {
   if (!force && fresh) return;
   if (!force && now - cacState.lastTry < 60000) return;   // ne martèle pas quand le réseau échoue
   cacState.loading = true; cacState.lastTry = now;
+  loadCacLog();   // v9.8 : journal des mouvements en parallèle (silencieux, jamais bloquant)
   fetch(CAC_URL).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .then(function (q) {
       cacState.loading = false;
@@ -2368,6 +2385,20 @@ function renderLt(q) {
   if (!card || !body) return;
   if (typeof CAC === "undefined" || typeof CAC.ltScreen !== "function" || typeof CAC.ltWatchlist !== "function" || !q || !q.list || !q.list.length) { card.style.display = "none"; return; }
   var scr = CAC.ltScreen(q.list), wl = CAC.ltWatchlist(q.list);
+  // v9.8 : journal des mouvements (screen-log.json, tenu par le bot — 1 évaluation/jour sur le
+  // relevé). Badge 🆕 sur une ligne entrée dans sa liste il y a ≤ 7 j (jamais sur la baseline).
+  var lg = (cacState && cacState.log && typeof cacState.log === "object") ? cacState.log : null;
+  var lgStatus = (lg && lg.status && typeof lg.status === "object") ? lg.status : {};
+  var newChip = function (y) {
+    var st = lgStatus[y];
+    if (!st || !st.since) return "";
+    var dSince = Date.parse(String(st.since).slice(0, 10));
+    var dRef = Date.parse(String(q.updated || "").slice(0, 10));
+    if (!isFinite(dSince) || !isFinite(dRef)) return "";
+    var days = (dRef - dSince) / 86400000;
+    if (days >= 0 && days <= 7) return ' · <span class="up" style="font-weight:600">🆕</span>';
+    return "";
+  };
   // v9.6 : fondamentaux vérifiés à la main (fundamentals.js) — chip par ligne : n métriques au vert
   // sur m vérifiées (ROIC ≥ 10 %, croissance > 0, payout ≤ 70 %, FCF > 0). Complète, ne reclasse pas.
   var fndChip = function (y) {
@@ -2383,6 +2414,29 @@ function renderLt(q) {
   var h = [];
   h.push('<div class="mut" style="font-size:12px;line-height:1.5;margin-bottom:8px;white-space:normal">' +
     'Qualité à prix raisonnable, chiffres du relevé : <b>cap ≥ 1 Md €</b> · <b>ROE ≥ 12 %</b> (proxy ROIC ≥ 10 %) · <b>marge op. ≥ médiane de référence</b> (secteur si ≥ 3 valeurs, sinon SBF coté) · <b>dette/CP ≤ 100 %</b> · <b>PER 8-25</b> (&lt; 8 = cyclique en pic, &gt; 25 = croissance surpayée) · <b>rendement 1-6 %</b> (0 = pas un dividende, &gt; 6 % = zone yield trap). Banques et assurances exclues : le levier est leur métier (grille ROTE/CET1 dédiée). Score /100 = qualité 40 + prix 35 + momentum 25 (position 52 s., 100 = au plus haut). Chaque ligne porte deux ancres : son <b>plafond PER 25</b> (le cours auquel elle sort du cadre — au-dessous, la marge de sécurité) et son <b>plancher 52 s.</b> (le plus bas de l’année — le prix où le marché a déjà accepté cette valeur, propre à sa volatilité réelle). Prix indicatifs, trailing.</div>');
+  // v9.8 — section 📜 : le journal des mouvements tenu par le bot (entrées ⬆️ / sorties ⬇️ du
+  // screen et de la watchlist, avec la raison chiffrée du critère qui a basculé). Les listes se
+  // recalculent à chaque relevé : ce journal rend leurs changements VISIBLES au lieu de muets.
+  if (lg && Array.isArray(lg.events) && lg.events.length) {
+    var evs = lg.events.slice(-10).reverse();
+    h.push('<div style="font-weight:600;font-size:13px;margin:10px 0 4px">📜 Mouvements récents — entrées et sorties constatées par le bot</div>');
+    h.push('<div class="mut" style="font-size:12px;line-height:1.5;margin-bottom:6px;white-space:normal">Une évaluation par jour sur le relevé : quand les résultats ou le cours font changer une valeur de liste (PER qui franchit 25, ROE, marge, dette, rendement), le mouvement est tracé ici avec sa raison. Les 10 derniers.</div>');
+    for (var ei = 0; ei < evs.length; ei++) {
+      var ev = evs[ei];
+      if (!ev || typeof ev !== "object" || !ev.d || (ev.list !== "screen" && ev.list !== "watch") || (ev.type !== "in" && ev.type !== "out")) continue;
+      var evVerb = (ev.type === "in") ? ("entre " + (ev.list === "screen" ? "au screen 🎯" : "en watchlist 👀")) :
+        (ev.list === "screen" ? "sort du screen 🎯" : "sort de la watchlist 👀");
+      h.push(
+        '<div class="crow">' +
+        '<div class="crk">' + (ev.type === "in" ? "⬆️" : "⬇️") + "</div>" +
+        '<div class="cnm"><div class="cn1">' + esc(String(ev.t || ev.y || "?")) + ' <span class="mn">' + esc(String(ev.d || "")) + "</span></div>" +
+        '<div class="cn2" style="white-space:normal">' + esc(evVerb) + " — " + esc(String(ev.why || "")) +
+        (ev.score != null ? " · score " + cacFr(ev.score, 1) : "") + "</div></div>" +
+        '<div class="csc ' + (ev.type === "in" ? "good" : "mid") + '"><b>' + (ev.type === "in" ? "IN" : "OUT") + "</b><small>" + esc(ev.list === "screen" ? "screen" : "watch") + "</small></div>" +
+        "</div>"
+      );
+    }
+  }
   if (scr.length) {
     h.push('<div style="font-weight:600;font-size:13px;margin:6px 0 4px">' + scr.length + ' valeur' + (scr.length > 1 ? 's' : '') + ' passent les 6 critères — classées par opportunité</div>');
     for (var i = 0; i < scr.length; i++) {
@@ -2398,7 +2452,7 @@ function renderLt(q) {
         (r.sc && r.sc.pos52 != null ? " · pos. 52 s. " + cacFr(r.sc.pos52, 0) + "/100" : "") +
         (r.zone != null ? " · plafond PER 25 <b>" + cacFr(r.zone, 2) + " €</b> (marge +" + cacFr(r.zonePct, 0) + " %)" : "") +
         (r.plancher != null ? " · plancher 52 s. " + cacFr(r.plancher, 2) + " € (" + cacFr(r.plancherPct, 1) + " %)" : "") +
-        fndChip(r.y) + "</div></div>" +
+        fndChip(r.y) + newChip(r.y) + "</div></div>" +
         '<div class="csc good"><b>' + (r.score != null ? r.score : "—") + "</b><small>🎯</small></div>" +
         '<div class="cpx"><div class="p">' + (r.px != null ? cacFr(r.px, 2) + " €" : "—") + "</div></div>" +
         "</div>"
@@ -2420,7 +2474,7 @@ function renderLt(q) {
         " · ROE " + (w.roe != null ? cacFr(w.roe * 100, 0) + " %" : "—") +
         (w.zonePct != null ? " · décote à la zone : " + cacFr(w.zonePct, 1) + " %" : "") +
         (w.plancher != null ? " · plancher 52 s. " + cacFr(w.plancher, 2) + " € (" + cacFr(w.plancherPct, 1) + " %)" : "") +
-        fndChip(w.y) + "</div></div>" +
+        fndChip(w.y) + newChip(w.y) + "</div></div>" +
         '<div class="csc mid"><b>' + (w.zone != null ? cacFr(w.zone, 0) : "—") + "</b><small>zone €</small></div>" +
         '<div class="cpx"><div class="p">' + (w.px != null ? cacFr(w.px, 2) + " €" : "—") + "</div></div>" +
         "</div>"

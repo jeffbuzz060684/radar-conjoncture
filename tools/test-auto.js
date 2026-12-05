@@ -370,8 +370,8 @@ t("fetch-daily: ne touche ni reserve ni paliersDone", fd.indexOf("reserve") === 
 // ---------- index.html, logic.js, sw.js, auto.js livrés ----------
 var html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 t("index.html: script auto.js référencé", html.indexOf('<script src="auto.js"></script>') !== -1);
-t("index.html: badge v9.7", html.indexOf("<b>v9.7</b>") !== -1 && html.indexOf("<b>v9.6</b>") === -1 && html.indexOf("<b>v9.5</b>") === -1 && html.indexOf("<b>v9.4</b>") === -1 && html.indexOf("<b>v9.3</b>") === -1 && html.indexOf("<b>v9.2</b>") === -1 && html.indexOf("<b>v9.1</b>") === -1 && html.indexOf("<b>v8.2</b>") === -1 && html.indexOf("<b>v8.0</b>") === -1);
-t("index.html: aucun ancien badge v9.5/v9.4/v9.3/v9.2/v9.1/v8.2/v8.0/v7.8/v7.7/v7.6/v7.5/v7.4/v7.3/v7.2/v7.1/v7.0/v6.3/v6.2/v6.1/v6.0/v5.13/v5.12.1/v5.12/v5.11/v5.10/v5.9/v5.8/v5.7/v5.6/v5.5/v5.4/v5.3/v5.2/v5.1/v5/v4.2/v4.1/v4/v3/v2/v1", ["<b>v9.5</b>", "<b>v9.4</b>", "<b>v9.3</b>", "<b>v9.2</b>", "<b>v9.1</b>", "<b>v8.2</b>", "<b>v8.0</b>", "<b>v7.8</b>", "<b>v7.7</b>", "<b>v7.6</b>", "<b>v7.5</b>", "<b>v7.4</b>", "<b>v7.3</b>", "<b>v7.2</b>", "<b>v7.1</b>", "<b>v7.0</b>", "<b>v6.3</b>", "<b>v6.2</b>", "<b>v6.1</b>", "<b>v6.0</b>", "<b>v5.13</b>", "<b>v5.12.1</b>", "<b>v5.12</b>", "<b>v5.11</b>", "<b>v5.10</b>", "<b>v5.9</b>", "<b>v5.8</b>", "<b>v5.7</b>", "<b>v5.6</b>", "<b>v5.5</b>", "<b>v5.4</b>", "<b>v5.3</b>", "<b>v5.2</b>", "<b>v5.1</b>", "<b>v5</b>", "<b>v4.2</b>", "<b>v4.1</b>", "<b>v4</b>", "<b>v3</b>", "<b>v2</b>", "<b>v1</b>"].every(function (b) { return html.indexOf(b) === -1; }));
+t("index.html: badge v9.8", html.indexOf("<b>v9.8</b>") !== -1 && html.indexOf("<b>v9.7</b>") === -1 && html.indexOf("<b>v9.6</b>") === -1 && html.indexOf("<b>v9.5</b>") === -1 && html.indexOf("<b>v9.4</b>") === -1 && html.indexOf("<b>v9.3</b>") === -1 && html.indexOf("<b>v9.2</b>") === -1 && html.indexOf("<b>v9.1</b>") === -1 && html.indexOf("<b>v8.2</b>") === -1 && html.indexOf("<b>v8.0</b>") === -1);
+t("index.html: aucun ancien badge v9.7/v9.6/v9.5/v9.4/v9.3/v9.2/v9.1/v8.2/v8.0/v7.8/v7.7/v7.6/v7.5/v7.4/v7.3/v7.2/v7.1/v7.0/v6.3/v6.2/v6.1/v6.0/v5.13/v5.12.1/v5.12/v5.11/v5.10/v5.9/v5.8/v5.7/v5.6/v5.5/v5.4/v5.3/v5.2/v5.1/v5/v4.2/v4.1/v4/v3/v2/v1", ["<b>v9.7</b>", "<b>v9.6</b>", "<b>v9.5</b>", "<b>v9.4</b>", "<b>v9.3</b>", "<b>v9.2</b>", "<b>v9.1</b>", "<b>v8.2</b>", "<b>v8.0</b>", "<b>v7.8</b>", "<b>v7.7</b>", "<b>v7.6</b>", "<b>v7.5</b>", "<b>v7.4</b>", "<b>v7.3</b>", "<b>v7.2</b>", "<b>v7.1</b>", "<b>v7.0</b>", "<b>v6.3</b>", "<b>v6.2</b>", "<b>v6.1</b>", "<b>v6.0</b>", "<b>v5.13</b>", "<b>v5.12.1</b>", "<b>v5.12</b>", "<b>v5.11</b>", "<b>v5.10</b>", "<b>v5.9</b>", "<b>v5.8</b>", "<b>v5.7</b>", "<b>v5.6</b>", "<b>v5.5</b>", "<b>v5.4</b>", "<b>v5.3</b>", "<b>v5.2</b>", "<b>v5.1</b>", "<b>v5</b>", "<b>v4.2</b>", "<b>v4.1</b>", "<b>v4</b>", "<b>v3</b>", "<b>v2</b>", "<b>v1</b>"].every(function (b) { return html.indexOf(b) === -1; }));
 t("index.html: badge « Maj auto quotidienne »", html.indexOf("Maj auto quotidienne") !== -1);
 t("index.html: logic.js chargé entre vehicles.js et le script UI inline",
   html.indexOf('<script src="vehicles.js"></script>') !== -1 &&
@@ -397,8 +397,8 @@ t("index.html: rendu des instruments (VEHICULES[a.id])", html.indexOf("VEHICULES
 t("index.html: encodage propre (pas de mojibake Ã)", html.indexOf("Ã") === -1);
 t("index.html: VIX lissé utilisé dans le scoring (vixEff, désormais dans logic.js)", srcLogic.indexOf("der.vixEff") !== -1 && srcLogic.indexOf("vixEff") !== -1);
 var sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-t("sw.js: cache v44", sw.indexOf('CACHE = "radar-v44"') !== -1 && sw.indexOf('CACHE = "radar-v43"') === -1 && sw.indexOf('CACHE = "radar-v42"') === -1 && sw.indexOf('CACHE = "radar-v41"') === -1 && sw.indexOf('CACHE = "radar-v40"') === -1 && sw.indexOf('CACHE = "radar-v39"') === -1 && sw.indexOf('CACHE = "radar-v38"') === -1 && sw.indexOf('CACHE = "radar-v35"') === -1);
-t("sw.js: anciens caches v43/v42/v41/v40/v39/v38/v37/v36/v34/v33/v32/v31/v30/v29/v28/v27/v26/v25/v24/v23/v22/v21/v20/v16/v15/v14/v13/v12/v11/v10/v9/v8/v7/v6/v5 absents (v4 ET v3 omis : préfixes des caches v40+/v30+)", ["radar-v43", "radar-v42", "radar-v41", "radar-v40", "radar-v39", "radar-v38", "radar-v37", "radar-v36", "radar-v34", "radar-v33", "radar-v32", "radar-v31", "radar-v30", "radar-v29", "radar-v28", "radar-v27", "radar-v26", "radar-v25", "radar-v24", "radar-v23", "radar-v22", "radar-v21", "radar-v20", "radar-v16", "radar-v15", "radar-v14", "radar-v13", "radar-v12", "radar-v11", "radar-v10", "radar-v9", "radar-v8", "radar-v7", "radar-v6", "radar-v5"].every(function (c) { return sw.indexOf(c) === -1; }));
+t("sw.js: cache v45", sw.indexOf('CACHE = "radar-v45"') !== -1 && sw.indexOf('CACHE = "radar-v44"') === -1 && sw.indexOf('CACHE = "radar-v43"') === -1 && sw.indexOf('CACHE = "radar-v42"') === -1 && sw.indexOf('CACHE = "radar-v41"') === -1 && sw.indexOf('CACHE = "radar-v40"') === -1 && sw.indexOf('CACHE = "radar-v39"') === -1 && sw.indexOf('CACHE = "radar-v38"') === -1 && sw.indexOf('CACHE = "radar-v35"') === -1);
+t("sw.js: anciens caches v44/v43/v42/v41/v40/v39/v38/v37/v36/v34/v33/v32/v31/v30/v29/v28/v27/v26/v25/v24/v23/v22/v21/v20/v16/v15/v14/v13/v12/v11/v10/v9/v8/v7/v6/v5 absents (v4 ET v3 omis : préfixes des caches v40+/v30+)", ["radar-v44", "radar-v43", "radar-v42", "radar-v41", "radar-v40", "radar-v39", "radar-v38", "radar-v37", "radar-v36", "radar-v34", "radar-v33", "radar-v32", "radar-v31", "radar-v30", "radar-v29", "radar-v28", "radar-v27", "radar-v26", "radar-v25", "radar-v24", "radar-v23", "radar-v22", "radar-v21", "radar-v20", "radar-v16", "radar-v15", "radar-v14", "radar-v13", "radar-v12", "radar-v11", "radar-v10", "radar-v9", "radar-v8", "radar-v7", "radar-v6", "radar-v5"].every(function (c) { return sw.indexOf(c) === -1; }));
 t("sw.js: fundamentals.js dans le shell", sw.indexOf('"./fundamentals.js"') !== -1);
 t("sw.js: logic.js dans le shell", sw.indexOf('"./logic.js"') !== -1);
 t("sw.js: vehicles.js dans le shell", sw.indexOf('"./vehicles.js"') !== -1);
@@ -2208,6 +2208,177 @@ t("v9.7: index.html — grille 🏦 : payout auto (Yahoo, indicatif) affiché po
   (function () {
     return html.indexOf("lv.po != null && b.payout == null") !== -1 &&
       html.indexOf("payout auto \" + cacFr(lv.po * 100, 0)") !== -1;
+  })());
+
+// ---------- v9.8 : journal des MOUVEMENTS du screen (entrées/sorties automatiques, visibles et notifiées) ----------
+var SL = require(path.join(__dirname, "screen-log.js"));
+var TMPD = path.join(require("os").tmpdir(), "radar-sl-test-" + Date.now());
+fs.mkdirSync(TMPD, { recursive: true });
+t("v9.8: screen-log.js exporte le module complet (logPath/loadLog/membershipOf/diffLog/applyDiff/updateFromQuotes/eventsToMsgs/ensure)",
+  typeof SL.logPath === "function" && typeof SL.loadLog === "function" && typeof SL.membershipOf === "function" &&
+  typeof SL.diffLog === "function" && typeof SL.applyDiff === "function" && typeof SL.updateFromQuotes === "function" &&
+  typeof SL.eventsToMsgs === "function" && typeof SL.ensure === "function");
+t("v9.8: loadLog hostile — fichier absent/corrompu/champs poubelle → emptyLog sanitisé, jamais de crash",
+  (function () {
+    var p1 = path.join(TMPD, "absent.json");
+    var e1 = SL.loadLog(p1);
+    var p2 = path.join(TMPD, "corrompu.json"); fs.writeFileSync(p2, "{pas du json");
+    var e2 = SL.loadLog(p2);
+    var p3 = path.join(TMPD, "hostile.json");
+    fs.writeFileSync(p3, JSON.stringify({ updated: 42, lastEval: "2026-99-99", status: { "constructor": { s: "bazar", since: "x", n: 1 }, "OK.PA": { s: "screen", since: "2026-12-01", n: "OK", score: "abc" } }, events: [{ d: "pasune_date", y: 1, list: "bazar", type: "in" }, { d: "2026-12-01", y: "OK.PA", list: "screen", type: "in", why: "x" }] }));
+    var e3 = SL.loadLog(p3);
+    return e1.lastEval === null && Object.keys(e1.status).length === 0 && e1.events.length === 0 &&
+      e2.lastEval === null &&
+      e3.lastEval === null && Object.keys(e3.status).length === 1 && e3.status["OK.PA"].s === "screen" &&
+      e3.status["OK.PA"].since === "2026-12-01" && e3.status["OK.PA"].score === null && e3.events.length === 1;
+  })());
+// fixture : 3 valeurs du MÊME secteur (médiane de référence = 0,15 pour toutes — une marge sous
+// la médiane ferait échouer le critère mOp et casserait les attendus) — VAL1 au screen (6 critères
+// OK), VAL2 et VAL3 en watchlist (PER 27 et 30, cadres premium)
+var SL_Q1 = { updated: "2026-12-04T16:45:00Z", list: [
+  { y: "VAL1.PA", n: "VALUN", mn: "V1", g: "cac40", sec: "Industriels", px: 100, cap: 5e9, per: 12, dY: 3, pb: 2, roe: 0.18, mOp: 0.15, de: 40, w52lo: 80, w52hi: 110 },
+  { y: "VAL2.PA", n: "VALDEUX", mn: "V2", g: "cac40", sec: "Industriels", px: 200, cap: 8e9, per: 27, dY: 1.5, pb: 4, roe: 0.20, mOp: 0.15, de: 60, w52lo: 150, w52hi: 210 },
+  { y: "VAL3.PA", n: "VALTROIS", mn: "V3", g: "cac40", sec: "Industriels", px: 50, cap: 3e9, per: 30, dY: 1, pb: 3, roe: 0.14, mOp: 0.15, de: 50, w52lo: 40, w52hi: 55 }
+] };
+t("v9.8: membershipOf — VAL1 au screen, VAL2 en watchlist, VAL3 en watchlist (PER 30 ≤ 40), gardes hostiles → vide",
+  (function () {
+    var m = SL.membershipOf(SL_Q1);
+    var mVide = SL.membershipOf(null);
+    return !!m.screen["VAL1.PA"] && !m.watch["VAL1.PA"] && !!m.watch["VAL2.PA"] && !m.screen["VAL2.PA"] &&
+      !!m.watch["VAL3.PA"] && !!m.eval["VAL1.PA"] &&
+      Object.keys(mVide.screen).length === 0 && Object.keys(mVide.watch).length === 0;
+  })());
+t("v9.8: baseline — premier passage : statut rempli SANS événement ni « since » (pas d'historique fabriqué)",
+  (function () {
+    var lp = path.join(TMPD, "log-baseline.json");
+    var qp = path.join(TMPD, "q1.json"); fs.writeFileSync(qp, JSON.stringify(SL_Q1));
+    var r = SL.updateFromQuotes(qp, { logPath: lp });
+    var lg = SL.loadLog(lp);
+    return r.changed === true && r.baseline === true && r.events.length === 0 &&
+      lg.lastEval === "2026-12-04" && Object.keys(lg.status).length === 3 &&
+      lg.status["VAL1.PA"].since === null && lg.events.length === 0;
+  })());
+t("v9.8: diff du lendemain — VAL1 sort du screen (PER 26 hors cadre) → événement out avec RAISON chiffrée ; VAL3 passe watch → screen (PER 24) : out watch + in screen le même jour",
+  (function () {
+    var lp = path.join(TMPD, "log-diff.json");
+    var qp1 = path.join(TMPD, "qd1.json"); fs.writeFileSync(qp1, JSON.stringify(SL_Q1));
+    SL.updateFromQuotes(qp1, { logPath: lp });
+    var q2 = JSON.parse(JSON.stringify(SL_Q1));
+    q2.updated = "2026-12-05T16:45:00Z";
+    q2.list.forEach(function (e) {
+      if (e.y === "VAL1.PA") e.per = 26;     // sort du screen (reste < 40 mais qualité : ROE 18 % → watchlist)
+      if (e.y === "VAL3.PA") e.per = 24;     // transition watch → screen
+    });
+    var qp2 = path.join(TMPD, "qd2.json"); fs.writeFileSync(qp2, JSON.stringify(q2));
+    var r = SL.updateFromQuotes(qp2, { logPath: lp });
+    var outs = r.events.filter(function (e) { return e.type === "out"; });
+    var ins = r.events.filter(function (e) { return e.type === "in"; });
+    var outV1 = outs.filter(function (e) { return e.y === "VAL1.PA" && e.list === "screen"; })[0];
+    var inV1w = ins.filter(function (e) { return e.y === "VAL1.PA" && e.list === "watch"; })[0];
+    var outV3w = outs.filter(function (e) { return e.y === "VAL3.PA" && e.list === "watch"; })[0];
+    var inV3 = ins.filter(function (e) { return e.y === "VAL3.PA" && e.list === "screen"; })[0];
+    return r.changed === true && r.baseline === false &&
+      !!outV1 && outV1.d === "2026-12-05" && outV1.why.indexOf("PER 26 > 25 → watchlist premium") !== -1 &&
+      !!inV1w && inV1w.why.indexOf("> 25") !== -1 && inV1w.why.indexOf("zone") !== -1 &&
+      !!outV3w && outV3w.why.indexOf("PER 24 ≤ 25 → cadre screen") !== -1 &&
+      !!inV3 && inV3.why.indexOf("6 critères OK") !== -1;
+  })());
+t("v9.8: transition watch → screen — VAL2 redescend à PER 22 : out watch (raison « ≤ 25 → cadre screen ») + in screen, le MÊME jour",
+  (function () {
+    var lp = path.join(TMPD, "log-trans.json");
+    var qp1 = path.join(TMPD, "qt1.json"); fs.writeFileSync(qp1, JSON.stringify(SL_Q1));
+    SL.updateFromQuotes(qp1, { logPath: lp });
+    var q2 = JSON.parse(JSON.stringify(SL_Q1));
+    q2.updated = "2026-12-05T16:45:00Z";
+    q2.list.forEach(function (e) { if (e.y === "VAL2.PA") e.per = 22; });
+    var qp2 = path.join(TMPD, "qt2.json"); fs.writeFileSync(qp2, JSON.stringify(q2));
+    var r = SL.updateFromQuotes(qp2, { logPath: lp });
+    var outW = r.events.filter(function (e) { return e.y === "VAL2.PA" && e.type === "out" && e.list === "watch"; })[0];
+    var inS = r.events.filter(function (e) { return e.y === "VAL2.PA" && e.type === "in" && e.list === "screen"; })[0];
+    return !!outW && outW.why.indexOf("≤ 25 → cadre screen") !== -1 && !!inS && inS.why.indexOf("6 critères OK") !== -1;
+  })());
+t("v9.8: sortie TOTALE — VAL1 explose à PER 45 (ni screen ni watch) : UN seul événement out screen, raison « hors cadre 8-25 » (pas de fausse entrée en watchlist)",
+  (function () {
+    var lp = path.join(TMPD, "log-out.json");
+    var qp1 = path.join(TMPD, "qo1.json"); fs.writeFileSync(qp1, JSON.stringify(SL_Q1));
+    SL.updateFromQuotes(qp1, { logPath: lp });
+    var q2 = JSON.parse(JSON.stringify(SL_Q1));
+    q2.updated = "2026-12-05T16:45:00Z";
+    q2.list.forEach(function (e) { if (e.y === "VAL1.PA") e.per = 45; });
+    var qp2 = path.join(TMPD, "qo2.json"); fs.writeFileSync(qp2, JSON.stringify(q2));
+    var r = SL.updateFromQuotes(qp2, { logPath: lp });
+    var evV1 = r.events.filter(function (e) { return e.y === "VAL1.PA"; });
+    return evV1.length === 1 && evV1[0].type === "out" && evV1[0].list === "screen" &&
+      evV1[0].why.indexOf("PER 45 hors cadre 8-25") !== -1;
+  })());
+t("v9.8: porte quotidienne — re-run du même jour → changed false, JAMAIS de flicker intraday ; lendemain → évaluation",
+  (function () {
+    var lp = path.join(TMPD, "log-porte.json");
+    var qp1 = path.join(TMPD, "qp1.json"); fs.writeFileSync(qp1, JSON.stringify(SL_Q1));
+    SL.updateFromQuotes(qp1, { logPath: lp });
+    var rMeme = SL.updateFromQuotes(qp1, { logPath: lp });
+    var q2 = JSON.parse(JSON.stringify(SL_Q1)); q2.updated = "2026-12-08T16:45:00Z";
+    q2.list.forEach(function (e) { if (e.y === "VAL1.PA") e.per = 26; });
+    var qp2 = path.join(TMPD, "qp2.json"); fs.writeFileSync(qp2, JSON.stringify(q2));
+    var rLendemain = SL.updateFromQuotes(qp2, { logPath: lp });
+    return rMeme.changed === false && rMeme.events.length === 0 &&
+      rLendemain.changed === true && rLendemain.events.length > 0;
+  })());
+t("v9.8: relevé sans date exploitable → changed false (jamais d'évaluation sur un relevé cassé)",
+  (function () {
+    var qp = path.join(TMPD, "qsansdate.json");
+    fs.writeFileSync(qp, JSON.stringify({ updated: null, list: SL_Q1.list }));
+    var r = SL.updateFromQuotes(qp, { logPath: path.join(TMPD, "log-sansdate.json") });
+    return r.changed === false && r.events.length === 0;
+  })());
+t("v9.8: cap 200 événements — le journal ne grossit pas sans fin (filtre au chargement)",
+  (function () {
+    var evs = [];
+    for (var i = 0; i < 260; i++) evs.push({ d: "2026-12-01", y: "X" + i + ".PA", t: "X" + i, list: "screen", type: "in", why: "test" });
+    var pc = path.join(TMPD, "log-cap.json");
+    fs.writeFileSync(pc, JSON.stringify({ updated: "x", lastEval: "2026-12-01", status: {}, events: evs }));
+    var lg2 = SL.loadLog(pc);
+    return lg2.events.length === SL.MAX_EVENTS && lg2.events[0].y === "X60.PA";
+  })());
+t("v9.8: eventsToMsgs — ⬆️ entrée au screen / ⬇️ sortie, raison + date dans le message ntfy",
+  (function () {
+    var msgs = SL.eventsToMsgs([
+      { d: "2026-12-05", t: "VALUN", y: "VAL1.PA", list: "screen", type: "in", why: "6 critères OK (score 77)", score: 77 },
+      { d: "2026-12-05", t: "VALDEUX", y: "VAL2.PA", list: "watch", type: "out", why: "PER 22 ≤ 25 → cadre screen", score: null }
+    ]);
+    return msgs.length === 2 && msgs[0].indexOf("⬆️ VALUN entre au screen 🎯") !== -1 && msgs[0].indexOf("(2026-12-05)") !== -1 &&
+      msgs[1].indexOf("⬇️ VALDEUX sort de la watchlist 👀") !== -1 && msgs[1].indexOf("≤ 25 → cadre screen") !== -1;
+  })());
+t("v9.8: fetch-quotes.js — require screen-log + ensure au départ + screenLogStep dans les DEUX chemins d'écriture (collecte ET relevé frais) + export",
+  (function () {
+    var fq = String(fs.readFileSync(path.join(ROOT, "tools", "fetch-quotes.js"), "utf8"));
+    return fq.indexOf('require("./screen-log.js")') !== -1 && fq.indexOf("SL.ensure()") !== -1 &&
+      fq.split("await screenLogStep(dest);").length === 3 &&   // 2 appels + la définition mentionnée 0 fois → 2 appels = 3 morceaux
+      fq.indexOf("screenLogStep: screenLogStep") !== -1;
+  })());
+t("v9.8: workflows — quotes.yml ET pages.yml committent screen-log.json avec le relevé",
+  (function () {
+    var wq = String(fs.readFileSync(path.join(ROOT, ".github", "workflows", "quotes.yml"), "utf8"));
+    var wp = String(fs.readFileSync(path.join(ROOT, ".github", "workflows", "pages.yml"), "utf8"));
+    return wq.indexOf("git add quotes.json ops.json targets-cache.json screen-log.json") !== -1 &&
+      wp.indexOf("git add quotes.json ops.json targets-cache.json screen-log.json") !== -1;
+  })());
+t("v9.8: screen-log.json livré — baseline réelle parsée : 21 valeurs (12 screen + 9 watch), 0 événement, lastEval cohérent",
+  (function () {
+    var lg = SL.loadLog(path.join(ROOT, "screen-log.json"));
+    var nScr = 0, nWat = 0;
+    Object.keys(lg.status).forEach(function (y) { if (lg.status[y].s === "screen") nScr++; else nWat++; });
+    return nScr === 12 && nWat === 9 && lg.events.length === 0 && /^\d{4}-\d{2}-\d{2}$/.test(lg.lastEval || "");
+  })());
+t("v9.8: index.html — LOG_URL/LOG_CACHE + loadCacLog (cache hors ligne, re-rendu de la carte 🎯 seule) + section 📜 (10 derniers, raison, IN/OUT) + badge 🆕 (≤ 7 j) + esc() sur tout texte d'événement",
+  (function () {
+    return html.indexOf('"/radar-conjoncture/screen-log.json"') !== -1 && html.indexOf('"radar-cac-log-v1"') !== -1 &&
+      html.indexOf("function loadCacLog()") !== -1 && html.indexOf("loadCacLog();") !== -1 &&
+      html.indexOf("Mouvements récents") !== -1 && html.indexOf("entrées et sorties constatées par le bot") !== -1 &&
+      html.indexOf("Une évaluation par jour sur le relevé") !== -1 &&
+      html.indexOf("esc(evVerb)") !== -1 && html.indexOf("esc(String(ev.why || \"\"))") !== -1 &&
+      html.indexOf("newChip(r.y)") !== -1 && html.indexOf("newChip(w.y)") !== -1 &&
+      html.indexOf("🆕") !== -1 && html.indexOf("days <= 7") !== -1;
   })());
 
 // ---------- Bilan ----------

@@ -39,7 +39,7 @@ jobs:
             echo "cotes fraîches générées pour ce déploiement"
             git config user.name "radar-bot"
             git config user.email "actions@github.com"
-            git add quotes.json ops.json targets-cache.json
+            git add quotes.json ops.json targets-cache.json screen-log.json
             if ! git diff --cached --quiet; then
               git commit -m "quotes: secours déploiement $(date -u '+%Y-%m-%d %Hh%M UTC')"
               git pull --rebase origin main
