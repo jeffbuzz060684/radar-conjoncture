@@ -57,6 +57,9 @@ jobs:
         # l'artifact déployé est frais même sans commit (le commit hebdo, c'est le cron
         # etf-data.yml). Non bloquant : en cas d'échec/blocage IP, le etf-catalogue.json
         # du dernier commit est servi, et l'onglet retombe de toute façon sur le seed.
+        # continue-on-error : ce step ne peut JAMAIS faire échouer un déploiement.
+        continue-on-error: true
+        timeout-minutes: 10
         run: |
           node tools/fetch-etf-catalog.js || echo "::warning::fetch catalogue ETF en échec — catalogue du dernier commit servi"
           node tools/fetch-etf-details.js --limit 80 || echo "::warning::fetch détails ETF en échec — etf-details.json du dernier commit servi"
