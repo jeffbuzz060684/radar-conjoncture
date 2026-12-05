@@ -370,8 +370,8 @@ t("fetch-daily: ne touche ni reserve ni paliersDone", fd.indexOf("reserve") === 
 // ---------- index.html, logic.js, sw.js, auto.js livrés ----------
 var html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 t("index.html: script auto.js référencé", html.indexOf('<script src="auto.js"></script>') !== -1);
-t("index.html: badge v9.9", html.indexOf("<b>v9.9</b>") !== -1 && html.indexOf("<b>v9.8</b>") === -1 && html.indexOf("<b>v9.7</b>") === -1 && html.indexOf("<b>v9.6</b>") === -1 && html.indexOf("<b>v9.5</b>") === -1 && html.indexOf("<b>v9.4</b>") === -1 && html.indexOf("<b>v9.3</b>") === -1 && html.indexOf("<b>v9.2</b>") === -1 && html.indexOf("<b>v9.1</b>") === -1 && html.indexOf("<b>v8.2</b>") === -1 && html.indexOf("<b>v8.0</b>") === -1);
-t("index.html: aucun ancien badge v9.7/v9.6/v9.5/v9.4/v9.3/v9.2/v9.1/v8.2/v8.0/v7.8/v7.7/v7.6/v7.5/v7.4/v7.3/v7.2/v7.1/v7.0/v6.3/v6.2/v6.1/v6.0/v5.13/v5.12.1/v5.12/v5.11/v5.10/v5.9/v5.8/v5.7/v5.6/v5.5/v5.4/v5.3/v5.2/v5.1/v5/v4.2/v4.1/v4/v3/v2/v1", ["<b>v9.7</b>", "<b>v9.6</b>", "<b>v9.5</b>", "<b>v9.4</b>", "<b>v9.3</b>", "<b>v9.2</b>", "<b>v9.1</b>", "<b>v8.2</b>", "<b>v8.0</b>", "<b>v7.8</b>", "<b>v7.7</b>", "<b>v7.6</b>", "<b>v7.5</b>", "<b>v7.4</b>", "<b>v7.3</b>", "<b>v7.2</b>", "<b>v7.1</b>", "<b>v7.0</b>", "<b>v6.3</b>", "<b>v6.2</b>", "<b>v6.1</b>", "<b>v6.0</b>", "<b>v5.13</b>", "<b>v5.12.1</b>", "<b>v5.12</b>", "<b>v5.11</b>", "<b>v5.10</b>", "<b>v5.9</b>", "<b>v5.8</b>", "<b>v5.7</b>", "<b>v5.6</b>", "<b>v5.5</b>", "<b>v5.4</b>", "<b>v5.3</b>", "<b>v5.2</b>", "<b>v5.1</b>", "<b>v5</b>", "<b>v4.2</b>", "<b>v4.1</b>", "<b>v4</b>", "<b>v3</b>", "<b>v2</b>", "<b>v1</b>"].every(function (b) { return html.indexOf(b) === -1; }));
+t("index.html: badge v10.0", html.indexOf("<b>v10.0</b>") !== -1 && html.indexOf("<b>v9.9</b>") === -1 && html.indexOf("<b>v9.8</b>") === -1 && html.indexOf("<b>v9.7</b>") === -1 && html.indexOf("<b>v9.6</b>") === -1 && html.indexOf("<b>v9.5</b>") === -1 && html.indexOf("<b>v9.4</b>") === -1 && html.indexOf("<b>v9.3</b>") === -1 && html.indexOf("<b>v9.2</b>") === -1 && html.indexOf("<b>v9.1</b>") === -1 && html.indexOf("<b>v8.2</b>") === -1 && html.indexOf("<b>v8.0</b>") === -1);
+t("index.html: aucun ancien badge v9.7/v9.6/v9.5/v9.4/v9.3/v9.2/v9.1/v8.2/v8.0/v7.8/v7.7/v7.6/v7.5/v7.4/v7.3/v7.2/v7.1/v7.0/v6.3/v6.2/v6.1/v6.0/v5.13/v5.12.1/v5.12/v5.11/v5.10/v5.9/v5.8/v5.7/v5.6/v5.5/v5.4/v5.3/v5.2/v5.1/v5/v4.2/v4.1/v4/v3/v2/v1", ["<b>v9.9</b>", "<b>v9.7</b>", "<b>v9.6</b>", "<b>v9.5</b>", "<b>v9.4</b>", "<b>v9.3</b>", "<b>v9.2</b>", "<b>v9.1</b>", "<b>v8.2</b>", "<b>v8.0</b>", "<b>v7.8</b>", "<b>v7.7</b>", "<b>v7.6</b>", "<b>v7.5</b>", "<b>v7.4</b>", "<b>v7.3</b>", "<b>v7.2</b>", "<b>v7.1</b>", "<b>v7.0</b>", "<b>v6.3</b>", "<b>v6.2</b>", "<b>v6.1</b>", "<b>v6.0</b>", "<b>v5.13</b>", "<b>v5.12.1</b>", "<b>v5.12</b>", "<b>v5.11</b>", "<b>v5.10</b>", "<b>v5.9</b>", "<b>v5.8</b>", "<b>v5.7</b>", "<b>v5.6</b>", "<b>v5.5</b>", "<b>v5.4</b>", "<b>v5.3</b>", "<b>v5.2</b>", "<b>v5.1</b>", "<b>v5</b>", "<b>v4.2</b>", "<b>v4.1</b>", "<b>v4</b>", "<b>v3</b>", "<b>v2</b>", "<b>v1</b>"].every(function (b) { return html.indexOf(b) === -1; }));
 t("index.html: badge « Maj auto quotidienne »", html.indexOf("Maj auto quotidienne") !== -1);
 t("index.html: logic.js chargé entre vehicles.js et le script UI inline",
   html.indexOf('<script src="vehicles.js"></script>') !== -1 &&
@@ -397,8 +397,8 @@ t("index.html: rendu des instruments (VEHICULES[a.id])", html.indexOf("VEHICULES
 t("index.html: encodage propre (pas de mojibake Ã)", html.indexOf("Ã") === -1);
 t("index.html: VIX lissé utilisé dans le scoring (vixEff, désormais dans logic.js)", srcLogic.indexOf("der.vixEff") !== -1 && srcLogic.indexOf("vixEff") !== -1);
 var sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-t("sw.js: cache v46", sw.indexOf('CACHE = "radar-v46"') !== -1 && sw.indexOf('CACHE = "radar-v45"') === -1 && sw.indexOf('CACHE = "radar-v44"') === -1 && sw.indexOf('CACHE = "radar-v43"') === -1 && sw.indexOf('CACHE = "radar-v42"') === -1 && sw.indexOf('CACHE = "radar-v41"') === -1 && sw.indexOf('CACHE = "radar-v40"') === -1 && sw.indexOf('CACHE = "radar-v39"') === -1 && sw.indexOf('CACHE = "radar-v38"') === -1 && sw.indexOf('CACHE = "radar-v35"') === -1);
-t("sw.js: anciens caches v44/v43/v42/v41/v40/v39/v38/v37/v36/v34/v33/v32/v31/v30/v29/v28/v27/v26/v25/v24/v23/v22/v21/v20/v16/v15/v14/v13/v12/v11/v10/v9/v8/v7/v6/v5 absents (v4 ET v3 omis : préfixes des caches v40+/v30+)", ["radar-v44", "radar-v43", "radar-v42", "radar-v41", "radar-v40", "radar-v39", "radar-v38", "radar-v37", "radar-v36", "radar-v34", "radar-v33", "radar-v32", "radar-v31", "radar-v30", "radar-v29", "radar-v28", "radar-v27", "radar-v26", "radar-v25", "radar-v24", "radar-v23", "radar-v22", "radar-v21", "radar-v20", "radar-v16", "radar-v15", "radar-v14", "radar-v13", "radar-v12", "radar-v11", "radar-v10", "radar-v9", "radar-v8", "radar-v7", "radar-v6", "radar-v5"].every(function (c) { return sw.indexOf(c) === -1; }));
+t("sw.js: cache v47", sw.indexOf('CACHE = "radar-v47"') !== -1 && sw.indexOf('CACHE = "radar-v46"') === -1 && sw.indexOf('CACHE = "radar-v45"') === -1 && sw.indexOf('CACHE = "radar-v44"') === -1 && sw.indexOf('CACHE = "radar-v43"') === -1 && sw.indexOf('CACHE = "radar-v42"') === -1 && sw.indexOf('CACHE = "radar-v41"') === -1 && sw.indexOf('CACHE = "radar-v40"') === -1 && sw.indexOf('CACHE = "radar-v39"') === -1 && sw.indexOf('CACHE = "radar-v38"') === -1 && sw.indexOf('CACHE = "radar-v35"') === -1);
+t("sw.js: anciens caches v46/v44/v43/v42/v41/v40/v39/v38/v37/v36/v34/v33/v32/v31/v30/v29/v28/v27/v26/v25/v24/v23/v22/v21/v20/v16/v15/v14/v13/v12/v11/v10/v9/v8/v7/v6/v5 absents (v4 ET v3 omis : préfixes des caches v40+/v30+)", ["radar-v46", "radar-v44", "radar-v43", "radar-v42", "radar-v41", "radar-v40", "radar-v39", "radar-v38", "radar-v37", "radar-v36", "radar-v34", "radar-v33", "radar-v32", "radar-v31", "radar-v30", "radar-v29", "radar-v28", "radar-v27", "radar-v26", "radar-v25", "radar-v24", "radar-v23", "radar-v22", "radar-v21", "radar-v20", "radar-v16", "radar-v15", "radar-v14", "radar-v13", "radar-v12", "radar-v11", "radar-v10", "radar-v9", "radar-v8", "radar-v7", "radar-v6", "radar-v5"].every(function (c) { return sw.indexOf(c) === -1; }));
 t("sw.js: fundamentals.js dans le shell", sw.indexOf('"./fundamentals.js"') !== -1);
 t("sw.js: logic.js dans le shell", sw.indexOf('"./logic.js"') !== -1);
 t("sw.js: vehicles.js dans le shell", sw.indexOf('"./vehicles.js"') !== -1);
@@ -2406,6 +2406,63 @@ t("v9.9: carte 🎯 CAC — l'essentiel reste DÉROULÉ : journal 📜 PUIS scre
   html.indexOf("Mouvements récents") !== -1);
 t("v9.9: les chips 🔍 n/m restent sur les lignes du screen et de la watchlist (l'info courte survit au repli de la section longue)",
   html.indexOf("fndChip(r.y)") !== -1 && html.indexOf("fndChip(w.y)") !== -1);
+
+// ---------- v10.0 : 🔎 Scanner ETF — tous les ETF/ETC/ETN européens, fiche d'identité + score /20 (demande de Jade du 05/12/2026) ----------
+t("v10.0: index.html — onglet 🔎 ETF complet : bouton nav data-v=\"etf\", section view-etf + scannerRoot, script scanner.js après fundamentals.js, handler ScannerRender",
+  html.indexOf('data-v="etf"') !== -1 && html.indexOf('id="view-etf"') !== -1 &&
+  html.indexOf('id="scannerRoot"') !== -1 &&
+  html.indexOf('<script src="fundamentals.js"></script>') < html.indexOf('<script src="scanner.js"></script>') &&
+  html.indexOf('if (b.dataset.v === "etf" && window.ScannerRender) window.ScannerRender();') !== -1);
+t("v10.0: index.html — le bouton 🔎 ETF est entre CAC 40 et Données (ordre nav : radar, cac, etf, donnees, suivi, patrimoine)",
+  html.indexOf('data-v="cac"') < html.indexOf('data-v="etf"') && html.indexOf('data-v="etf"') < html.indexOf('data-v="donnees"'));
+t("v10.0: scanner.js — module aux conventions Radar (IIFE var SCANNER + export Node + window.ScannerRender), AUCUN accès DOM au chargement (sécurisé sim)",
+  (function () {
+    var src = fs.readFileSync(path.join(ROOT, "scanner.js"), "utf8");
+    return /var SCANNER = \(function/.test(src) && src.indexOf("module.exports = SCANNER") !== -1 &&
+      src.indexOf("window.ScannerRender") !== -1 &&
+      src.indexOf("return") !== 0 && // pas de return top-level (leçon page blanche v5.3)
+      src.indexOf("function buildSkeleton") !== -1;
+  })());
+t("v10.0: scanner.js — scoring /20 transparent : 6 dimensions motivées (frais/réplication/perf/volatilité/diversification/taille), prorata sur manquant, jamais de note inventée",
+  (function () {
+    var src = fs.readFileSync(path.join(ROOT, "scanner.js"), "utf8");
+    return src.indexOf("TER_STEPS") !== -1 && src.indexOf("RPR_STEPS") !== -1 && src.indexOf("VOL_STEPS") !== -1 &&
+      src.indexOf("HOLDINGS_STEPS") !== -1 && src.indexOf("SIZE_STEPS") !== -1 &&
+      src.indexOf("bandes PRIIPs") !== -1 && src.indexOf("dimension EXCLUE") !== -1 &&
+      src.indexOf("n'est pas un conseil d'achat") !== -1;
+  })());
+t("v10.0: scanner.js — sources citées dans l'UI (justETF, éligibilité PEA, avertissement vérification ISIN avant ordre)",
+  (function () {
+    var src = fs.readFileSync(path.join(ROOT, "scanner.js"), "utf8");
+    return src.indexOf("justetf.com") !== -1 && src.indexOf("PEA") !== -1 &&
+      src.indexOf("vérifie toujours l'ISIN") !== -1;
+  })());
+t("v10.0: sw.js — scanner.js dans le SHELL (pré-cache hors ligne), cache radar-v47",
+  sw.indexOf('"./scanner.js"') !== -1 && sw.indexOf('CACHE = "radar-v47"') !== -1);
+t("v10.0: données ETF livrées — seed de démarrage (jamais vide) + fallback PEA + catalogue",
+  (function () {
+    var seed = JSON.parse(fs.readFileSync(path.join(ROOT, "etf-catalogue-seed.json"), "utf8"));
+    var cat = JSON.parse(fs.readFileSync(path.join(ROOT, "etf-catalogue.json"), "utf8"));
+    var fb = JSON.parse(fs.readFileSync(path.join(ROOT, "pea-fallback.json"), "utf8"));
+    return seed.funds.length >= 10 && cat.funds.length >= 10 && fb.isins.length >= 5 &&
+      seed.funds.filter(function (f) { return f.pea === true; }).length >= 5;
+  })());
+t("v10.0: outils ETF — fetch catalogue (justETF screener), fetch détails (profils), validation, tests, sim DOM",
+  fs.existsSync(path.join(ROOT, "tools", "fetch-etf-catalog.js")) &&
+  fs.existsSync(path.join(ROOT, "tools", "fetch-etf-details.js")) &&
+  fs.existsSync(path.join(ROOT, "tools", "validate-etf.js")) &&
+  fs.existsSync(path.join(ROOT, "tools", "test-scanner.js")) &&
+  fs.existsSync(path.join(ROOT, "tools", "sim-scanner.js")));
+t("v10.0: workflows — pages.yml fetch ETF best-effort (artifact frais même sans commit), ci.yml lance test-scanner/validate-etf/sim-scanner, etf-data.yml cron hebdo lundi 6h30 Paris + commit + redéploiement",
+  (function () {
+    var pages = fs.readFileSync(path.join(ROOT, ".github", "workflows", "pages.yml"), "utf8");
+    var ci = fs.readFileSync(path.join(ROOT, ".github", "workflows", "ci.yml"), "utf8");
+    var etf = fs.readFileSync(path.join(ROOT, ".github", "workflows", "etf-data.yml"), "utf8");
+    return pages.indexOf("fetch-etf-catalog.js") !== -1 && pages.indexOf("fetch-etf-details.js") !== -1 &&
+      ci.indexOf("test-scanner.js") !== -1 && ci.indexOf("validate-etf.js") !== -1 && ci.indexOf("sim-scanner.js") !== -1 &&
+      etf.indexOf("30 5 * * 1") !== -1 && etf.indexOf("gh workflow run pages.yml") !== -1 &&
+      etf.indexOf("fetch-etf-catalog.js") !== -1;
+  })());
 
 // ---------- Bilan ----------
 var fail = results.filter(function (r) { return !r.ok; });
