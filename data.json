@@ -1,70 +1,70 @@
 {
   "version": 1,
-  "dateData": "2026-11-30",
-  "note": "Rebond boursier, VIX retombe à 23,81",
+  "dateData": "2026-12-07",
+  "note": "Or vedette 78, inflation ZE 3,7 %",
   "data": {
-    "msci": 127.23,
+    "msci": 130.36,
     "msciHigh52": 132.26,
     "msciHigh52Date": "2026-10-12",
     "msciLow52": 107.51,
-    "dateMacro": "2026-11-23",
-    "cape": 37.7,
-    "vix": 23.81,
-    "vix5": 26.4,
-    "inflZE": 4,
+    "dateMacro": "2026-12-01",
+    "cape": 37.77,
+    "vix": 21.67,
+    "vix5": 19.9,
+    "inflZE": 3.7,
     "inflUS": 4,
     "bceDepot": 2.5,
     "bceDir": "hausse",
-    "bund10": 3.27,
-    "oat10": 4.74,
-    "pmiZE": 51.7,
-    "orEUR": 3340,
+    "bund10": 3.23,
+    "oat10": 4.53,
+    "pmiZE": 51.9,
+    "orEUR": 3526,
     "orHigh52": 4592,
     "orLow52": 3387.45,
-    "btcEUR": 54670,
+    "btcEUR": 43493,
     "btcHigh52": null,
     "imoRendement": 5
   },
   "sources": [
     [
-      "MSCI World (IWDA.AS, Euronext Amsterdam, EUR) : 127,23 € (clôture vendredi 27/11, +1,12 % sur la séance ; rebond de la semaine après le krach AI) ; plus haut 52 sem. 132,26 € (12/10) ; plus bas 107,51 € — cours à -3,8 % du sommet : palier -5 % (125,65 €) NON atteint cette semaine",
+      "MSCI World (IWDA.AS, Euronext Amsterdam, EUR) : 130,36 € (clôture vendredi 04/12, rebond poursuivi) ; plus haut 52 sem. 132,26 € (12/10) ; plus bas 107,51 € — cours à -1,4 % du sommet : palier -5 % (125,65 €) NON atteint",
       "Yahoo Finance (IWDA.AS)"
     ],
     [
-      "CAPE Shiller : 37,7 (Nov 2026, GuruFocus au 01/11, -3,7 % sur un an ; le rebond de fin novembre n'est pas encore dans la série ; ChartRow donnait 37,3 au 27/11)",
+      "CAPE Shiller : 37,77 (au 01/12, GuruFocus ; 37,71 fin novembre)",
       "GuruFocus (S&P 500 Shiller CAPE)"
     ],
     [
-      "VIX : 23,81 (clôture vendredi 27/11, -11,2 % sur la séance, clôture anticipée 13h ET ; S&P 500 +1,6 % vendredi, +5,6 % sur la semaine, meilleure semaine depuis avril 2025) ; moyenne 5 séances ≈ 26,4 (23/11: 26,62 · 24/11: 26,36 · 25/11: 28,29 · 26/11: 26,80 · 27/11: 23,81)",
-      "Cboe via Yahoo Finance / FRED (VIXCLS) / Portfolio Terminal"
+      "VIX : 21,67 (clôture vendredi 04/12, +17,4 % sur la séance après le repli historique de début décembre) ; moyenne 5 séances ≈ 19,9 (30/11: 21,96 · 01/12: 19,26 · 02/12: 18,38 · 03/12: 18,46 · 04/12: 21,67)",
+      "Cboe via Macrotrends / Portfolio Terminal / Globicus"
     ],
     [
-      "Inflation zone euro : 4,0 % (octobre 2026, FINAL Eurostat du 18/11, plus haut depuis sept. 2023 ; énergie +20,8 %) ; flash novembre attendu le 01/12 (consensus ~3,9 %)",
-      "Eurostat (18/11/2026)"
+      "Inflation zone euro : 3,7 % (flash novembre, Eurostat du 01/12, en baisse depuis 4,0 % en octobre ; énergie +18,1 %)",
+      "Eurostat (flash 01/12/2026)"
     ],
     [
-      "Inflation US : 4,0 % conservée — le BLS n'a toujours PAS de taux annuel pour octobre 2026 (arrêt budgétaire, données 2025 non collectées) ; dernier taux annuel publié : sept. 2026 ; CPI novembre prévu le 10/12",
-      "BLS (CPI) / Nowflation"
+      "Inflation US : 4,0 % conservée — le BLS n'a toujours pas de taux annuel publié (CPI novembre attendu le 10/12) ; nowcast Cleveland Fed ~3,8 %",
+      "BLS (CPI) / Cleveland Fed nowcast"
     ],
     [
-      "BCE : taux de dépôt 2,50 % inchangé (depuis le 16/09) ; marchés ~95 % de probabilité de hausse de 25 pb le 17/12 -> 2,75 % — direction : hausse",
+      "BCE : taux de dépôt 2,50 % inchangé (depuis le 16/09) ; marchés ~98 % de probabilité de hausse de 25 pb le 17/12 -> 2,75 % — direction : hausse",
       "ECB Data Portal / ecb-watch.eu / Reuters"
     ],
     [
-      "Bund 10 ans : 3,27 % (27/11) ; OAT 10 ans : 4,74 % ; spread ~145-150 pb (S&P a abaissé la perspective de la France le 27/11, impact contenu)",
-      "Trading Economics / cryptoslate (27/11) / ideal-investisseur"
+      "Bund 10 ans : 3,23 % (04/12) ; OAT 10 ans : 4,53 % ; spread ~130 pb",
+      "Trading Economics / Agence France Trésor (04/12)"
     ],
     [
-      "PMI composite zone euro : 51,7 (flash novembre 2026, S&P Global, inchangé vs octobre ; boom manufacturier allemand vs récession française à 46,2)",
-      "S&P Global (flash 23/11/2026)"
+      "PMI composite zone euro : 51,9 (novembre final, S&P Global, en hausse depuis 51,7 ; divergence Allemagne en boom vs France en contraction)",
+      "S&P Global (décembre 2026)"
     ],
     [
-      "Or : ~3 340 €/once (27-28/11, 3 647 $ ; ~107,4 €/g)",
+      "Or : ~3 526 €/once (07/12, ~3 818 $)",
       "GoldBroker / GoldPrice.com"
     ],
     [
-      "Bitcoin : ~54 670 € (28/11, ~59 200 $ ; -22,7 % sur 30 j, sorties ETF de 5,7 Md$ en novembre)",
-      "CoinMarketCap (BTC-EUR) / Trust Wallet"
+      "Bitcoin : ~43 493 € (06/12, ~-21 % sur 7 jours, semaine très volatile)",
+      "CoinGecko (BTC-EUR)"
     ]
   ]
 }
