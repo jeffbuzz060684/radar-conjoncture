@@ -370,7 +370,7 @@ t("fetch-daily: ne touche ni reserve ni paliersDone", fd.indexOf("reserve") === 
 // ---------- index.html, logic.js, sw.js, auto.js livrés ----------
 var html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 t("index.html: script auto.js référencé", html.indexOf('<script src="auto.js"></script>') !== -1);
-t("index.html: badge v10.0", html.indexOf("<b>v10.0</b>") !== -1 && html.indexOf("<b>v9.9</b>") === -1 && html.indexOf("<b>v9.8</b>") === -1 && html.indexOf("<b>v9.7</b>") === -1 && html.indexOf("<b>v9.6</b>") === -1 && html.indexOf("<b>v9.5</b>") === -1 && html.indexOf("<b>v9.4</b>") === -1 && html.indexOf("<b>v9.3</b>") === -1 && html.indexOf("<b>v9.2</b>") === -1 && html.indexOf("<b>v9.1</b>") === -1 && html.indexOf("<b>v8.2</b>") === -1 && html.indexOf("<b>v8.0</b>") === -1);
+t("index.html: badge v11.0", html.indexOf("<b>v11.0</b>") !== -1 && html.indexOf("<b>v10.0</b>") === -1 && html.indexOf("<b>v9.9</b>") === -1 && html.indexOf("<b>v9.8</b>") === -1 && html.indexOf("<b>v9.7</b>") === -1 && html.indexOf("<b>v9.6</b>") === -1 && html.indexOf("<b>v9.5</b>") === -1 && html.indexOf("<b>v9.4</b>") === -1 && html.indexOf("<b>v9.3</b>") === -1 && html.indexOf("<b>v9.2</b>") === -1 && html.indexOf("<b>v9.1</b>") === -1 && html.indexOf("<b>v8.2</b>") === -1 && html.indexOf("<b>v8.0</b>") === -1);
 t("index.html: aucun ancien badge v9.7/v9.6/v9.5/v9.4/v9.3/v9.2/v9.1/v8.2/v8.0/v7.8/v7.7/v7.6/v7.5/v7.4/v7.3/v7.2/v7.1/v7.0/v6.3/v6.2/v6.1/v6.0/v5.13/v5.12.1/v5.12/v5.11/v5.10/v5.9/v5.8/v5.7/v5.6/v5.5/v5.4/v5.3/v5.2/v5.1/v5/v4.2/v4.1/v4/v3/v2/v1", ["<b>v9.9</b>", "<b>v9.7</b>", "<b>v9.6</b>", "<b>v9.5</b>", "<b>v9.4</b>", "<b>v9.3</b>", "<b>v9.2</b>", "<b>v9.1</b>", "<b>v8.2</b>", "<b>v8.0</b>", "<b>v7.8</b>", "<b>v7.7</b>", "<b>v7.6</b>", "<b>v7.5</b>", "<b>v7.4</b>", "<b>v7.3</b>", "<b>v7.2</b>", "<b>v7.1</b>", "<b>v7.0</b>", "<b>v6.3</b>", "<b>v6.2</b>", "<b>v6.1</b>", "<b>v6.0</b>", "<b>v5.13</b>", "<b>v5.12.1</b>", "<b>v5.12</b>", "<b>v5.11</b>", "<b>v5.10</b>", "<b>v5.9</b>", "<b>v5.8</b>", "<b>v5.7</b>", "<b>v5.6</b>", "<b>v5.5</b>", "<b>v5.4</b>", "<b>v5.3</b>", "<b>v5.2</b>", "<b>v5.1</b>", "<b>v5</b>", "<b>v4.2</b>", "<b>v4.1</b>", "<b>v4</b>", "<b>v3</b>", "<b>v2</b>", "<b>v1</b>"].every(function (b) { return html.indexOf(b) === -1; }));
 t("index.html: badge « Maj auto quotidienne »", html.indexOf("Maj auto quotidienne") !== -1);
 t("index.html: logic.js chargé entre vehicles.js et le script UI inline",
@@ -397,7 +397,7 @@ t("index.html: rendu des instruments (VEHICULES[a.id])", html.indexOf("VEHICULES
 t("index.html: encodage propre (pas de mojibake Ã)", html.indexOf("Ã") === -1);
 t("index.html: VIX lissé utilisé dans le scoring (vixEff, désormais dans logic.js)", srcLogic.indexOf("der.vixEff") !== -1 && srcLogic.indexOf("vixEff") !== -1);
 var sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-t("sw.js: cache v47", sw.indexOf('CACHE = "radar-v47"') !== -1 && sw.indexOf('CACHE = "radar-v46"') === -1 && sw.indexOf('CACHE = "radar-v45"') === -1 && sw.indexOf('CACHE = "radar-v44"') === -1 && sw.indexOf('CACHE = "radar-v43"') === -1 && sw.indexOf('CACHE = "radar-v42"') === -1 && sw.indexOf('CACHE = "radar-v41"') === -1 && sw.indexOf('CACHE = "radar-v40"') === -1 && sw.indexOf('CACHE = "radar-v39"') === -1 && sw.indexOf('CACHE = "radar-v38"') === -1 && sw.indexOf('CACHE = "radar-v35"') === -1);
+t("sw.js: cache v48", sw.indexOf('CACHE = "radar-v48"') !== -1 && sw.indexOf('CACHE = "radar-v47"') === -1 && sw.indexOf('CACHE = "radar-v46"') === -1 && sw.indexOf('CACHE = "radar-v45"') === -1 && sw.indexOf('CACHE = "radar-v44"') === -1 && sw.indexOf('CACHE = "radar-v43"') === -1 && sw.indexOf('CACHE = "radar-v42"') === -1 && sw.indexOf('CACHE = "radar-v41"') === -1 && sw.indexOf('CACHE = "radar-v40"') === -1 && sw.indexOf('CACHE = "radar-v39"') === -1 && sw.indexOf('CACHE = "radar-v38"') === -1 && sw.indexOf('CACHE = "radar-v35"') === -1);
 t("sw.js: anciens caches v46/v44/v43/v42/v41/v40/v39/v38/v37/v36/v34/v33/v32/v31/v30/v29/v28/v27/v26/v25/v24/v23/v22/v21/v20/v16/v15/v14/v13/v12/v11/v10/v9/v8/v7/v6/v5 absents (v4 ET v3 omis : préfixes des caches v40+/v30+)", ["radar-v46", "radar-v44", "radar-v43", "radar-v42", "radar-v41", "radar-v40", "radar-v39", "radar-v38", "radar-v37", "radar-v36", "radar-v34", "radar-v33", "radar-v32", "radar-v31", "radar-v30", "radar-v29", "radar-v28", "radar-v27", "radar-v26", "radar-v25", "radar-v24", "radar-v23", "radar-v22", "radar-v21", "radar-v20", "radar-v16", "radar-v15", "radar-v14", "radar-v13", "radar-v12", "radar-v11", "radar-v10", "radar-v9", "radar-v8", "radar-v7", "radar-v6", "radar-v5"].every(function (c) { return sw.indexOf(c) === -1; }));
 t("sw.js: fundamentals.js dans le shell", sw.indexOf('"./fundamentals.js"') !== -1);
 t("sw.js: logic.js dans le shell", sw.indexOf('"./logic.js"') !== -1);
@@ -1691,10 +1691,12 @@ t("v8.1: mode simple PAR DÉFAUT — bouton 🧭 dans le header + préférence �
   html.indexOf('body.simple .card.expert { display: none; }') !== -1 &&
   html.indexOf('localStorage.getItem("radar-simple") !== "tout"') !== -1 &&
   html.indexOf('localStorage.setItem("radar-simple"') !== -1);
-t("v8.1→v9.9: exactement 7 cartes expert repliées (💧 fusionnée dans 🎯 en v9.9), patrimoine 👤 et Aujourd'hui JAMAIS expertes",
-  (html.match(/class="card expert"/g) || []).length === 7 &&
+t("v8.1→v11.0: exactement 5 cartes expert repliées (v11.0 : classement + 🏆 sortis du mode expert — toujours visibles), patrimoine 👤, Aujourd'hui, classement et 🏆 JAMAIS expertes",
+  (html.match(/class="card expert"/g) || []).length === 5 &&
   html.indexOf('class="card" id="patrimoineCard"') !== -1 &&
-  html.indexOf('class="card" id="aujourdhuiCard"') !== -1);
+  html.indexOf('class="card" id="aujourdhuiCard"') !== -1 &&
+  html.indexOf('class="card" id="classementCard"') !== -1 &&
+  html.indexOf('class="card" id="oppCard"') !== -1);
 t("v8.1: applyMode défensif (document.body absent → pas de crash, sim DOM/null-safe)",
   html.indexOf("if (document.body && document.body.classList)") !== -1);
 t("v8.1: renderAujourdhui défini (garde anti-skew cascadeOf+decisionOf) et appelé dans renderRadar juste avant renderPatrimoine",
@@ -1795,7 +1797,7 @@ t("perfVsWorld: valeur finale 0 € avec versements → XIRR réel plancher −9
 t("v9.0: data-serie.json livré — clôtures mensuelles IWDA depuis 2009-09, mois complets seulement",
   (function () { var j = null; try { j = JSON.parse(fs.readFileSync(path.join(ROOT, "data-serie.json"), "utf8")); } catch (e) {}
     return j && Array.isArray(j.serie) && j.serie.length > 200 && j.serie[0].ym === "2009-09" && /^\d{4}-\d{2}$/.test(j.serie[j.serie.length - 1].ym); })());
-t("v9.0: carte ⚖️ backbone dans l'onglet Suivi — localStorage radar-backbone (saisies) + radar-serie-iwda (cache série), avertissements cadres",
+t("v9.0→v11.0: carte ⚖️ backbone dans l'onglet ⚙️ Réglages (ex-Suivi, fusion v11.0) — localStorage radar-backbone (saisies) + radar-serie-iwda (cache série), avertissements cadres",
   html.indexOf("backboneCard") !== -1 && html.indexOf("⚖️ Mon portefeuille vs backbone monde") !== -1 &&
   html.indexOf('"radar-backbone"') !== -1 && html.indexOf('"radar-serie-iwda"') !== -1 &&
   html.indexOf("le backbone reste la référence permanente") !== -1 && html.indexOf("< 3 ans") !== -1);
@@ -2413,8 +2415,16 @@ t("v10.0: index.html — onglet 🔎 ETF complet : bouton nav data-v=\"etf\", se
   html.indexOf('id="scannerRoot"') !== -1 &&
   html.indexOf('<script src="fundamentals.js"></script>') < html.indexOf('<script src="scanner.js"></script>') &&
   html.indexOf('if (b.dataset.v === "etf" && window.ScannerRender) window.ScannerRender();') !== -1);
-t("v10.0: index.html — le bouton 🔎 ETF est entre CAC 40 et Données (ordre nav : radar, cac, etf, donnees, suivi, patrimoine)",
-  html.indexOf('data-v="cac"') < html.indexOf('data-v="etf"') && html.indexOf('data-v="etf"') < html.indexOf('data-v="donnees"'));
+t("v11.0: nav — 5 onglets clairs dans l'ordre de Jade (radar, patrimoine, cac→Actions, etf, reglages), plus AUCUN onglet donnees/suivi",
+  html.indexOf('data-v="radar"') < html.indexOf('data-v="patrimoine"') &&
+  html.indexOf('data-v="patrimoine"') < html.indexOf('data-v="cac"') &&
+  html.indexOf('data-v="cac"') < html.indexOf('data-v="etf"') &&
+  html.indexOf('data-v="etf"') < html.indexOf('data-v="reglages"') &&
+  html.indexOf('data-v="donnees"') === -1 && html.indexOf('data-v="suivi"') === -1 &&
+  html.indexOf('id="view-donnees"') === -1 && html.indexOf('id="view-suivi"') === -1 &&
+  html.indexOf('id="view-reglages"') !== -1 &&
+  (html.match(/<nav>\n  <button/g) || []).length === 1 &&
+  (html.match(/data-v="/g) || []).length === 5);
 t("v10.0: scanner.js — module aux conventions Radar (IIFE var SCANNER + export Node + window.ScannerRender), AUCUN accès DOM au chargement (sécurisé sim)",
   (function () {
     var src = fs.readFileSync(path.join(ROOT, "scanner.js"), "utf8");
@@ -2437,8 +2447,8 @@ t("v10.0: scanner.js — sources citées dans l'UI (justETF, éligibilité PEA, 
     return src.indexOf("justetf.com") !== -1 && src.indexOf("PEA") !== -1 &&
       src.indexOf("vérifie toujours l'ISIN") !== -1;
   })());
-t("v10.0: sw.js — scanner.js dans le SHELL (pré-cache hors ligne), cache radar-v47",
-  sw.indexOf('"./scanner.js"') !== -1 && sw.indexOf('CACHE = "radar-v47"') !== -1);
+t("v10.0→v11.0: sw.js — scanner.js dans le SHELL (pré-cache hors ligne), cache radar-v48",
+  sw.indexOf('"./scanner.js"') !== -1 && sw.indexOf('CACHE = "radar-v48"') !== -1);
 t("v10.0: données ETF livrées — seed de démarrage (jamais vide) + fallback PEA + catalogue",
   (function () {
     var seed = JSON.parse(fs.readFileSync(path.join(ROOT, "etf-catalogue-seed.json"), "utf8"));
@@ -2463,6 +2473,43 @@ t("v10.0: workflows — pages.yml fetch ETF best-effort (artifact frais même sa
       etf.indexOf("30 5 * * 1") !== -1 && etf.indexOf("gh workflow run pages.yml") !== -1 &&
       etf.indexOf("fetch-etf-catalog.js") !== -1;
   })());
+
+// ---------- v11.0 : simplification — 3 onglets clairs (retour de Jade « répétitions et pas clair ») ----------
+t("v11.0: onglet 📡 Radar = le score des actifs AVEC leur suivi — classementCard puis suiviAssetsCard (oppDD + sparkWrap + scoresWrap) juste après 📍, avant 👤 patrimoineCard",
+  html.indexOf('id="aujourdhuiCard"') < html.indexOf('id="classementCard"') &&
+  html.indexOf('id="classementCard"') < html.indexOf('id="suiviAssetsCard"') &&
+  html.indexOf('id="suiviAssetsCard"') < html.indexOf('id="patrimoineCard"') &&
+  html.indexOf('id="patrimoineCard"') < html.indexOf('id="regimeCard"') &&
+  (function () { var i = html.indexOf('id="suiviAssetsCard"'), j = html.indexOf('id="patrimoineCard"'); var b = html.slice(i, j);
+    return b.indexOf('id="oppDD"') !== -1 && b.indexOf('id="sparkWrap"') !== -1 && b.indexOf('id="scoresWrap"') !== -1; })());
+t("v11.0: le suivi se rend au chargement — renderSuivi() appelé par renderRadar (le suivi vit dans l'onglet Radar, plus seulement à l'ouverture d'un onglet)",
+  (function () { var i = html.indexOf("function renderRadar"), j = html.indexOf("// ---- Rendu Suivi ----");
+    var b = html.slice(i, j > i ? j : i + 30000);
+    return b.indexOf("renderSuivi();") !== -1 && b.indexOf("v11.0") !== -1; })() &&
+  html.indexOf('b.dataset.v === "reglages") renderSuivi();') !== -1 &&
+  html.indexOf('b.dataset.v === "suivi"') === -1);
+t("v11.0: onglet 📈 Actions (view-cac) — 🏆 oppCard EN TÊTE (sans oppDD, sans expert), puis 🎯 ltCard, puis le classement 🇫🇷 CAC 40, puis 🧮 Méthode",
+  (function () {
+    var vc = html.indexOf('id="view-cac"'), opp = html.indexOf('id="oppCard"'), lt = html.indexOf('id="ltCard"'), idx = html.indexOf('id="cacIdxLine"'), meth = html.indexOf("🧮 Méthode");
+    var oppBlock = html.slice(opp, html.indexOf('id="oppTop"'));
+    return vc < opp && opp < lt && lt < idx && idx < meth &&
+      oppBlock.indexOf("oppDD") === -1 &&
+      html.indexOf('class="card" id="oppCard"') !== -1; })());
+t("v11.0: onglet ⚙️ Réglages (view-reglages) — saisie (dataForm/btnGecko) + maintenance (backbone, épisodes, historique, notifications) ; les cartes Évolution sont DANS le Radar, pas ici",
+  (function () {
+    var vr = html.indexOf('id="view-reglages"'), vp = html.indexOf('id="view-patrimoine"');
+    var b = html.slice(vr, vp);
+    return b.indexOf('id="dataForm"') !== -1 && b.indexOf('id="btnGecko"') !== -1 &&
+      b.indexOf('id="backboneCard"') !== -1 && b.indexOf('id="episodesTable"') !== -1 &&
+      b.indexOf('id="histTable"') !== -1 && b.indexOf('id="notifyChannel"') !== -1 &&
+      b.indexOf('id="sparkWrap"') === -1 && b.indexOf('id="scoresWrap"') === -1; })());
+t("v11.0: aucune répétition — oppDD/sparkWrap/scoresWrap n'existent qu'UNE fois chacun dans la page",
+  (html.match(/id="oppDD"/g) || []).length === 1 &&
+  (html.match(/id="sparkWrap"/g) || []).length === 1 &&
+  (html.match(/id="scoresWrap"/g) || []).length === 1);
+t("v11.0: libellé de l'onglet cac = « Actions » (l'identifiant technique data-v=\"cac\" reste inchangé — zéro churn moteur)",
+  html.indexOf('<span class="ni">📈</span>Actions</button>') !== -1 &&
+  html.indexOf('<span class="ni">🇫🇷</span>CAC 40</button>') === -1);
 
 // ---------- Bilan ----------
 var fail = results.filter(function (r) { return !r.ok; });
