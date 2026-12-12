@@ -214,7 +214,7 @@
 <header>
   <div class="hrow">
     <h1>📡 Radar <span>Conjoncture</span></h1>
-    <span class="badge">🔄 Maj auto quotidienne · <b>v10.0</b></span>
+    <span class="badge">🔄 Maj auto quotidienne · <b>v11.0</b></span>
   </div>
   <div class="hrow" style="margin-top:6px">
     <span class="chip" id="dataChip">—</span>
@@ -235,6 +235,37 @@
       <div id="aujData" class="auj-zone"></div>
       <input type="file" id="aujImportFile" accept=".json,application/json,text/plain" style="display:none">
     </div>
+
+    <!-- v11.0 : le score des actifs, toujours visible (plus jamais caché derrière 🧭) -->
+    <div class="card" id="classementCard">
+      <h2>Classement des actifs</h2>
+      <div class="mut" style="margin-bottom:10px">Score d'opportunité 0–100 : plus le score est haut, plus l'actif est intéressant à acheter aujourd'hui. Touche « pourquoi ce score » pour le détail.</div>
+      <div id="assetList"></div>
+    </div>
+
+    <!-- v11.0 : le SUIVI des actifs vit avec les scores — drawdown par actif + évolution dans le temps -->
+    <div class="card" id="suiviAssetsCard">
+      <h2>📊 Suivi des actifs</h2>
+      <div class="mut" style="margin-bottom:8px">Où en est chaque actif par rapport à son sommet 52 semaines, et la rotation des scores snapshot après snapshot — le suivi vit avec les scores, plus jamais dans un onglet à part.</div>
+      <div id="oppDD"></div>
+      <div style="font-weight:600;font-size:13px;margin:14px 0 4px">Drawdown MSCI World dans le temps</div>
+      <div id="sparkWrap"></div>
+      <div style="font-weight:600;font-size:13px;margin:14px 0 4px">Évolution des scores par actif</div>
+      <div id="scoresWrap"></div>
+    </div>
+
+    <div class="card" id="patrimoineCard">
+      <h2>👤 Ton patrimoine réel — tes 7 actifs</h2>
+      <div class="mut" style="margin-bottom:10px">Tout ce que tu détiens, visible en permanence — pas seulement via le simulateur : chaque actif est relié à la ligne du radar qui le note — une LECTURE DU MARCHÉ du segment, pas une note du produit (le fonds euro reste à capital garanti, le livret à taux réglementé) ; la ligne Actions montre le timing, le pilote du conseil. Le private equity reste hors radar (illiquide, jamais alloué). Le socle automatique (1 475 €/mois : PEA Bourse Direct 1 000 € DCAM + 200 € TTE le 07, Trade Republic 125 € de Sparpläne, Louve Infinity 150 €) reste plan par plan ; le livret (épargne de précaution) n'entre jamais dans la capacité paliers. v7.0 : les montants se remplissent automatiquement depuis l'onglet 💼 Patrimoine (même stockage que ton ancienne app — zéro ressaisie) ; le bouton ✏️ force une valeur ligne par ligne (elle prime sur l'auto).</div>
+      <div id="patrimoineList"></div>
+      <div class="frow" style="margin-top:8px"><button class="toggle" id="btnReelsEdit">✏️ Saisir mes montants réels</button></div>
+      <div id="reelsEdit" style="display:none;margin-top:8px">
+        <div class="mut" style="margin-bottom:6px">Montants en €, un par actif (vide = non renseigné). Stockés UNIQUEMENT sur ce téléphone (localStorage, jamais dans l'export ni sur GitHub) — il alimentent le bloc « stock » de la carte 🎯 Ma décision. Le private equity compte pour information, il n'entre jamais dans les écarts. Une valeur saisie ici PRIME sur le montant automatique 💼 de la ligne.</div>
+        <div id="reelsInputs"></div>
+        <div class="frow" style="margin-top:6px"><button class="toggle" id="btnReelsSave">Enregistrer</button> <button class="toggle" id="btnReelsClear">Tout effacer</button></div>
+      </div>
+    </div>
+
     <div class="card expert" id="regimeCard">
       <h2>Contexte économique</h2>
       <div class="regime-label" id="regimeLabel">—</div>
@@ -251,21 +282,6 @@
       <div id="cascDet" style="margin-top:8px">—</div>
       <div id="decSuppOut" style="margin-top:12px">—</div>
       <div id="decStock" style="margin-top:8px">—</div>
-    </div>
-
-    <div class="card expert">
-      <h2>Classement des actifs</h2>
-      <div class="mut" style="margin-bottom:10px">Score d'opportunité 0–100 : plus le score est haut, plus l'actif est intéressant à acheter aujourd'hui. Touche « pourquoi ce score » pour le détail.</div>
-      <div id="assetList"></div>
-    </div>
-
-    <div class="card expert" id="oppCard">
-      <h2>🏆 Meilleure opportunité</h2>
-      <div class="mut" style="margin-bottom:8px">Les 6 classes d'actifs à avoir, classées par opportunité du jour : celles que le conseil dit d'acheter (Investir/Sur-pondérer/Renforcer) d'abord, puis celles à conserver, puis le reste — même moteur que le conseil 💼 et le simulateur 🧮, aucune donnée ni seuil nouveau. Choisis un actif dans le menu déroulant pour voir sa lecture complète et où l'argent part concrètement chez toi. Lecture d'aide à la décision, pas un ordre : la stratégie PEA (paliers, jamais vendre sur baisse) reste maîtresse.</div>
-      <div id="oppTop"></div>
-      <div id="oppDD"></div>
-      <div class="frow" style="margin-top:8px"><label>Actif à examiner<select id="oppSel"></select></label></div>
-      <div id="oppDetail"></div>
     </div>
 
     <div class="card expert">
@@ -299,17 +315,6 @@
       <div id="adviceDesinv"></div>
     </div>
 
-    <div class="card" id="patrimoineCard">
-      <h2>👤 Ton patrimoine réel — tes 7 actifs</h2>
-      <div class="mut" style="margin-bottom:10px">Tout ce que tu détiens, visible en permanence — pas seulement via le simulateur : chaque actif est relié à la ligne du radar qui le note — une LECTURE DU MARCHÉ du segment, pas une note du produit (le fonds euro reste à capital garanti, le livret à taux réglementé) ; la ligne Actions montre le timing, le pilote du conseil. Le private equity reste hors radar (illiquide, jamais alloué). Le socle automatique (1 475 €/mois : PEA Bourse Direct 1 000 € DCAM + 200 € TTE le 07, Trade Republic 125 € de Sparpläne, Louve Infinity 150 €) reste plan par plan ; le livret (épargne de précaution) n'entre jamais dans la capacité paliers. v7.0 : les montants se remplissent automatiquement depuis l'onglet 💼 Patrimoine (même stockage que ton ancienne app — zéro ressaisie) ; le bouton ✏️ force une valeur ligne par ligne (elle prime sur l'auto).</div>
-      <div id="patrimoineList"></div>
-      <div class="frow" style="margin-top:8px"><button class="toggle" id="btnReelsEdit">✏️ Saisir mes montants réels</button></div>
-      <div id="reelsEdit" style="display:none;margin-top:8px">
-        <div class="mut" style="margin-bottom:6px">Montants en €, un par actif (vide = non renseigné). Stockés UNIQUEMENT sur ce téléphone (localStorage, jamais dans l'export ni sur GitHub) — il alimentent le bloc « stock » de la carte 🎯 Ma décision. Le private equity compte pour information, il n'entre jamais dans les écarts. Une valeur saisie ici PRIME sur le montant automatique 💼 de la ligne.</div>
-        <div id="reelsInputs"></div>
-        <div class="frow" style="margin-top:6px"><button class="toggle" id="btnReelsSave">Enregistrer</button> <button class="toggle" id="btnReelsClear">Tout effacer</button></div>
-      </div>
-    </div>
 
     <div class="card expert">
       <h2>🧮 Simulateur d'apport — en une fois ou DCA</h2>
@@ -334,8 +339,8 @@
     <div class="footnote">Outil indicatif — pas un conseil en investissement. Ta stratégie reste maîtresse : 1 475 €/mois tout compris en versements automatiques (PEA le 07 : 1 000 € DCAM + 200 € TotalEnergies · Trade Republic : 125 € de Sparpläne · Louve Infinity : 150 €), paliers −5/−10/−15/−20 % (25 % de la réserve chacun, une fois par épisode), jamais vendre sur baisse. Un supplément quand tu veux reste possible (simulateur ci-dessus).</div>
   </section>
 
-  <!-- ============ DONNÉES ============ -->
-  <section id="view-donnees">
+  <!-- ============ ⚙️ RÉGLAGES (v11.0 : Données + Suivi fusionnés — l’essentiel du suivi vit avec les scores dans l’onglet Radar) ============ -->
+  <section id="view-reglages">
     <div class="card">
       <h2>Mettre à jour les données</h2>
       <div class="mut" style="margin-bottom:4px">Mets à jour en ~1 minute par semaine (idéal avec le brief PEA du lundi). « Or & BTC en direct » interroge CoinGecko depuis ton téléphone (courant + plus haut/bas 52 semaines automatiques) ; le reste se trouve sur les sites des sources ci-dessous.</div>
@@ -358,10 +363,8 @@
       <h2>Sources des valeurs pré-chargées</h2>
       <ul class="src" id="srcList"></ul>
     </div>
-  </section>
 
-  <!-- ============ SUIVI ============ -->
-  <section id="view-suivi">
+    <!-- ---- v11.0 : ex-onglet Suivi (maintenance) ---- -->
     <!-- v9.0 : backbone monde — ton portefeuille réel vs un fantôme 100 % ETF monde, mêmes versements -->
     <div class="card" id="backboneCard">
       <h2>⚖️ Mon portefeuille vs backbone monde</h2>
@@ -371,15 +374,6 @@
       <div class="frow"><label>Valeur actuelle du portefeuille (€)<input id="bbValeur" type="number" min="0" step="1" inputmode="numeric" placeholder="ex. 42000"></label></div>
       <div class="btnrow"><button class="btn" id="btnBbCalc" type="button">⚖️ Comparer</button></div>
       <div id="bbOut"></div>
-    </div>
-    <div class="card">
-      <h2>Évolution du drawdown MSCI World</h2>
-      <div id="sparkWrap"></div>
-    </div>
-    <div class="card">
-      <h2>Évolution des scores par actif</h2>
-      <div class="mut" style="margin-bottom:8px">Rotation du classement semaine après semaine : chaque ligne = le score d'un actif à chaque snapshot.</div>
-      <div id="scoresWrap"></div>
     </div>
     <div class="card">
       <h2>Épisodes de paliers</h2>
@@ -418,6 +412,19 @@
 
   <!-- ============ 🇫🇷 CAC 40 (v7.7 : fusion Sentinelle perso — classement d'achat) ============ -->
   <section id="view-cac">
+
+    <div class="card" id="oppCard">
+      <h2>🏆 Meilleure opportunité</h2>
+      <div class="mut" style="margin-bottom:8px">Les 6 classes d'actifs à avoir, classées par opportunité du jour : celles que le conseil dit d'acheter (Investir/Sur-pondérer/Renforcer) d'abord, puis celles à conserver, puis le reste — même moteur que le conseil 💼 et le simulateur 🧮, aucune donnée ni seuil nouveau. Choisis un actif dans le menu déroulant pour voir sa lecture complète et où l'argent part concrètement chez toi. Lecture d'aide à la décision, pas un ordre : la stratégie PEA (paliers, jamais vendre sur baisse) reste maîtresse.</div>
+      <div id="oppTop"></div>
+      <div class="frow" style="margin-top:8px"><label>Actif à examiner<select id="oppSel"></select></label></div>
+      <div id="oppDetail"></div>
+    </div>
+
+    <div class="card" id="ltCard" style="display:none">
+      <h2>🎯 Screen long terme</h2>
+      <div id="ltBody"></div>
+    </div>
     <div class="card">
       <h2>🇫🇷 CAC 40 — classement d'achat</h2>
       <span id="cacIdxLine">CAC 40 <b id="cacPx">—</b> <span id="cacChg" class="mut">—</span></span>
@@ -431,10 +438,6 @@
     <div class="cacWarn" id="cacBanner" style="display:none"></div>
     <input id="cacQ" class="cacSearch" type="search" placeholder="Rechercher une valeur du classement…" autocomplete="off">
     <div id="cacList"><div class="empty">Cotes pas encore récupérées — le premier relevé arrive à l'ouverture en ligne.<br><button id="btnCacRetry" style="margin-top:10px;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:8px 14px;font-size:13px;cursor:pointer">Réessayer</button></div></div>
-    <div class="card" id="ltCard" style="display:none">
-      <h2>🎯 Screen long terme</h2>
-      <div id="ltBody"></div>
-    </div>
     <div class="card">
       <h2>🧮 Méthode</h2>
       <div class="mut" style="font-size:12px;line-height:1.5">
@@ -450,11 +453,10 @@
 
 <nav>
   <button data-v="radar" class="on"><span class="ni">📡</span>Radar</button>
-  <button data-v="cac"><span class="ni">🇫🇷</span>CAC 40</button>
-  <button data-v="etf"><span class="ni">🔎</span>ETF</button>
-  <button data-v="donnees"><span class="ni">✏️</span>Données</button>
-  <button data-v="suivi"><span class="ni">📈</span>Suivi</button>
   <button data-v="patrimoine"><span class="ni">💼</span>Patrimoine</button>
+  <button data-v="cac"><span class="ni">📈</span>Actions</button>
+  <button data-v="etf"><span class="ni">🔎</span>ETF</button>
+  <button data-v="reglages"><span class="ni">⚙️</span>Réglages</button>
 </nav>
 <div class="toast" id="toast"></div>
 <div id="pat-modal-root"></div>
@@ -1488,8 +1490,8 @@ Array.prototype.forEach.call(document.querySelectorAll("nav button"), function (
     Array.prototype.forEach.call(document.querySelectorAll("section"), function (x) { x.classList.remove("on"); });
     b.classList.add("on");
     $("view-" + b.dataset.v).classList.add("on");
-    if (b.dataset.v === "suivi") renderSuivi();
-    if (b.dataset.v === "cac") loadCac();   // v7.7 : onglet CAC 40 — affiche le cache puis rafraîchit en ligne
+    if (b.dataset.v === "reglages") renderSuivi();   // v11.0 : onglet ⚙️ Réglages (ex-Suivi) — historique, épisodes, backbone, notifications
+    if (b.dataset.v === "cac") loadCac();   // v7.7 : onglet Actions (ex-CAC 40) — affiche le cache puis rafraîchit en ligne
     if (b.dataset.v === "patrimoine" && window.PatrimoineRender) window.PatrimoineRender();   // v7.0 : données 💼 toujours fraîches à l'ouverture de l'onglet
     if (b.dataset.v === "etf" && window.ScannerRender) window.ScannerRender();   // v10.0 : onglet 🔎 Scanner ETF — construit l'UI puis charge le catalogue
     if (b.dataset.v === "radar") renderRadar();   // v7.0 : retour au Radar → re-render (les montants auto 💼 ou ✏️ ont pu bouger)
@@ -2163,6 +2165,7 @@ function renderRadar() {
   // v5.8 : une répartition déjà affichée est recalculée à chaque rendu — auto.js met à jour les
   // données après l'ouverture et le simulateur suivait deux étoiles de retard (revue v5.7, petit point).
   if (window._allocRerun) window._allocRerun();
+  renderSuivi();   // v11.0 : le suivi des actifs (sparkline + évolution des scores) vit dans l'onglet Radar — toujours frais
 }
 
 // ---- Rendu Suivi ----

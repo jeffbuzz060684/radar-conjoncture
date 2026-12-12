@@ -57,7 +57,7 @@ const S = require(path.join(ROOT, "scanner.js"));
 
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
   ok(sw.indexOf("./scanner.js") >= 0, "sw.js : scanner.js dans SHELL");
-  ok(sw.indexOf('radar-v47') >= 0, "sw.js : cache radar-v47");
+  ok(sw.indexOf('radar-v48') >= 0, "sw.js : cache radar-v48");
   ok(sw.indexOf("etf-catalogue.json") >= 0, "sw.js : etf-catalogue.json géré");
 
   const pages = fs.readFileSync(path.join(ROOT, ".github", "workflows", "pages.yml"), "utf8");

@@ -387,6 +387,13 @@ ck("v7.6 : lignes sans drawdown de cours — lectures honnêtes (Bund pour les o
   txt("oppDD").indexOf("Bund") !== -1 && txt("oppDD").indexOf("OAT 10 ans") !== -1 &&
   txt("oppDD").indexOf("capital stable") !== -1 && txt("oppDD").indexOf("Or &amp; BTC en direct") !== -1);
 
+// v11.0 : le suivi des actifs vit dans l'onglet Radar — renderSuivi() est appelé par renderRadar,
+// donc sparkWrap/scoresWrap/bbOut se remplissent AU CHARGEMENT, sans jamais ouvrir un onglet.
+ck("v11.0 : le suivi se rend au chargement (renderSuivi via renderRadar) — sparkline + évolution des scores remplies dans l'onglet Radar",
+  txt("sparkWrap").length > 10 && txt("scoresWrap").length > 10);
+ck("v11.0 : la carte ⚖️ backbone se rend aussi sans erreur au chargement (série IWDA absente hors ligne → message d'attente honnête, jamais un crash)",
+  txt("bbOut").length > 10);
+
 // 9 nonies. v7.7 : onglet 🇫🇷 CAC 40 — fusion Sentinelle perso (classement d'achat + macro + détail au tap).
 // Le sim est hors ligne : le fetch de loadCac rejette en microtâche → les vérifications puis le
 // bilan sont chaînés sur la file de microtâches (ticks vides pour laisser le .catch de loadCac jouer).
