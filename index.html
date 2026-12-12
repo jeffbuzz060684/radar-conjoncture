@@ -78,6 +78,7 @@
   .verdict li { margin-bottom: 4px; }
   .warnbox { background: rgba(251,191,36,.08); border: 1px solid rgba(251,191,36,.4); border-radius: 10px; padding: 9px 12px; font-size: 12.5px; color: #fde68a; margin-top: 10px; line-height: 1.45; }
   .btn { display: inline-block; border: 1px solid var(--acc); color: var(--acc); background: transparent; padding: 9px 14px; border-radius: 10px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+  label.btn { text-align: center; }   /* v11.1 : label « for= » = ouverture NATIVE du sélecteur de fichier */
   .btn:active { background: rgba(56,189,248,.15); }
   .btn.ghost { border-color: var(--line); color: var(--mut); }
   .btn.danger { border-color: var(--bad); color: var(--bad); }
@@ -150,6 +151,7 @@
 #patrimoineRoot .note, #pat-modal-root .note { font-size:11px;color:var(--mut);line-height:1.5;margin:8px 0 }
 #patrimoineRoot .btn-primary, #pat-modal-root .btn-primary { display:block;width:100%;background:var(--acc);color:#041022;border:none;border-radius:12px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;margin:8px 0 }
 #patrimoineRoot .btn-line, #pat-modal-root .btn-line { display:block;width:100%;background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;font-weight:600;cursor:pointer;margin:8px 0 }
+#patrimoineRoot label.btn-line, #pat-modal-root label.btn-line { text-align:center;cursor:pointer }   /* v11.1 : label « for= » = ouverture NATIVE du sélecteur de fichier (le déclenchement synthétique de l'input est muet sur PWA Android) */
 #patrimoineRoot .btn-del, #pat-modal-root .btn-del { display:block;width:100%;background:transparent;color:var(--bad);border:1px solid rgba(251,113,133,.4);border-radius:12px;padding:12px;font-size:14px;font-weight:600;cursor:pointer;margin:8px 0 }
 #patrimoineRoot .empty, #pat-modal-root .empty { text-align:center;padding:40px 0 }
 #patrimoineRoot .empty .big-ic, #pat-modal-root .empty .big-ic { font-size:44px }
@@ -214,7 +216,7 @@
 <header>
   <div class="hrow">
     <h1>📡 Radar <span>Conjoncture</span></h1>
-    <span class="badge">🔄 Maj auto quotidienne · <b>v11.0</b></span>
+    <span class="badge">🔄 Maj auto quotidienne · <b>v11.1</b></span>
   </div>
   <div class="hrow" style="margin-top:6px">
     <span class="chip" id="dataChip">—</span>
@@ -355,7 +357,7 @@
       <div class="btnrow">
         <button class="btn" id="btnSave" type="button">💾 Enregistrer & recalculer</button>
         <button class="btn ghost" id="btnExport" type="button">📤 Exporter</button>
-        <button class="btn ghost" id="btnImport" type="button">📥 Importer</button>
+        <label class="btn ghost" id="btnImport" for="importFile">📥 Importer</label>
         <input type="file" id="importFile" accept="application/json,.json" style="display:none">
       </div>
     </div>
@@ -799,9 +801,10 @@ function viewHistorique() {
   html += '<div class="card"><h3 class="sec" style="margin:0 0 8px">💾 Sauvegarde des données</h3>' +
     '<p class="note">✔️ Sauvegarde automatique : tes données sont enregistrées sur ton téléphone à chaque modification et reviennent seules à l\u2019ouverture. ' + PERSIST_MSG + '</p>' +
     '<button class="btn-primary" data-action="export-data">⤓ Exporter une copie de secours (JSON)</button>' +
-    '<button class="btn-line" data-action="import-data">⤒ Importer JSON</button>' +
+    '<label class="btn-line" for="import-file">⤒ Importer JSON</label>' +
     '<button class="btn-line" data-action="export-csv">⤓ Exporter CSV (Excel / Sheets)</button>' +
-    '<button class="btn-line" data-action="import-csv">⤒ Importer CSV (Excel / Sheets)</button>' +
+    '<label class="btn-line" for="import-csv-file">⤒ Importer CSV (Excel / Sheets)</label>' +
+    '<div class="note" id="patExportStatus"></div>' +
     '<input type="file" id="import-file" accept=".json,application/json" style="display:none">' +
     '<input type="file" id="import-csv-file" accept=".csv,text/csv,text/plain" style="display:none"></div>';
   return html;
@@ -956,41 +959,48 @@ function deleteAsset(envId, assetId) {
 // ---------- Export / Import JSON ----------
 function exportData() {
   try {
-    var blob = new Blob([JSON.stringify({ envelopes: state.envelopes, snapshots: state.snapshots }, null, 2)], { type: "application/json" });
-    var url = URL.createObjectURL(blob);
+    var payload = JSON.stringify({ envelopes: state.envelopes, snapshots: state.snapshots }, null, 2);
+    var fname = "patrimoine-" + new Date().toISOString().slice(0, 10) + ".json";
+    // v11.1 : URL data: au lieu de blob: — les URL blob: sont muettes sur PWA Android (aucun téléchargement)
     var a = document.createElement("a");
-    a.href = url;
-    a.download = "patrimoine-" + new Date().toISOString().slice(0, 10) + ".json";
+    a.href = "data:application/json;charset=utf-8," + encodeURIComponent(payload);
+    a.download = fname;
     document.body.appendChild(a);
     a.click();
-    setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 500);
+    setTimeout(function(){ if (a.parentNode) document.body.removeChild(a); }, 500);
+    var st = document.getElementById("patExportStatus");
+    if (st) st.textContent = "✅ Copie exportée : " + fname + " — regarde tes Téléchargements.";
   } catch (e) { alert("Export impossible : " + e.message); }
 }
-function importData() {
-  var input = document.getElementById("import-file");
-  if (!input) return;
+function importDataFile(input) {
+  var file = input.files && input.files[0];
   input.value = "";
-  input.onchange = function() {
-    var file = input.files && input.files[0];
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function() {
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function() {
+    try {
+      var p = JSON.parse(reader.result);
+      if (!p || !Array.isArray(p.envelopes)) throw new Error("fichier invalide");
+      state = {
+        envelopes: p.envelopes,
+        snapshots: Array.isArray(p.snapshots) ? p.snapshots : []
+      };
+      save(); recordSnapshot(); render();
+      // v11.1 : si le fichier apporte aussi les versements mensuels, on les intègre
       try {
-        var p = JSON.parse(reader.result);
-        if (!p || !Array.isArray(p.envelopes)) throw new Error("fichier invalide");
-        state = {
-          envelopes: p.envelopes,
-          snapshots: Array.isArray(p.snapshots) ? p.snapshots : []
-        };
-        save(); recordSnapshot(); render();
-        alert("Données importées : " + state.envelopes.length + " enveloppe(s).");
-      } catch (err) {
-        alert("Import impossible : " + err.message);
-      }
-    };
-    reader.readAsText(file);
+        if (Array.isArray(p.versements) && typeof sanitizeVersements === "function") {
+          localStorage.setItem("radar-versements", JSON.stringify(sanitizeVersements(p.versements)));
+        }
+      } catch (e2) {}
+      try { if (window.renderRadar) window.renderRadar(); } catch (e3) {}
+      var st = document.getElementById("patExportStatus");
+      if (st) st.textContent = "✅ Import réussi : " + state.envelopes.length + " enveloppe(s).";
+      alert("Données importées : " + state.envelopes.length + " enveloppe(s).");
+    } catch (err) {
+      alert("Import impossible : " + err.message);
+    }
   };
-  input.click();
+  reader.readAsText(file);
 }
 
 // ---------- CSV ----------
@@ -1015,14 +1025,16 @@ function exportCSV() {
   var csv = buildCSV();
   if (!csv) { alert("Aucun actif à exporter : ajoutez d'abord des actifs."); return; }
   try {
-    var blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
-    var url = URL.createObjectURL(blob);
+    var fname = "patrimoine-" + new Date().toISOString().slice(0, 10) + ".csv";
+    // v11.1 : URL data: au lieu de blob: — les URL blob: sont muettes sur PWA Android (BOM conservé pour Excel)
     var a = document.createElement("a");
-    a.href = url;
-    a.download = "patrimoine-" + new Date().toISOString().slice(0, 10) + ".csv";
+    a.href = "data:text/csv;charset=utf-8," + encodeURIComponent("\uFEFF" + csv);
+    a.download = fname;
     document.body.appendChild(a);
     a.click();
-    setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 500);
+    setTimeout(function(){ if (a.parentNode) document.body.removeChild(a); }, 500);
+    var st = document.getElementById("patExportStatus");
+    if (st) st.textContent = "✅ CSV exporté : " + fname + " — regarde tes Téléchargements.";
   } catch (e) { alert("Export CSV impossible : " + e.message); }
 }
 function normHeader(s) {
@@ -1318,26 +1330,23 @@ function importCSVText(text) {
   return "Import CSV : " + (added + updated) + " actif(s) traité(s) — " + added + " ajouté(s) — " +
     updated + " mis à jour — " + newEnv + " nouvelle(s) enveloppe(s) — " + skipped + " ligne(s) ignorée(s)";
 }
-function importCSV() {
-  var input = document.getElementById("import-csv-file");
-  if (!input) return;
+function importCSVFile(input) {
+  var file = input.files && input.files[0];
   input.value = "";
-  input.onchange = function() {
-    var file = input.files && input.files[0];
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function() {
-      try {
-        var msg = importCSVText(reader.result);
-        save(); recordSnapshot(); render();
-        alert(msg);
-      } catch (err) {
-        alert("Import CSV impossible : " + err.message);
-      }
-    };
-    reader.readAsText(file);
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function() {
+    try {
+      var msg = importCSVText(reader.result);
+      save(); recordSnapshot(); render();
+      var st = document.getElementById("patExportStatus");
+      if (st) st.textContent = "✅ " + msg;
+      alert(msg);
+    } catch (err) {
+      alert("Import CSV impossible : " + err.message);
+    }
   };
-  input.click();
+  reader.readAsText(file);
 }
 function handleFab() {
   var env = state.envelopes.find(function(e){ return e.id === openEnvId; });
@@ -1366,9 +1375,14 @@ document.getElementById("patrimoineRoot").addEventListener("click", function(e) 
   }
   else if (act === "sort-assets") { assetSort = el.dataset.sort; render(); }
   else if (act === "export-data") exportData();
-  else if (act === "import-data") importData();
   else if (act === "export-csv") exportCSV();
-  else if (act === "import-csv") importCSV();
+});
+// v11.1 : les imports passent par des <label for="..."> natifs — on écoute l'événement `change` (qui bulle) UNE fois sur le conteneur, ça survit aux re-rendus innerHTML
+document.getElementById("patrimoineRoot").addEventListener("change", function(e) {
+  var t = e.target;
+  if (!t || !t.id) return;
+  if (t.id === "import-file") importDataFile(t);
+  else if (t.id === "import-csv-file") importCSVFile(t);
 });
 modalRoot.addEventListener("click", function(e) {
   if (e.target.hasAttribute && e.target.hasAttribute("data-overlay")) { closeModal(); return; }
@@ -1749,9 +1763,7 @@ function renderAujourdhui(d, radar) {
   eD.innerHTML = '<div class="mut">📊 Mes montants</div><div>' +
     (tete ? tete + ' <button class="toggle" id="aujEditBtn" type="button">✏️ Modifier à la main</button>' : 'Aucun montant enregistré — importe ton fichier patrimoine (1 geste) ou saisis-les à la main.') +
     '</div>' + vsHtml +
-    '<div style="margin-top:6px"><button class="toggle" id="aujImportBtn" type="button">📥 Mettre à jour mes montants (fichier patrimoine .json)</button></div>';
-  var bi = $("aujImportBtn");
-  if (bi) bi.addEventListener("click", aujImportGo);
+    '<div style="margin-top:6px"><label class="toggle" id="aujImportBtn" for="aujImportFile" style="display:inline-block">📥 Mettre à jour mes montants (fichier patrimoine .json)</label></div>';
   var be = $("aujEditBtn");
   if (be) be.addEventListener("click", function () {
     var card = $("patrimoineCard"), btn = $("btnReelsEdit");
@@ -1759,43 +1771,40 @@ function renderAujourdhui(d, radar) {
     if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 }
-// v8.1 : import en UN geste — lit un fichier JSON patrimoine (export app 💼 ou artifact du 22/11),
-// remplace les données du conteneur « suivi-patrimoine-v4 » avec les MÊMES règles que l'onglet
-// 💼 (enveloppes obligatoires, snapshots conservés), rafraîchit tout, rien ne quitte le téléphone.
-// v9.2 : le fichier transporte AUSSI les versements automatiques (clé « versements », facultative).
-function aujImportGo() {
-  var inp = $("aujImportFile");
-  if (!inp) return;
+// v11.1 : import en UN geste — le bouton est devenu un <label for="aujImportFile"> NATIF (le clic
+// synthétique inp.click() était muet sur PWA Android) ; cette fonction reçoit directement l'input
+// depuis l'écouteur « change » attaché UNE fois au chargement. Elle lit un fichier JSON patrimoine
+// (export app 💼 ou artifact du 22/11), remplace les données du conteneur « suivi-patrimoine-v4 »
+// avec les MÊMES règles que l'onglet 💼 (enveloppes obligatoires, snapshots conservés), rafraîchit
+// tout, rien ne quitte le téléphone. v9.2 : le fichier transporte AUSSI les versements (facultatifs).
+function aujImportFilePicked(inp) {
+  var file = inp.files && inp.files[0];
   inp.value = "";
-  inp.onchange = function () {
-    var file = inp.files && inp.files[0];
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function () {
-      try {
-        var p = JSON.parse(reader.result);
-        if (!p || !Array.isArray(p.envelopes) || !p.envelopes.length) throw new Error("fichier invalide (pas d'enveloppes)");
-        var payload = { envelopes: p.envelopes, snapshots: (Array.isArray(p.snapshots) ? p.snapshots : []) };
-        if (typeof p.savedAt === "number") payload.savedAt = p.savedAt;   // le fichier du jour porte sa date : les cartes peuvent afficher « données du … »
-        localStorage.setItem("suivi-patrimoine-v4", JSON.stringify(payload));
-        // v9.2 : le même fichier transporte la clé facultative « versements » (plans programmés
-        // actifs) — remplacés uniquement si présents dans CE fichier, sinon les anciens restent.
-        var nV = -1;
-        if (Array.isArray(p.versements) && typeof sanitizeVersements === "function") {
-          var vsImp = sanitizeVersements(p.versements);
-          localStorage.setItem("radar-versements", JSON.stringify(vsImp));
-          nV = vsImp.length;
-        }
-        if (window.PatrimoineRender) { try { window.PatrimoineRender(); } catch (e) {} }   // l'onglet 💼 se recharge aussi
-        renderRadar();
-        toast("✅ Patrimoine importé : " + p.envelopes.length + " enveloppe(s)" + (nV > 0 ? " + " + nV + " versement(s) auto" : "") + " — cartes à jour");
-      } catch (err) {
-        toast("❌ Import impossible : " + (err && err.message ? err.message : String(err)));
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function () {
+    try {
+      var p = JSON.parse(reader.result);
+      if (!p || !Array.isArray(p.envelopes) || !p.envelopes.length) throw new Error("fichier invalide (pas d'enveloppes)");
+      var payload = { envelopes: p.envelopes, snapshots: (Array.isArray(p.snapshots) ? p.snapshots : []) };
+      if (typeof p.savedAt === "number") payload.savedAt = p.savedAt;   // le fichier du jour porte sa date : les cartes peuvent afficher « données du … »
+      localStorage.setItem("suivi-patrimoine-v4", JSON.stringify(payload));
+      // v9.2 : le même fichier transporte la clé facultative « versements » (plans programmés
+      // actifs) — remplacés uniquement si présents dans CE fichier, sinon les anciens restent.
+      var nV = -1;
+      if (Array.isArray(p.versements) && typeof sanitizeVersements === "function") {
+        var vsImp = sanitizeVersements(p.versements);
+        localStorage.setItem("radar-versements", JSON.stringify(vsImp));
+        nV = vsImp.length;
       }
-    };
-    reader.readAsText(file);
+      if (window.PatrimoineRender) { try { window.PatrimoineRender(); } catch (e) {} }   // l'onglet 💼 se recharge aussi
+      renderRadar();
+      toast("✅ Patrimoine importé : " + p.envelopes.length + " enveloppe(s)" + (nV > 0 ? " + " + nV + " versement(s) auto" : "") + " — cartes à jour");
+    } catch (err) {
+      toast("❌ Import impossible : " + (err && err.message ? err.message : String(err)));
+    }
   };
-  inp.click();
+  reader.readAsText(file);
 }
 
 // ---- v8.0 : carte 💧 Ton prochain euro (cascade des versements) ----
@@ -2754,15 +2763,15 @@ $("btnGecko").addEventListener("click", function () {
 });
 
 $("btnExport").addEventListener("click", function () {
-  var blob = new Blob([JSON.stringify({ data: state.data, history: state.history, refAlert: state.refAlert, episodes: state.episodes, postureOverride: state.postureOverride, postureOverrideDate: state.postureOverrideDate }, null, 2)], { type: "application/json" });
+  // v11.1 : URL data: au lieu de blob: — les URL blob: sont muettes sur PWA Android
+  var payload = JSON.stringify({ data: state.data, history: state.history, refAlert: state.refAlert, episodes: state.episodes, postureOverride: state.postureOverride, postureOverrideDate: state.postureOverrideDate }, null, 2);
   var a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
+  a.href = "data:application/json;charset=utf-8," + encodeURIComponent(payload);
   a.download = "radar-conjoncture-" + new Date().toISOString().slice(0, 10) + ".json";
   document.documentElement.appendChild(a); a.click(); a.remove();
-  setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  toast("📤 Copie exportée : " + a.download + " — dans tes Téléchargements");
 });
 
-$("btnImport").addEventListener("click", function () { $("importFile").click(); });
 $("importFile").addEventListener("change", function (ev) {
   var f = ev.target.files && ev.target.files[0];
   if (!f) return;
@@ -2793,6 +2802,10 @@ $("btnClearHist").addEventListener("click", function () {
   state.history = []; save(); renderSuivi();
   toast("Historique vidé");
 });
+
+// v11.1 : le bouton « 📥 Mettre à jour mes montants » est un <label for="aujImportFile"> natif —
+// on écoute « change » UNE fois au chargement (l'input est statique dans le HTML, ça survit à tout).
+$("aujImportFile").addEventListener("change", function (ev) { aujImportFilePicked(ev.target); });
 
 // ---- Notifications palier : ntfy (recommandé) ou Telegram — la config reste sur ce téléphone ----
 var NOTIFY_KEY = "radar-notify-v1";
