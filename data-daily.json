@@ -1,19 +1,19 @@
 {
   "version": 1,
-  "dateData": "2026-12-17",
+  "dateData": "2026-12-22",
   "note": "relevé quotidien automatique (marchés EUR + macro officiel)",
   "data": {
-    "msci": 127.72,
+    "msci": 130.27,
     "msciHigh52": 132.26,
     "msciLow52": 107.51,
-    "vix": 17.39,
-    "vix5": 22.31,
+    "vix": 15.68,
+    "vix5": 17.56,
     "bceDepot": 2.75,
     "bceDir": "hausse"
   },
   "sources": [
     [
-      "MSCI World (IWDA) : 127.72 € — clôture du 2026-12-17 (IWDA.AS, Euronext Amsterdam, EUR)",
+      "MSCI World (IWDA) : 130.27 € — clôture du 2026-12-22 (IWDA.AS, Euronext Amsterdam, EUR)",
       "Yahoo Finance"
     ],
     [
@@ -21,7 +21,7 @@
       "Yahoo Finance"
     ],
     [
-      "VIX : 17.39 ; moyenne 5 séances : 22.31",
+      "VIX : 15.68 ; moyenne 5 séances : 17.56",
       "Yahoo Finance (^VIX)"
     ],
     [
