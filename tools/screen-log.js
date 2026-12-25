@@ -91,6 +91,7 @@ function membershipOf(quotes) {
 // raisons chiffres — le critère qui a basculé, jamais une formule magique
 function screenWhyOut(row) {
   if (!row) return "plus dans le périmètre coté";
+  if (row.pea && row.pea.blocked) return "hors screener PEA : " + row.pea.reason;
   var c = row.checks || {};
   if (!c.per) return "PER " + (row.per != null ? fmt1(row.per) : "?") + " hors cadre 8-25";
   if (!c.roe) return "ROE " + (row.roe != null ? fmt1(row.roe * 100) + " %" : "?") + " < 12 %";
@@ -110,6 +111,7 @@ function watchWhyIn(row) {
 }
 function watchWhyOut(row) {
   if (!row) return "plus dans le périmètre coté";
+  if (row.pea && row.pea.blocked) return "hors screener PEA : " + row.pea.reason;
   if (row.per != null && row.per <= 25) return "PER " + fmt1(row.per) + " ≤ 25 → cadre screen";
   if (row.per != null && row.per > 40) return "PER " + fmt1(row.per) + " > 40";
   if (row.roe != null && row.roe < 0.12) return "ROE " + fmt1(row.roe * 100) + " % < 12 %";

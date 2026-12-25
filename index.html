@@ -214,13 +214,21 @@
   .cdet .grp { margin-top: 7px; color: var(--mut); }
   .cdet .grp b { color: var(--txt); }
   .cdet .flg { color: var(--mid); }
+  /* v11.3 : détail du screener PEA natif, compact au repos et wrappable sur mobile */
+  .ltMore { margin-top: 5px; font-size: 11px; }
+  .ltMore summary { cursor: pointer; color: var(--acc); font-weight: 600; white-space: normal; overflow-wrap: anywhere; }
+  .ltDetailBody { margin: 6px 0 3px; padding: 7px 8px; border-left: 2px solid var(--line); color: var(--mut); font-size: 11px; line-height: 1.55; white-space: normal; overflow-wrap: anywhere; }
+  .ltDetailBody > div { margin-top: 6px; }
+  .ltDetailBody > div:first-child { margin-top: 0; }
+  .ltDetailBody b { color: var(--txt); }
+  .ltMacro { margin: 8px 0; padding: 9px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--card2); font-size: 12px; line-height: 1.5; white-space: normal; overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
 <header>
   <div class="hrow">
     <h1>📡 Radar <span>Conjoncture</span></h1>
-    <span class="badge">🔄 Maj auto quotidienne · <b>v11.2</b></span>
+    <span class="badge">🔄 Maj auto quotidienne · <b>v11.3</b></span>
   </div>
   <div class="hrow" style="margin-top:6px">
     <span class="chip" id="dataChip">—</span>
@@ -429,7 +437,7 @@
     </div>
 
     <div class="card" id="ltCard" style="display:none">
-      <h2>🎯 Screen long terme</h2>
+      <h2>🎯 Screener PEA long terme</h2>
       <div id="ltBody"></div>
     </div>
     <div class="card">
@@ -448,7 +456,7 @@
     <div class="card">
       <h2>🧮 Méthode</h2>
       <div class="mut" style="font-size:12px;line-height:1.5">
-        Score 🎯 par valeur = <b>qualité 40 %</b> (ROE, marge op., croissance, dette — par secteur) + <b>valorisation 25 %</b> (PER, rendement, P/B vs pairs) + <b>consensus 35 %</b> (potentiel vs objectif moyen des analystes). Composantes manquantes → poids renormalisés, <b>≥ 2/3 exigées</b> (base affichée au tap) ; percentiles calculés sur TOUT le SBF coté, périmètre = groupe « cac40 » reconstruit chaque mois — l'onglet suit l'indice même quand il change de composition. Verdicts : 🥇 ≥ 70 priorité d'achat · 🥈 55-69 opportunité · 🥉 40-54 neutre · ⏸ &lt; 40 attendre. La macro 🌍 frappe toutes les valeurs pareil : elle contextualise, elle n'entre jamais dans le score. ⚠️ URW.PA : non éligible en principe au PEA (foncière/REIT) — à vérifier avant tout ordre. Heuristique de tri jamais validée sur historique indépendant : pas un conseil.
+        Score 🎯 par valeur = <b>qualité 40 %</b> (ROE, marge op., croissance, dette — par secteur) + <b>valorisation 25 %</b> (PER, rendement, P/B vs pairs) + <b>consensus 35 %</b> (potentiel vs objectif moyen des analystes). Composantes manquantes → poids renormalisés, <b>≥ 2/3 exigées</b> (base affichée au tap) ; percentiles calculés sur TOUT le SBF coté, périmètre = groupe « cac40 » reconstruit chaque mois — l'onglet suit l'indice même quand il change de composition. Verdicts : 🥇 ≥ 70 priorité d'achat · 🥈 55-69 opportunité · 🥉 40-54 neutre · ⏸ &lt; 40 attendre. La macro 🌍 frappe toutes les valeurs pareil : elle contextualise, elle n'entre jamais dans le score. ⚠️ Les foncières/SIIC identifiées sont exclues du screener PEA ; pour toute autre valeur, l’éligibilité unitaire reste à confirmer auprès du courtier. Heuristique de tri jamais validée sur historique indépendant : pas un conseil.
       </div>
     </div>
   </section>
@@ -2516,8 +2524,15 @@ var CAC_REC = { strong_buy: "fort achat", buy: "achat", hold: "conserver", under
 function renderLt(q) {
   var card = $("ltCard"), body = $("ltBody");
   if (!card || !body) return;
-  if (typeof CAC === "undefined" || typeof CAC.ltScreen !== "function" || typeof CAC.ltWatchlist !== "function" || !q || !q.list || !q.list.length) { card.style.display = "none"; return; }
-  var scr = CAC.ltScreen(q.list), wl = CAC.ltWatchlist(q.list);
+  if (typeof CAC === "undefined" || typeof CAC.ltScreen !== "function" || typeof CAC.ltWatchlist !== "function" || typeof CAC.ltPeaStatus !== "function" || !q || !q.list || !q.list.length) { card.style.display = "none"; return; }
+  // v11.3 : les listes complètes servent à EXPLIQUER les exclusions PEA ; les listes affichées
+  // et le journal automatique utilisent le filtre par défaut. Les scores ne sont pas recalculés.
+  var scrAll = CAC.ltScreen(q.list, true), wlAll = CAC.ltWatchlist(q.list, true);
+  var scr = scrAll.filter(function (r) { return !r.pea.blocked; });
+  var wl = wlAll.filter(function (r) { return !r.pea.blocked; });
+  var peaOut = [];
+  scrAll.forEach(function (r) { if (r.pea.blocked) peaOut.push({ row: r, list: "screen 🎯" }); });
+  wlAll.forEach(function (r) { if (r.pea.blocked) peaOut.push({ row: r, list: "watchlist 👀" }); });
   // v9.8 : journal des mouvements (screen-log.json, tenu par le bot — 1 évaluation/jour sur le
   // relevé). Badge 🆕 sur une ligne entrée dans sa liste il y a ≤ 7 j (jamais sur la baseline).
   var lg = (cacState && cacState.log && typeof cacState.log === "object") ? cacState.log : null;
@@ -2544,9 +2559,110 @@ function renderLt(q) {
     if (!tot) return " · <span class=\"mut\">🔍 fond. vérifiés</span>";
     return " · <span class=\"" + (ok === tot ? "up" : "mut") + "\" style=\"font-weight:600\">🔍 " + ok + "/" + tot + " fond.</span>";
   };
+
+  // v11.3 : contexte économique du Radar, réutilisé SANS entrer dans le score ni dans les zones.
+  var ltMacroBlock = function () {
+    if (!q.macro || typeof regimeOf !== "function" || typeof regimePostureOf !== "function") {
+      return '<div class="ltMacro mut">🌍 Contexte macro indisponible sur ce relevé — le screener reste calculé sur les fondamentaux, sans combler le manque.</div>';
+    }
+    var m = q.macro;
+    if (m.pmiZE == null || m.inflZE == null || !m.bceDir) {
+      return '<div class="ltMacro mut">🌍 Contexte macro partiel — régime et posture non calculés car le PMI, l\'inflation ou la direction BCE manque. Les scores et les zones ne changent pas.</div>';
+    }
+    var rg = regimeOf(m), rp = regimePostureOf(m), metrics = [];
+    if (m.cape != null) metrics.push("CAPE " + cacFr(m.cape, 1));
+    if (m.vix5 != null || m.vix != null) metrics.push("VIX lissé " + cacFr(m.vix5 != null ? m.vix5 : m.vix, 1));
+    if (m.pmiZE != null) metrics.push("PMI ZE " + cacFr(m.pmiZE, 1));
+    if (m.inflZE != null) metrics.push("inflation ZE " + cacFr(m.inflZE, 1) + " %");
+    if (m.oat10 != null && m.bund10 != null) metrics.push("OAT-Bund " + Math.round((m.oat10 - m.bund10) * 100) + " pb");
+    var dMacro = cacIsoDm(m.dateMacro || m.dateData) || "date inconnue";
+    var dMarket = cacIsoDm(m.dateData) || "date inconnue";
+    return '<div class="ltMacro">🌍 <b>Contexte Radar</b> — macro du <b>' + esc(dMacro) + '</b> · marché du <b>' + esc(dMarket) + '</b><br>' +
+      '<b>' + esc(rg.label) + '</b> · posture <b>' + esc(rp.posture) + ' ' + cacFr(rp.score, 0) + '/100</b> · risque <b>' + esc(rp.risque) + '</b>' +
+      (metrics.length ? '<br><span class="mut">' + esc(metrics.join(" · ")) + '</span>' : '') +
+      '<br><span class="mut">La macro reste un contexte : elle ne modifie ni le score ni les zones. Le rythme des apports reste piloté par 🎯 Ma décision et les paliers.</span></div>';
+  };
+
+  // v11.3 : couverture explicite des champs, pour distinguer repli TradingView et enrichissement Yahoo.
+  var ltCoverage = function () {
+    var rows = scr.concat(wl), base = 0, enriched = 0;
+    var fields = ["gRev", "gEps", "po", "fcf", "nextRes", "surp", "tp", "rec"];
+    rows.forEach(function (r) {
+      if (r.roe != null && r.mOp != null && r.de != null) base++;
+      var found = false;
+      fields.forEach(function (k) { if (r[k] != null) found = true; });
+      if (found) enriched++;
+    });
+    return '<div class="mut" style="font-size:11px;line-height:1.5;margin:6px 0 8px;white-space:normal">📊 <b>Couverture des résultats</b> : ' + base + '/' + rows.length +
+      ' lignes avec ROE + marge + dette · ' + enriched + '/' + rows.length + ' avec au moins un champ résultats/consensus enrichi (croissance, payout, FCF, calendrier, objectif).<br>' +
+      'Source du relevé : <b>' + esc(String(q.source || "source inconnue")) + '</b>. Les champs absents sont marqués dans le détail, jamais remplacés par un zéro. Une donnée restaurée par le cache porte sa date dans le détail.</div>';
+  };
+
+  // v11.3 : détail natif <details> — aucun gestionnaire JS, donc utilisable au tap sur mobile.
+  var ltDetailOf = function (r, kind) {
+    var out = [], bits = [];
+    if (r.mOp != null) bits.push("marge op. " + cacFr(r.mOp * 100, 1) + " %" + (r.sc && r.sc.ref != null ? " vs réf. " + cacFr(r.sc.ref, 1) + " %" : ""));
+    if (r.gRev != null) bits.push("croissance CA " + cacPct(r.gRev * 100));
+    if (r.gEps != null) bits.push("croissance BPA " + cacPct(r.gEps * 100));
+    if (r.po != null) bits.push("payout " + cacFr(r.po * 100, 0) + " %");
+    if (r.fcf != null) bits.push("FCF " + cacFr(r.fcf / 1e9, 1) + " Md€");
+    if (r.fper != null) bits.push("PER projeté " + cacFr(r.fper, 1));
+    if (r.nextRes != null) bits.push("prochaine publication " + (cacIsoDm(r.nextRes) || esc(r.nextRes)));
+    if (r.surp != null) bits.push("surprise EPS moyenne " + cacPct(r.surp));
+    if (r.tp != null) bits.push("objectif consensus " + cacFr(r.tp, 2) + " €" +
+      (r.upX != null ? " (" + cacPct(r.upX) + ")" : "") +
+      (r.tpN != null ? " · " + cacFr(r.tpN, 0) + " analyste" + (r.tpN > 1 ? "s" : "") : "") +
+      (CAC_REC[r.rec] ? " · " + esc(CAC_REC[r.rec]) : "") +
+      (r.tpDate ? " · cache du " + esc(cacIsoDm(String(r.tpDate).slice(0, 10)) || String(r.tpDate).slice(0, 10)) : ""));
+    if (r.tp == null && r.rec != null && CAC_REC[r.rec]) bits.push("recommandation consensus " + esc(CAC_REC[r.rec]));
+    if (r.w52lo != null && r.w52hi != null) bits.push("fourchette 52 s. " + cacFr(r.w52lo, 2) + "–" + cacFr(r.w52hi, 2) + " €");
+    if (r.sc && r.sc.pos52 != null) bits.push("position 52 s. " + cacFr(r.sc.pos52, 0) + "/100");
+    var enrCache = r.enrDate ? ' · <span class="mut">certaines données du cache du ' + esc(cacIsoDm(String(r.enrDate).slice(0, 10)) || String(r.enrDate).slice(0, 10)) + '</span>' : '';
+    out.push('<div><b>📊 Résultats du relevé</b>' + enrCache + '<br>' + (bits.length ? bits.join(" · ") : "Aucun champ de résultats disponible sur ce relevé.") + '</div>');
+    var missing = [];
+    [["gRev", "croissance CA"], ["gEps", "croissance BPA"], ["po", "payout"], ["fcf", "FCF"],
+      ["nextRes", "prochaine publication"], ["surp", "surprise EPS"], ["tp", "objectif consensus"], ["rec", "recommandation consensus"]].forEach(function (p) {
+      if (r[p[0]] == null) missing.push(p[1]);
+    });
+    if (missing.length) out.push('<div class="mut"><b>Non disponibles sur ce relevé :</b> ' + esc(missing.join(", ")) + '. Source : ' + esc(String(q.source || "inconnue")) + ' ; aucune estimation inventée.</div>');
+
+    var zones = [];
+    if (kind === "screen") {
+      zones.push('Lecture : <b>dans le cadre PER 8-25</b> au cours de ' + (r.px != null ? cacFr(r.px, 2) + " €" : "—") + '.');
+      if (r.zone != null) zones.push('Plafond PER 25 : <b>' + cacFr(r.zone, 2) + ' €</b> (marge +' + cacFr(r.zonePct, 0) + ' %) — borne haute du cadre, pas un objectif de cours.');
+      else zones.push('Plafond PER 25 : non calculable (cours ou PER manquant).');
+    } else {
+      if (r.zone != null) zones.push('Zone d\'accumulation indicative : <b>≤ ' + cacFr(r.zone, 2) + ' €</b> (PER 25 · décote à la zone : ' + cacFr(r.zonePct, 1) + ' %).');
+      else zones.push('Zone PER 25 : non calculable (cours ou PER manquant).');
+    }
+    if (r.plancher != null) zones.push('Plancher 52 s. : <b>' + cacFr(r.plancher, 2) + ' €</b> (' + cacFr(r.plancherPct, 1) + ' %) — repère de volatilité, pas un support garanti ni un ordre automatique.');
+    else zones.push('Plancher 52 s. : non calculable (donnée absente ou incohérente).');
+    zones.push('Prix trailing recalculés à chaque relevé ; un point bas peut encore baisser.');
+    out.push('<div><b>📍 Zones de prix</b><br>' + zones.join('<br>') + '</div>');
+
+    var horizon = '⏳ <b>Horizon PEA :</b> ≥ 5 ans · apports étalés et paliers du Radar · aucune vente sur baisse · taille et éligibilité validées avant ordre.';
+    if (r.y === "TTE.PA") horizon += '<br>⚠️ <b>TotalEnergies :</b> 200 €/mois déjà programmés et concentration single-stock à surveiller. Pas d\'achat supplémentaire automatique depuis ce screener ; le socle DCAM reste prioritaire.';
+    out.push('<div>' + horizon + '</div>');
+    return '<details class="ltMore"><summary>📊 Résultats · ⏳ horizon · 📍 zones</summary><div class="ltDetailBody">' + out.join("") + '</div></details>';
+  };
+
   var h = [];
-  h.push('<div class="mut" style="font-size:12px;line-height:1.5;margin-bottom:8px;white-space:normal">' +
-    'Qualité à prix raisonnable, chiffres du relevé : <b>cap ≥ 1 Md €</b> · <b>ROE ≥ 12 %</b> (proxy ROIC ≥ 10 %) · <b>marge op. ≥ médiane de référence</b> (secteur si ≥ 3 valeurs, sinon SBF coté) · <b>dette/CP ≤ 100 %</b> · <b>PER 8-25</b> (&lt; 8 = cyclique en pic, &gt; 25 = croissance surpayée) · <b>rendement 1-6 %</b> (0 = pas un dividende, &gt; 6 % = zone yield trap). Banques et assurances exclues : le levier est leur métier (grille ROTE/CET1 dédiée). Score /100 = qualité 40 + prix 35 + momentum 25 (position 52 s., 100 = au plus haut). Chaque ligne porte deux ancres : son <b>plafond PER 25</b> (le cours auquel elle sort du cadre — au-dessous, la marge de sécurité) et son <b>plancher 52 s.</b> (le plus bas de l’année — le prix où le marché a déjà accepté cette valeur, propre à sa volatilité réelle). Prix indicatifs, trailing.</div>');
+  h.push('<div class="mut" style="font-size:12px;line-height:1.5;margin-bottom:6px;white-space:normal">' +
+    '<b>Screen automatique qualité à prix raisonnable</b>, recalculé à chaque relevé : <b>cap ≥ 1 Md €</b> · <b>ROE ≥ 12 %</b> (proxy ROIC ≥ 10 %) · <b>marge op. ≥ médiane de référence</b> · <b>dette/CP ≤ 100 %</b> · <b>PER 8-25</b> · <b>rendement 1-6 %</b>. Banques et assurances exclues : grille ROTE/CET1 dédiée. Score /100 inchangé = qualité 40 + prix 35 + momentum 25. Chaque ligne porte son <b>plafond PER 25</b> et son <b>plancher 52 s.</b>, repère propre à sa volatilité réelle ; prix indicatifs trailing.</div>');
+  h.push('<div class="mut" style="font-size:12px;line-height:1.5;margin-bottom:8px;white-space:normal">🧾 <b>Lecture PEA :</b> foncières/SIIC identifiées exclues ; pour les autres valeurs, éligibilité unitaire à confirmer chez Bourse Direct avant ordre. Horizon ≥ 5 ans, socle DCAM et paliers maîtres ; toute nouvelle ligne reste un satellite validé manuellement. Ouvrir <b>📊 Résultats · ⏳ horizon · 📍 zones</b> sous chaque valeur pour le détail.</div>');
+  h.push(ltMacroBlock());
+  h.push(ltCoverage());
+  if (peaOut.length) {
+    h.push('<details style="margin:8px 0"><summary style="cursor:pointer;font-weight:600;font-size:12px">🚫 Hors PEA — ' + peaOut.length + ' valeur' + (peaOut.length > 1 ? 's' : '') + ' retirée' + (peaOut.length > 1 ? 's' : '') + ' du screener</summary>');
+    h.push('<div class="mut" style="font-size:11px;line-height:1.5;margin:6px 0;white-space:normal">Ces valeurs passent les critères financiers mais sont exclues du screener PEA. Le retrait ne change ni les références sectorielles ni les scores des autres lignes.</div>');
+    peaOut.forEach(function (x) {
+      var r = x.row;
+      h.push('<div style="font-size:12px;line-height:1.5;padding:5px 0;border-top:1px solid var(--line);white-space:normal;overflow-wrap:anywhere"><b>' + esc(r.n) + '</b> <span class="mn">' + esc(r.y || "") + '</span> — ' + esc(r.pea.reason) + ' · liste financière : ' + esc(x.list) + ' · score ' + (r.score != null ? cacFr(r.score, 1) : '—') + '</div>');
+    });
+    var peaSources = '<div class="mut" style="font-size:11px;line-height:1.6;margin-top:6px;white-space:normal">Sources : <a href="https://www.amf-france.org/fr/espace-epargnants/comprendre-les-produits-financiers/supports-dinvestissement/pea-tout-savoir-sur-le-plan-depargne-en-actions" target="_blank" rel="noopener">AMF — PEA</a> · <a href="https://bofip.impots.gouv.fr/bofip/1556-PGP.html/identifiant=BOI-RPPM-RCM-40-50-20-20-20261026" target="_blank" rel="noopener">BOFiP — titres exclus</a>';
+    if (peaOut.some(function (x) { return x.row.y === "LI.PA"; })) peaSources += ' · <a href="https://www.klepierre.com/finance/information-relative-au-nombre-total-de-droits-de-vote-et-d-actions-composant-le-capital-de-klepierre-sa-au-30-septembre-2026" target="_blank" rel="noopener">Klépierre — statut SIIC</a>';
+    h.push(peaSources + '</div></details>');
+  }
   // v9.8 — section 📜 : le journal des mouvements tenu par le bot (entrées ⬆️ / sorties ⬇️ du
   // screen et de la watchlist, avec la raison chiffrée du critère qui a basculé). Les listes se
   // recalculent à chaque relevé : ce journal rend leurs changements VISIBLES au lieu de muets.
@@ -2581,11 +2697,8 @@ function renderLt(q) {
         '<div class="cn2" style="white-space:normal">PER ' + (r.per != null ? cacFr(r.per, 1) : "—") + " · rend. " + (r.dY != null ? cacFr(r.dY, 1) + " %" : "—") +
         " · ROE " + (r.roe != null ? cacFr(r.roe * 100, 0) + " %" : "—") +
         " · dette/CP " + (r.de != null ? cacFr(r.de, 0) + " %" : "—") +
-        (r.sc && r.sc.ref != null ? " · marge " + (r.mOp != null ? cacFr(r.mOp * 100, 1) : "—") + " % vs réf. " + cacFr(r.sc.ref, 1) + " %" : "") +
-        (r.sc && r.sc.pos52 != null ? " · pos. 52 s. " + cacFr(r.sc.pos52, 0) + "/100" : "") +
-        (r.zone != null ? " · plafond PER 25 <b>" + cacFr(r.zone, 2) + " €</b> (marge +" + cacFr(r.zonePct, 0) + " %)" : "") +
-        (r.plancher != null ? " · plancher 52 s. " + cacFr(r.plancher, 2) + " € (" + cacFr(r.plancherPct, 1) + " %)" : "") +
-        fndChip(r.y) + newChip(r.y) + "</div></div>" +
+        fndChip(r.y) + newChip(r.y) + "</div>" +
+        ltDetailOf(r, "screen") + "</div>" +
         '<div class="csc good"><b>' + (r.score != null ? r.score : "—") + "</b><small>🎯</small></div>" +
         '<div class="cpx"><div class="p">' + (r.px != null ? cacFr(r.px, 2) + " €" : "—") + "</div></div>" +
         "</div>"
@@ -2606,8 +2719,8 @@ function renderLt(q) {
         '<div class="cn2" style="white-space:normal">PER ' + (w.per != null ? cacFr(w.per, 1) : "—") + " · rend. " + (w.dY != null ? cacFr(w.dY, 1) + " %" : "—") +
         " · ROE " + (w.roe != null ? cacFr(w.roe * 100, 0) + " %" : "—") +
         (w.zonePct != null ? " · décote à la zone : " + cacFr(w.zonePct, 1) + " %" : "") +
-        (w.plancher != null ? " · plancher 52 s. " + cacFr(w.plancher, 2) + " € (" + cacFr(w.plancherPct, 1) + " %)" : "") +
-        fndChip(w.y) + newChip(w.y) + "</div></div>" +
+        fndChip(w.y) + newChip(w.y) + "</div>" +
+        ltDetailOf(w, "watch") + "</div>" +
         '<div class="csc mid"><b>' + (w.zone != null ? cacFr(w.zone, 0) : "—") + "</b><small>zone €</small></div>" +
         '<div class="cpx"><div class="p">' + (w.px != null ? cacFr(w.px, 2) + " €" : "—") + "</div></div>" +
         "</div>"
@@ -2617,9 +2730,10 @@ function renderLt(q) {
   // v9.6 — section 🔍 : fondamentaux vérifiés à la main (les métriques absentes du relevé).
   // Parcours TOUTES les lignes de FUND (stables) et marque où chacune siège au relevé du jour.
   if (typeof FUND !== "undefined" && FUND && FUND.rows) {
-    var scrY = {}, wlY = {};
+    var scrY = {}, wlY = {}, peaBlocked = {};
     scr.forEach(function (r) { scrY[r.y] = r; });
     wl.forEach(function (w) { wlY[w.y] = w; });
+    peaOut.forEach(function (x) { peaBlocked[x.row.y] = true; });
     var liveN = {}; q.list.forEach(function (e) { liveN[e.y] = e.n; });
     // v9.7 : fondamentaux AUTO (Yahoo, collectés par le bot avec les objectifs — po/fcf dans
     // les lignes du relevé) : sous-ligne 🔄 par valeur, INDICATIVE. Les valeurs vérifiées à la
@@ -2642,7 +2756,7 @@ function renderLt(q) {
     h.push('<div class="mut" style="font-size:12px;line-height:1.5;margin-bottom:6px;white-space:normal">ROIC réel, croissance, payout, FCF, dette : vérifiés le <b>' + esc(String(FUND.updated)) + '</b> sur les publications 2025 (résultats annuels, dividendes, ratios réglementaires) — c\'est LA référence. Chip 🔍 n/m = n métriques au vert sur m vérifiées (ROIC ≥ 10 % · croissance &gt; 0 · payout ≤ 70 % · FCF &gt; 0). Ces chiffres <b>complètent</b> le screen (ils valident ou tempèrent le proxy ROE ≥ 12 %), ils ne <b>reclassent</b> jamais. Sous chaque ligne, un relevé <b>🔄 auto Yahoo</b> (ROE, croissance du CA, payout, FCF) rafraîchi par le bot à chaque collecte d\'objectifs — indicatif, là pour repérer ce qui a bougé depuis la vérification manuelle.</div>');
     for (var fi = 0; fi < fKeys.length; fi++) {
       var fy = fKeys[fi], f = FUND.rows[fy];
-      var seat = scrY[fy] ? "🎯 screen" : (wlY[fy] ? "👀 watchlist" : (liveN[fy] ? "· relevé du jour" : "hors classement du jour"));
+      var seat = peaBlocked[fy] ? "🚫 hors PEA (SIIC)" : (scrY[fy] ? "🎯 screen" : (wlY[fy] ? "👀 watchlist" : (liveN[fy] ? "· relevé du jour" : "hors classement du jour")));
       var fTot = 0, fOk = 0;
       if (f.roic != null) { fTot++; if (f.roic >= 10) fOk++; }
       if (f.croiss != null) { fTot++; if (f.croiss > 0) fOk++; }
@@ -2807,14 +2921,15 @@ function cacDetailHtml(e, i) {
       (e.tpDate != null ? " · <i>objectifs du " + (cacIsoDm(String(e.tpDate).slice(0, 10)) || "—") + " (dernier relevé Yahoo accessible — cache)</i>" : ""));
   if (e.nextRes != null || e.surp != null)
     g.push("📅 Résultats : " + (e.nextRes != null ? "prochaine publication le <b>" + (cacIsoDm(e.nextRes) || "—") + "</b>" : "prochaine publication non communiquée") +
-      (e.surp != null ? " · surprise EPS <b>" + (e.surp > 0 ? '<span class="up">✅ +' : (e.surp < 0 ? '<span class="dn">❌ ' : "")) + cacFr(e.surp, 1) + " %" + (e.surp !== 0 ? "</span>" : "") + "</b> (moyenne des derniers trimestres)" : ""));
+      (e.surp != null ? " · surprise EPS <b>" + (e.surp > 0 ? '<span class="up">✅ +' : (e.surp < 0 ? '<span class="dn">❌ ' : "")) + cacFr(e.surp, 1) + " %" + (e.surp !== 0 ? "</span>" : "") + "</b> (moyenne des derniers trimestres)" : "") +
+      (e.enrDate != null ? " · <i>certaines données du cache du " + (cacIsoDm(String(e.enrDate).slice(0, 10)) || "date inconnue") + "</i>" : ""));
   if (e.w52lo != null && e.w52hi != null)
     g.push("📉 52 s. : " + cacFr(e.w52lo, 2) + " – " + cacFr(e.w52hi, 2) + " €" +
       (e.gapLo != null ? " · cours à " + cacPct(e.gapLo) + " du plus bas" : "") +
       (e.dd52 != null ? " · " + cacPct(e.dd52) + " du plus haut" : "") +
       (e.pos52 != null ? " · position " + e.pos52 + "/100" : ""));
   var flags = [];
-  if (e.y === "URW.PA") flags.push("⚠️ PEA : non éligible en principe (foncière/REIT) — à vérifier avant tout ordre");
+  if (typeof CAC.ltPeaStatus === "function" && CAC.ltPeaStatus(e).blocked) flags.push("⚠️ PEA : " + esc(CAC.ltPeaStatus(e).reason) + " — vérifier auprès du courtier avant tout ordre");
   if (e.earnWarn) flags.push("⚠️ bénéfices attendus en baisse (PER projeté au-dessus du PER passé)");
   if (e.approx) flags.push("≈ ticker résolu approximativement — cours à vérifier");
   if (e.pos52 != null && e.pos52 <= 20 && e.out52 === 0) flags.push("📉 bas de fourchette 52 s. (information, pas un signal — un point bas n'est pas un plancher)");

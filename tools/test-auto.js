@@ -371,7 +371,7 @@ t("fetch-daily: ne touche ni reserve ni paliersDone", fd.indexOf("reserve") === 
 var html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 var srcHistorique = fs.readFileSync(path.join(ROOT, "historique.js"), "utf8");
 t("index.html: script auto.js référencé", html.indexOf('<script src="auto.js"></script>') !== -1);
-t("index.html: badge v11.2", html.indexOf("<b>v11.2</b>") !== -1 && html.indexOf("<b>v11.1</b>") === -1 && html.indexOf("<b>v11.0</b>") === -1 && html.indexOf("<b>v10.0</b>") === -1 && html.indexOf("<b>v9.9</b>") === -1 && html.indexOf("<b>v9.8</b>") === -1 && html.indexOf("<b>v9.7</b>") === -1 && html.indexOf("<b>v9.6</b>") === -1 && html.indexOf("<b>v9.5</b>") === -1 && html.indexOf("<b>v9.4</b>") === -1 && html.indexOf("<b>v9.3</b>") === -1 && html.indexOf("<b>v9.2</b>") === -1 && html.indexOf("<b>v9.1</b>") === -1 && html.indexOf("<b>v8.2</b>") === -1 && html.indexOf("<b>v8.0</b>") === -1);
+t("index.html: badge v11.3", html.indexOf("<b>v11.3</b>") !== -1 && html.indexOf("<b>v11.2</b>") === -1 && html.indexOf("<b>v11.1</b>") === -1 && html.indexOf("<b>v11.0</b>") === -1 && html.indexOf("<b>v10.0</b>") === -1 && html.indexOf("<b>v9.9</b>") === -1 && html.indexOf("<b>v9.8</b>") === -1 && html.indexOf("<b>v9.7</b>") === -1 && html.indexOf("<b>v9.6</b>") === -1 && html.indexOf("<b>v9.5</b>") === -1 && html.indexOf("<b>v9.4</b>") === -1 && html.indexOf("<b>v9.3</b>") === -1 && html.indexOf("<b>v9.2</b>") === -1 && html.indexOf("<b>v9.1</b>") === -1 && html.indexOf("<b>v8.2</b>") === -1 && html.indexOf("<b>v8.0</b>") === -1);
 t("index.html: aucun ancien badge v9.7/v9.6/v9.5/v9.4/v9.3/v9.2/v9.1/v8.2/v8.0/v7.8/v7.7/v7.6/v7.5/v7.4/v7.3/v7.2/v7.1/v7.0/v6.3/v6.2/v6.1/v6.0/v5.13/v5.12.1/v5.12/v5.11/v5.10/v5.9/v5.8/v5.7/v5.6/v5.5/v5.4/v5.3/v5.2/v5.1/v5/v4.2/v4.1/v4/v3/v2/v1", ["<b>v11.1</b>", "<b>v11.0</b>", "<b>v9.9</b>", "<b>v9.7</b>", "<b>v9.6</b>", "<b>v9.5</b>", "<b>v9.4</b>", "<b>v9.3</b>", "<b>v9.2</b>", "<b>v9.1</b>", "<b>v8.2</b>", "<b>v8.0</b>", "<b>v7.8</b>", "<b>v7.7</b>", "<b>v7.6</b>", "<b>v7.5</b>", "<b>v7.4</b>", "<b>v7.3</b>", "<b>v7.2</b>", "<b>v7.1</b>", "<b>v7.0</b>", "<b>v6.3</b>", "<b>v6.2</b>", "<b>v6.1</b>", "<b>v6.0</b>", "<b>v5.13</b>", "<b>v5.12.1</b>", "<b>v5.12</b>", "<b>v5.11</b>", "<b>v5.10</b>", "<b>v5.9</b>", "<b>v5.8</b>", "<b>v5.7</b>", "<b>v5.6</b>", "<b>v5.5</b>", "<b>v5.4</b>", "<b>v5.3</b>", "<b>v5.2</b>", "<b>v5.1</b>", "<b>v5</b>", "<b>v4.2</b>", "<b>v4.1</b>", "<b>v4</b>", "<b>v3</b>", "<b>v2</b>", "<b>v1</b>"].every(function (b) { return html.indexOf(b) === -1; }));
 t("index.html: badge « Maj auto quotidienne »", html.indexOf("Maj auto quotidienne") !== -1);
 t("index.html: logic.js chargé entre vehicles.js et le script UI inline",
@@ -398,7 +398,7 @@ t("index.html: rendu des instruments (VEHICULES[a.id])", html.indexOf("VEHICULES
 t("index.html: encodage propre (pas de mojibake Ã)", html.indexOf("Ã") === -1);
 t("index.html: VIX lissé utilisé dans le scoring (vixEff, désormais dans logic.js)", srcLogic.indexOf("der.vixEff") !== -1 && srcLogic.indexOf("vixEff") !== -1);
 var sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-t("sw.js: cache v50", sw.indexOf('CACHE = "radar-v50"') !== -1 && sw.indexOf('CACHE = "radar-v49"') === -1 && sw.indexOf('CACHE = "radar-v48"') === -1 && sw.indexOf('CACHE = "radar-v47"') === -1 && sw.indexOf('CACHE = "radar-v46"') === -1 && sw.indexOf('CACHE = "radar-v45"') === -1 && sw.indexOf('CACHE = "radar-v44"') === -1 && sw.indexOf('CACHE = "radar-v43"') === -1 && sw.indexOf('CACHE = "radar-v42"') === -1 && sw.indexOf('CACHE = "radar-v41"') === -1 && sw.indexOf('CACHE = "radar-v40"') === -1 && sw.indexOf('CACHE = "radar-v39"') === -1 && sw.indexOf('CACHE = "radar-v38"') === -1 && sw.indexOf('CACHE = "radar-v35"') === -1);
+t("sw.js: cache v51", sw.indexOf('CACHE = "radar-v51"') !== -1 && sw.indexOf('CACHE = "radar-v50"') === -1 && sw.indexOf('CACHE = "radar-v49"') === -1 && sw.indexOf('CACHE = "radar-v48"') === -1 && sw.indexOf('CACHE = "radar-v47"') === -1 && sw.indexOf('CACHE = "radar-v46"') === -1 && sw.indexOf('CACHE = "radar-v45"') === -1 && sw.indexOf('CACHE = "radar-v44"') === -1 && sw.indexOf('CACHE = "radar-v43"') === -1 && sw.indexOf('CACHE = "radar-v42"') === -1 && sw.indexOf('CACHE = "radar-v41"') === -1 && sw.indexOf('CACHE = "radar-v40"') === -1 && sw.indexOf('CACHE = "radar-v39"') === -1 && sw.indexOf('CACHE = "radar-v38"') === -1 && sw.indexOf('CACHE = "radar-v35"') === -1);
 t("sw.js: anciens caches v46/v44/v43/v42/v41/v40/v39/v38/v37/v36/v34/v33/v32/v31/v30/v29/v28/v27/v26/v25/v24/v23/v22/v21/v20/v16/v15/v14/v13/v12/v11/v10/v9/v8/v7/v6/v5 absents (comparaison par affectation exacte, sans faux positif de préfixe)", ["radar-v49", "radar-v48", "radar-v47", "radar-v46", "radar-v45", "radar-v44", "radar-v43", "radar-v42", "radar-v41", "radar-v40", "radar-v39", "radar-v38", "radar-v37", "radar-v36", "radar-v34", "radar-v33", "radar-v32", "radar-v31", "radar-v30", "radar-v29", "radar-v28", "radar-v27", "radar-v26", "radar-v25", "radar-v24", "radar-v23", "radar-v22", "radar-v21", "radar-v20", "radar-v16", "radar-v15", "radar-v14", "radar-v13", "radar-v12", "radar-v11", "radar-v10", "radar-v9", "radar-v8", "radar-v7", "radar-v6", "radar-v5"].every(function (c) { return sw.indexOf('CACHE = "' + c + '"') === -1; }));
 t("sw.js: fundamentals.js dans le shell", sw.indexOf('"./fundamentals.js"') !== -1);
 t("sw.js: logic.js dans le shell", sw.indexOf('"./logic.js"') !== -1);
@@ -1592,10 +1592,10 @@ t("v9.1: index.html — cotes LOCALES du dépôt (pipeline migré) : CAC_URL poi
   html.indexOf("/sentinelle--perso/") === -1 &&
   html.indexOf('typeof CAC === "undefined" || !CAC.pipeline') !== -1 &&
   html.indexOf('if (b.dataset.v === "cac") loadCac();') !== -1);
-t("v7.7: index.html — pondérations affichées dans la méthode (qualité 40 % + valorisation 25 % + consensus 35 %), verdicts 🥇🥈🥉⏸, heuristique jamais validée, URW non éligible PEA",
+t("v7.7: index.html — pondérations affichées dans la méthode (qualité 40 % + valorisation 25 % + consensus 35 %), verdicts 🥇🥈🥉⏸, heuristique jamais validée, foncières/SIIC exclues du screener PEA",
   html.indexOf("qualité 40 %") !== -1 && html.indexOf("valorisation 25 %") !== -1 && html.indexOf("consensus 35 %") !== -1 &&
   html.indexOf("≥ 2/3 exigées") !== -1 && html.indexOf("jamais validée sur historique indépendant") !== -1 &&
-  html.indexOf("URW.PA") !== -1 && html.indexOf("non éligible en principe") !== -1);
+  html.indexOf("foncières/SIIC identifiées") !== -1 && html.indexOf("éligibilité unitaire") !== -1);
 t("v7.7: index.html — le détail au tap porte TOUTES les informations : composantes+base, PER/projeté/rendement/P/B, ROE/marge/croissance/dette, objectif+analystes+reco, résultats (nextRes+surprise EPS ✅/❌), 52 s. signée, cap+secteur+cote",
   (function () {
     var i = html.indexOf("function cacDetailHtml");
@@ -2105,16 +2105,17 @@ var FQ = require(path.join(ROOT, "tools", "fetch-quotes.js"));
 t("v9.6/C: fetch-quotes.js — les 4 fonctions du cache exportées (loadTgtCache, saveTgtCache, updTgtCache, applyTgtCache)",
   typeof FQ.loadTgtCache === "function" && typeof FQ.saveTgtCache === "function" &&
   typeof FQ.updTgtCache === "function" && typeof FQ.applyTgtCache === "function");
-t("v9.6/C: updTgtCache — ne mémorise QUE les lignes avec objectif (tp), date ISO par ticker, entrées précédentes conservées, retour = nombre écrits",
+t("v9.6/C + v11.3: updTgtCache — objectifs dans rows, résultats SANS objectif dans results, dates ISO et entrées précédentes conservées",
   (function () {
-    var cache = { updated: null, rows: { "KEEP.PA": { d: "2026-11-01T00:00:00Z", tp: 42 } } };
+    var cache = { updated: null, rows: { "KEEP.PA": { d: "2026-11-01T00:00:00Z", tp: 42 } }, results: {} };
     var n = FQ.updTgtCache(cache, {
       "A.PA": { tp: 120, tpLo: 100, tpHi: 140, tpN: 12, nextRes: "2026-12-05" },
       "B.PA": { tp: null, nextRes: "2026-12-05" }
     });
-    return n === 1 && cache.rows["A.PA"].tp === 120 && cache.rows["A.PA"].tpN === 12 &&
+    return n === 2 && cache.rows["A.PA"].tp === 120 && cache.rows["A.PA"].tpN === 12 &&
       /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(cache.rows["A.PA"].d) &&
-      !cache.rows["B.PA"] && cache.rows["KEEP.PA"].tp === 42;
+      !cache.rows["B.PA"] && cache.results["B.PA"].nextRes === "2026-12-05" &&
+      cache.results["A.PA"].nextRes === "2026-12-05" && cache.rows["KEEP.PA"].tp === 42;
   })());
 t("v9.6/C: applyTgtCache — remplit UNIQUEMENT les lignes sans objectif, pose tpDate, ne touche NI tpUpdated NI les lignes hors cache, retour = nombre remplies",
   (function () {
@@ -2135,12 +2136,14 @@ t("v9.6/C: loadTgtCache/saveTgtCache — fichier absent → cache vide ; aller-r
     try { fs.unlinkSync(p); } catch (e) {}
     return empty.updated === null && !Object.keys(empty.rows).length && back.rows["A.PA"].tp === 12;
   })());
-t("v9.6/C: fetch-quotes.js — le cache est branché DANS main() : enrichi après collecte (updTgtCache), appliqué avant écriture (applyTgtCache), saveTgtCache systématique, fichier créé dès le premier run (sinon git add échoue)",
+t("v9.6/C + v11.3: fetch-quotes.js — collectes et carry branchés dans main(), cache appliqué avant écriture, sans rajeunir les dates par le carry",
   (function () {
     var src = fs.readFileSync(path.join(ROOT, "tools", "fetch-quotes.js"), "utf8");
     return src.indexOf("var cache = loadTgtCache()") !== -1 &&
       src.indexOf("updTgtCache(cache, t1.rows)") !== -1 &&
-      src.indexOf("updTgtCache(cache, carried.rows)") !== -1 &&
+      src.indexOf("var carried = carryTargetRows(prev.list)") !== -1 &&
+      src.indexOf("updTgtCache(cache, carried.rows)") === -1 &&
+      src.indexOf("t1.got > 0 && updTgtCache") === -1 && src.indexOf("t0.got > 0 && updTgtCache") === -1 &&
       src.indexOf("var filled = applyTgtCache(out, cache)") !== -1 &&
       src.indexOf("out.tpCache = cache.updated") !== -1 &&
       src.indexOf("if (cacheDirty || filled > 0) saveTgtCache(cache)") !== -1 &&
@@ -2180,10 +2183,10 @@ t("v9.7: finDataFor demande defaultKeyStatistics DANS la même requête v10 (zé
     return src.indexOf("modules=financialData,calendarEvents,defaultKeyStatistics") !== -1 &&
       src.indexOf("finDataRow(res.financialData, res.defaultKeyStatistics)") !== -1;
   })());
-t("v9.7: fetchTargets conserve AUSSI les lignes sans objectif mais avec fondamentaux auto (po/fcf) — le compteur got ne compte que les tp",
+t("v9.7 + v11.3: fetchTargets conserve TOUTE ligne enrichie sans objectif (po/fcf, croissance, ROE/marge/dette, calendrier) — got ne compte que les tp",
   (function () {
     var src = fs.readFileSync(path.join(ROOT, "tools", "fetch-quotes.js"), "utf8");
-    return src.indexOf("row.po != null || row.fcf != null") !== -1;
+    return src.indexOf("if (row && hasAnyField(row, TGT_CACHE_FIELDS))") !== -1 && src.indexOf("if (row.tp != null) got++;") !== -1;
   })());
 t("v9.7: TGT_CACHE_FIELDS inclut po/fcf — le cache des objectifs protège AUSSI les fondamentaux auto (aller-retour complet)",
   (function () {
@@ -2194,10 +2197,18 @@ t("v9.7: TGT_CACHE_FIELDS inclut po/fcf — le cache des objectifs protège AUSS
     return cache.rows["A.PA"].po === 0.58 && cache.rows["A.PA"].fcf === 28e9 &&
       q.list[0].po === 0.58 && q.list[0].fcf === 28e9 && q.list[0].tpDate === cache.rows["A.PA"].d;
   })());
-t("v9.7: le « carry » des objectifs frais transporte po/fcf comme nextRes/surp (relevé à relevé)",
+t("v11.3: le carry transporte po/fcf/nextRes/surp MÊME sans objectif, compte seulement les tp et préserve les dates de cache",
   (function () {
-    var src = fs.readFileSync(path.join(ROOT, "tools", "fetch-quotes.js"), "utf8");
-    return src.indexOf("po: e.po != null ? e.po : null, fcf: e.fcf != null ? e.fcf : null") !== -1;
+    var c = FQ.carryTargetRows([
+      { y: "A.PA", tp: 70, tpDate: "2026-12-20T00:00:00Z", po: 0.58, fcf: 28e9, enrDate: "2026-12-21T00:00:00Z" },
+      { y: "B.PA", tp: null, nextRes: "2027-02-05", surp: 2.5 },
+      { y: "C.PA", tp: null, nextRes: null, po: null },
+      { y: "D.PA", roe: 0.18, mOp: 0.2, de: 40 }
+    ]);
+    return c.got === 1 && Object.keys(c.rows).length === 2 && c.rows["A.PA"].po === 0.58 &&
+      c.rows["A.PA"].fcf === 28e9 && c.rows["A.PA"].tpDate === "2026-12-20T00:00:00Z" &&
+      c.rows["A.PA"].enrDate === "2026-12-21T00:00:00Z" && c.rows["B.PA"].nextRes === "2027-02-05" &&
+      c.rows["B.PA"].surp === 2.5 && !c.rows["C.PA"] && !c.rows["D.PA"];
   })());
 t("v9.7: validate-quotes.js contrôle po/fcf (finis) — jamais de bouillie servie",
   (function () {
@@ -2449,8 +2460,8 @@ t("v10.0: scanner.js — sources citées dans l'UI (justETF, éligibilité PEA, 
     return src.indexOf("justetf.com") !== -1 && src.indexOf("PEA") !== -1 &&
       src.indexOf("vérifie toujours l'ISIN") !== -1;
   })());
-t("v10.0→v11.2: sw.js — scanner.js et historique.js dans le SHELL (pré-cache hors ligne), cache radar-v50",
-  sw.indexOf('"./scanner.js"') !== -1 && sw.indexOf('"./historique.js"') !== -1 && sw.indexOf('CACHE = "radar-v50"') !== -1);
+t("v10.0→v11.3: sw.js — scanner.js et historique.js dans le SHELL (pré-cache hors ligne), cache radar-v51",
+  sw.indexOf('"./scanner.js"') !== -1 && sw.indexOf('"./historique.js"') !== -1 && sw.indexOf('CACHE = "radar-v51"') !== -1);
 t("v10.0: données ETF livrées — seed de démarrage (jamais vide) + fallback PEA + catalogue",
   (function () {
     var seed = JSON.parse(fs.readFileSync(path.join(ROOT, "etf-catalogue-seed.json"), "utf8"));
@@ -2567,7 +2578,7 @@ t("v11.2: méthode 36/60/96 + seuils 33/67 + périodes du backtest et limite DCA
   html.indexOf("exécution théorique à la clôture") !== -1);
 t("v11.2: sw.js — data-historique.json en réseau d'abord et historique.js dans le shell",
   sw.indexOf('"data-historique.json"') !== -1 && sw.indexOf("if (isData)") !== -1 &&
-  sw.indexOf('"./historique.js"') !== -1 && sw.indexOf('CACHE = "radar-v50"') !== -1);
+  sw.indexOf('"./historique.js"') !== -1 && sw.indexOf('CACHE = "radar-v51"') !== -1);
 t("v11.2: workflows — génération best effort puis validation Pages obligatoire",
   (function () {
     var pages = fs.readFileSync(path.join(ROOT, ".github", "workflows", "pages.yml"), "utf8");
@@ -2610,6 +2621,136 @@ t("v11.2: CI — harnais historique et validateur ajoutés sans retirer les test
       ci.indexOf("node tools/validate-data.js") !== -1 && ci.indexOf("node tools/validate-historique.js") !== -1 &&
       ci.indexOf("node tools/test-pat-chain.js") !== -1 && ci.indexOf("node tools/test-scanner.js") !== -1;
   })());
+
+// ---------- v11.3 : screener PEA long terme — résultats, horizon, zones et macro en contexte ----------
+t("v11.3: ltPeaStatus — Klépierre et URW bloquées comme foncières/SIIC ; TTE non bloquée mais éligibilité unitaire à confirmer",
+  (function () {
+    var li = CACM.ltPeaStatus({ y: "LI.PA" }), urw = CACM.ltPeaStatus({ y: "URW.PA" }), tte = CACM.ltPeaStatus({ y: "TTE.PA" });
+    return !!CACM.ltPeaStatus && li.blocked === true && urw.blocked === true && tte.blocked === false &&
+      li.reason.indexOf("Klépierre") !== -1 && tte.reason.indexOf("confirmer") !== -1;
+  })());
+t("v11.3: screen et watchlist PEA excluent les SIIC par défaut ; le mode explicatif les retrouve SANS changer les scores des autres lignes",
+  (function () {
+    function row(y, n, per) { return { y: y, n: n, sec: "S1", px: 100, cap: 5e9, per: per, dY: 3, roe: 0.18, mOp: 0.20, de: 40, w52lo: 80, w52hi: 120 }; }
+    var l = [row("TTE.PA", "TTE", 12), row("LI.PA", "LI", 12), row("AI.PA", "AI", 30), row("URW.PA", "URW", 30)];
+    var scr = CACM.ltScreen(l), all = CACM.ltScreen(l, true), wl = CACM.ltWatchlist(l), wall = CACM.ltWatchlist(l, true);
+    function has(rows, y) { return rows.some(function (r) { return r.y === y; }); }
+    function score(rows, y) { var r = rows.filter(function (x) { return x.y === y; })[0]; return r ? r.score : null; }
+    return scr.length === 1 && has(scr, "TTE.PA") && !has(scr, "LI.PA") && has(all, "LI.PA") &&
+      wl.length === 1 && has(wl, "AI.PA") && !has(wl, "URW.PA") && has(wall, "URW.PA") &&
+      score(scr, "TTE.PA") === score(all, "TTE.PA") && score(wl, "AI.PA") === score(wall, "AI.PA");
+  })());
+t("v11.3: invariants sur quotes.json réel — aucune SIIC dans les listes PEA, scores identiques au mode explicatif filtré, Klépierre tracée si présente",
+  (function () {
+    var q = null;
+    try { q = JSON.parse(fs.readFileSync(path.join(ROOT, "quotes.json"), "utf8")); } catch (e) {}
+    if (!q || !q.list || !q.list.length) return true;
+    var scr = CACM.ltScreen(q.list), wl = CACM.ltWatchlist(q.list);
+    var allS = CACM.ltScreen(q.list, true), allW = CACM.ltWatchlist(q.list, true);
+    function signature(rows) { return rows.filter(function (r) { return !r.pea.blocked; }).map(function (r) { return r.y + ":" + r.score; }).join("|"); }
+    function directSignature(rows) { return rows.map(function (r) { return r.y + ":" + r.score; }).join("|"); }
+    var liAll = allS.some(function (r) { return r.y === "LI.PA"; }) || allW.some(function (r) { return r.y === "LI.PA"; });
+    var liDirect = scr.some(function (r) { return r.y === "LI.PA"; }) || wl.some(function (r) { return r.y === "LI.PA"; });
+    return scr.every(function (r) { return !r.pea.blocked; }) && wl.every(function (r) { return !r.pea.blocked; }) &&
+      signature(allS) === directSignature(scr) && signature(allW) === directSignature(wl) && (!liAll || !liDirect);
+  })());
+t("v11.3: ltEval propage croissance, payout, FCF, calendrier, surprise et consensus ; les champs absents restent null et upX réutilise la formule existante",
+  (function () {
+    var base = { y: "TTE.PA", n: "TTE", sec: "S1", px: 60, cap: 5e9, per: 12, dY: 3, roe: 0.18, mOp: 0.20, de: 40 };
+    var full = Object.assign({}, base, { gRev: 0.03, gEps: 0.04, po: 0.55, fcf: 28e9, nextRes: "2027-02-05", surp: 4.2, tp: 72, tpN: 18, rec: "buy", enrDate: "2026-12-24T00:00:00Z" });
+    var a = CACM.ltEval([full])[0], b = CACM.ltEval([base])[0];
+    return a.gRev === 0.03 && a.gEps === 0.04 && a.po === 0.55 && a.fcf === 28e9 && a.nextRes === "2027-02-05" &&
+      a.surp === 4.2 && a.tp === 72 && a.tpN === 18 && a.rec === "buy" && a.enrDate === "2026-12-24T00:00:00Z" && a.upX === 20 &&
+      b.gRev === null && b.po === null && b.fcf === null && b.nextRes === null && b.tp === null && b.enrDate === null && b.upX === null;
+  })());
+t("v11.3: la macro ne change NI le score NI les composantes — même ligne avec un contexte extrême, résultat strictement identique",
+  (function () {
+    var e = { y: "TTE.PA", n: "TTE", sec: "S1", px: 100, cap: 5e9, per: 12, dY: 3, roe: 0.18, mOp: 0.20, de: 40, w52lo: 80, w52hi: 120 };
+    var refs = CACM.ltRefs([e]), before = CACM.ltScore(e, refs);
+    e.macro = { pmiZE: 40, inflZE: 8, bceDir: "hausse", vix5: 40, cape: 60 };
+    var after = CACM.ltScore(e, refs);
+    return JSON.stringify(before) === JSON.stringify(after);
+  })());
+t("v11.3: journal automatique — une sortie pour exclusion PEA porte la vraie raison, pas un faux critère financier",
+  (function () {
+    var row = CACM.ltEval([{ y: "LI.PA", n: "Klépierre", sec: "Real Estate", px: 40, cap: 5e9, per: 12, dY: 3, roe: 0.18, mOp: 0.20, de: 40 }])[0];
+    var log = { status: { "LI.PA": { s: "screen", since: "2026-12-01", n: "Klépierre", score: 91.3 } }, events: [] };
+    var mem = { screen: {}, watch: {}, eval: { "LI.PA": row } };
+    var diff = SL.diffLog(log, mem, "2026-12-25", false);
+    return diff.events.length === 1 && diff.events[0].type === "out" && diff.events[0].why.indexOf("hors screener PEA") !== -1;
+  })());
+t("v11.3: index.html — détail natif repliable, couverture des données, régime macro réutilisé, horizon et alerte concentration TTE",
+  (function () {
+    var i = html.indexOf("function renderLt"), j = html.indexOf("function renderCacData");
+    var body = html.slice(i, j > i ? j : i + 20000);
+    return body.indexOf('<details class="ltMore">') !== -1 && body.indexOf("regimeOf(m)") !== -1 && body.indexOf("regimePostureOf(m)") !== -1 &&
+      body.indexOf("Couverture des résultats") !== -1 && body.indexOf("Non disponibles sur ce relevé") !== -1 &&
+      body.indexOf("200 €/mois") !== -1 && body.indexOf("concentration single-stock") !== -1 &&
+      body.indexOf("elle ne modifie ni le score ni les zones") !== -1 && html.indexOf("overflow-wrap:anywhere") !== -1;
+  })());
+t("v11.3: cache résultats sans objectif — une réponse partielle préserve l'objectif ancien et applique deux dates distinctes",
+  (function () {
+    var oldD = "2026-12-01T00:00:00Z";
+    var cache = { updated: null, rows: { "B.PA": { d: oldD, tp: 55, tpLo: 50, tpHi: 60, tpN: 4 } }, results: {} };
+    var n = FQ.updTgtCache(cache, { "B.PA": { tp: null, nextRes: "2027-03-01", po: 0.4 } });
+    var q = { tpUpdated: "ne-pas-toucher", list: [{ y: "B.PA", px: 50, roe: 0.2 }] };
+    var filled = FQ.applyTgtCache(q, cache), r = q.list[0];
+    return n === 1 && filled === 1 && cache.rows["B.PA"].tp === 55 && cache.rows["B.PA"].d === oldD &&
+      cache.results["B.PA"].nextRes === "2027-03-01" && cache.results["B.PA"].d !== oldD &&
+      r.tp === 55 && r.tpDate === oldD && r.nextRes === "2027-03-01" && r.po === 0.4 &&
+      r.enrDate === cache.results["B.PA"].d && r.roe === 0.2 && q.tpUpdated === "ne-pas-toucher";
+  })());
+t("v11.3: applyTgtCache n'écrase jamais le frais et une entrée résultats partielle bloque les anciennes valeurs de repli",
+  (function () {
+    var oldD = "2026-11-01T00:00:00Z", newD = "2026-12-24T00:00:00Z";
+    var cache = { updated: newD, rows: {
+      "A.PA": { d: oldD, tp: 60, nextRes: "2026-01-01", po: 0.2 },
+      "B.PA": { d: oldD, tp: 55, nextRes: "2026-01-01", po: 0.2 }
+    }, results: {
+      "A.PA": { d: newD, nextRes: null, po: 0.5 },
+      "B.PA": { d: newD, nextRes: null, po: 0.4 }
+    } };
+    var q = { list: [{ y: "A.PA", tp: 72, nextRes: "2027-02-02" }, { y: "B.PA", nextRes: null }] };
+    FQ.applyTgtCache(q, cache);
+    var a = q.list[0], b = q.list[1];
+    return a.tp === 72 && a.tpDate === undefined && a.nextRes === "2027-02-02" && a.po === 0.5 && a.enrDate === newD &&
+      b.tp === 55 && b.tpDate === oldD && b.nextRes === null && b.po === 0.4 && b.enrDate === newD;
+  })());
+t("v11.3: mergeTargets distingue collecte fraîche et carry — les étiquettes de cache sont effacées par du frais, conservées par le report",
+  (function () {
+    function row() { return { y: "A.PA", tp: 60, tpDate: "2026-12-01T00:00:00Z", nextRes: "2026-12-15", enrDate: "2026-12-01T00:00:00Z" }; }
+    var fresh = { list: [row()] };
+    FQ.mergeTargets(fresh, { rows: { "A.PA": { tp: 70, nextRes: "2027-02-01" } }, got: 1 });
+    var prev = [row()], carried = FQ.carryTargetRows(prev), reported = { list: [{ y: "A.PA" }] };
+    FQ.mergeTargets(reported, carried);
+    return fresh.list[0].tp === 70 && fresh.list[0].tpDate === null && fresh.list[0].enrDate === null &&
+      reported.list[0].tpDate === "2026-12-01T00:00:00Z" && reported.list[0].enrDate === "2026-12-01T00:00:00Z";
+  })());
+t("v11.3: les fondamentaux TradingView frais ne sont ni effacés par un null Yahoo ni remplacés par un carry ancien",
+  (function () {
+    var prev = [{ y: "A.PA", tp: 70, roe: 0.10, mOp: 0.10, de: 50, enrDate: "2026-12-01T00:00:00Z" }];
+    var reported = { list: [{ y: "A.PA", roe: 0.20, mOp: 0.20, de: 40 }] };
+    FQ.mergeTargets(reported, FQ.carryTargetRows(prev));
+    var fresh = { list: [{ y: "A.PA", roe: 0.20, mOp: 0.20, de: 40 }] };
+    FQ.mergeTargets(fresh, { rows: { "A.PA": { tp: 71, roe: null, mOp: null, de: null, nextRes: "2027-02-01" } }, got: 1 });
+    var r = reported.list[0], f = fresh.list[0];
+    var preserved = r.tp === 70 && r.roe === 0.20 && r.mOp === 0.20 && r.de === 40 &&
+      f.tp === 71 && f.roe === 0.20 && f.mOp === 0.20 && f.de === 40;
+    FQ.mergeTargets(fresh, { rows: { "A.PA": { roe: 0.25, mOp: 0.22, de: 45 } }, got: 0 });
+    return preserved && fresh.list[0].roe === 0.25 && fresh.list[0].mOp === 0.22 && fresh.list[0].de === 45;
+  })());
+t("v11.3: enrDate est validé et affiché dans le détail, sans le confondre avec la date des objectifs",
+  (function () {
+    var v = fs.readFileSync(path.join(ROOT, "tools", "validate-quotes.js"), "utf8");
+    var i = html.indexOf("function renderLt"), j = html.indexOf("function renderCacData");
+    var body = html.slice(i, j > i ? j : i + 20000);
+    return v.indexOf("enrDate non ISO") !== -1 && v.indexOf("enrDate sans résultat enrichi") !== -1 &&
+      body.indexOf("certaines données du cache du") !== -1 && body.indexOf("r.enrDate") !== -1;
+  })());
+t("v11.3: sources PEA embarquées — AMF, BOFiP et statut SIIC Klépierre, sans agréger l'éligibilité des autres tickers",
+  html.indexOf("https://www.amf-france.org/") !== -1 && html.indexOf("https://bofip.impots.gouv.fr/") !== -1 &&
+  html.indexOf("https://www.klepierre.com/") !== -1 && html.indexOf("BOI-RPPM-RCM-40-50-20-20-20261026") !== -1 &&
+  html.indexOf("éligibilité unitaire à confirmer chez Bourse Direct") !== -1);
 
 // ---------- Bilan ----------
 var fail = results.filter(function (r) { return !r.ok; });

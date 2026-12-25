@@ -73,6 +73,10 @@ if (q) {
     // sans tp ; un tp SANS tpDate = collecte fraîche Yahoo (légitime).
     if (r.tpDate !== null && r.tpDate !== undefined && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(String(r.tpDate))) fail(w + "tpDate non ISO : " + r.tpDate);
     if (r.tpDate != null && r.tp == null) fail(w + "tpDate sans objectif tp");
+    // v11.3 : date propre aux résultats/consensus restaurés par le cache, distincte de tpDate.
+    if (r.enrDate !== null && r.enrDate !== undefined && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(String(r.enrDate))) fail(w + "enrDate non ISO : " + r.enrDate);
+    var hasEnr = ["rec", "gRev", "gEps", "mOp", "roe", "de", "nextRes", "surp", "po", "fcf"].some(function (k) { return r[k] != null; });
+    if (r.enrDate != null && !hasEnr) fail(w + "enrDate sans résultat enrichi");
     if (!r.n || !r.mn || !r.g) fail(w + "champ n/mn/g manquant");
   });
   // v4.1.0 : indice CAC 40 dédié — toléré absent (repli TV : idx EST le CAC 40), sinon px positif

@@ -1,4 +1,4 @@
-var CACHE = "radar-v50";
+var CACHE = "radar-v51";
 var SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./logic.js", "./historique.js", "./cac.js", "./fundamentals.js", "./scanner.js", "./etf-catalogue-seed.json", "./auto.js", "./vehicles.js"];
 
 self.addEventListener("install", function (e) {

@@ -1,4 +1,4 @@
-/* Radar v11.2 — tests du moteur 🔎 Scanner ETF (scanner.js) + gardes d'intégration.
+/* Radar v11.3 — tests du moteur 🔎 Scanner ETF (scanner.js) + gardes d'intégration.
  * Usage : node tools/test-scanner.js  (0 échec obligatoire en CI) */
 "use strict";
 const fs = require("fs");
@@ -53,12 +53,12 @@ const S = require(path.join(ROOT, "scanner.js"));
   ok(html.indexOf('data-v="etf"') >= 0, "index.html : bouton nav data-v=etf");
   ok(html.indexOf('ScannerRender') >= 0, "index.html : handler nav ScannerRender");
   ok(html.indexOf('id="scannerRoot"') >= 0, "index.html : scannerRoot présent");
-  ok(html.indexOf("<b>v11.2</b>") >= 0, "index.html : badge v11.2");
+  ok(html.indexOf("<b>v11.3</b>") >= 0, "index.html : badge v11.3");
 
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
   ok(sw.indexOf("./scanner.js") >= 0, "sw.js : scanner.js dans SHELL");
   ok(sw.indexOf("./historique.js") >= 0, "sw.js : historique.js dans SHELL");
-  ok(sw.indexOf('radar-v50') >= 0, "sw.js : cache radar-v50");
+  ok(sw.indexOf('radar-v51') >= 0, "sw.js : cache radar-v51");
   ok(sw.indexOf("etf-catalogue.json") >= 0, "sw.js : etf-catalogue.json géré");
   ok(sw.indexOf("./etf-catalogue-seed.json") >= 0, "sw.js : seed ETF disponible hors ligne dès l'installation");
   ok(sw.indexOf("data-historique.json") >= 0, "sw.js : data-historique.json géré");

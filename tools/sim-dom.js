@@ -436,6 +436,8 @@ Promise.resolve().then(function () {}).then(function () {}).then(function () {
     macro: { dateData: dIso, vix: 14.2, vix5: 14.8, bund10: 2.6, oat10: 3.25, bceDepot: 2, bceDir: "baisse", inflZE: 1.9, pmiZE: 48.5, cape: 22.1 },
     list: [
       { y: "TTE.PA", n: "TOTALENERGIES", mn: "TTE", g: "cac40", isin: "FR0000120271", px: 60, chg: 0.8, per: 8.2, fper: 7.9, dY: 5.2, pb: 1.1, cap: 1.3e11, sec: "Energy", w52lo: 52, w52hi: 70, roe: 0.18, mOp: 0.14, gRev: 0.03, de: 35, tp: 72, tpLo: 65, tpHi: 80, tpN: 18, rec: "buy", nextRes: "2027-02-05", surp: 4.2, po: 0.55, fcf: 28e9 },
+      { y: "LI.PA", n: "KLEPIERRE", mn: "LI", g: "next20", isin: "FR0000121964", px: 40, chg: 0.2, per: 12, dY: 3, pb: 1.2, cap: 3e10, sec: "Real Estate", w52lo: 30, w52hi: 50, roe: 0.18, mOp: 0.14, de: 40 },
+      { y: "SOP.PA", n: "SOPRA SANS YAHOO", mn: "SOP", g: "next20", px: 50, chg: -0.2, per: 12, dY: 3, pb: 1.4, cap: 5e9, sec: "Technology", w52lo: 40, w52hi: 60, roe: 0.18, mOp: 0.14, de: 40 },
       { y: "CS.PA", n: "AXA", mn: "CS", g: "cac40", isin: "FR0000120271", px: 41.2, chg: 0.3, per: 14, dY: 4.9, pb: 2.2, cap: 9e10, sec: "Financials", w52lo: 34, w52hi: 49, roe: null, mOp: null, gRev: null, de: null, po: 0.48 },
       { y: "AC.PA", n: "ACCOR", mn: "AC", g: "cac40", isin: "FR0000120404", px: 40, chg: -0.5, per: 12.5, fper: 14.1, dY: 1.6, pb: 1.8, cap: 1e10, sec: "Consumer Services", w52lo: 33, w52hi: 48, roe: 0.09, mOp: 0.11, gRev: 0.04, de: 80, tp: 46.3, tpN: 21, rec: "hold" },
       { y: "XSP.PA", n: "SANSPER", mn: "XSP", g: "cac40", px: 22, chg: 0.1, cap: 2e9, sec: "Industrials", w52lo: 20, w52hi: 25, roe: null, mOp: null, gRev: null, de: null, per: null, dY: null, pb: null },
@@ -555,6 +557,62 @@ Promise.resolve().then(function () {}).then(function () {}).then(function () {
     txt("ltBody").indexOf("Mouvements récents") !== -1 &&
     txt("ltBody").indexOf("passent les 6 critères") !== -1 &&
     txt("ltBody").indexOf("4/4 fond.") !== -1);   // le contenu replié reste rendu (à un tap)
+
+  // v11.3 : screener PEA — exclusion explicite, résultats présents/manquants, macro en contexte.
+  var ltHtml = txt("ltBody");
+  var screenStart = ltHtml.indexOf("passent les 6 critères");
+  var fundStart = ltHtml.indexOf("🔍 Fondamentaux vérifiés à la main");
+  ck("v11.3 : Klépierre passe les ratios mais reste HORS du screen PEA — exclusion visible et section 🔍 étiquetée SIIC",
+    screenStart !== -1 && fundStart > screenStart && ltHtml.slice(screenStart, fundStart).indexOf("KLEPIERRE") === -1 &&
+    ltHtml.slice(0, screenStart).indexOf("Hors PEA") !== -1 && ltHtml.slice(0, screenStart).indexOf("KLEPIERRE") !== -1 &&
+    ltHtml.indexOf("🚫 hors PEA (SIIC)") !== -1 && ltHtml.indexOf("SOPRA SANS YAHOO") !== -1);
+  ck("v11.3 : couverture honnête du fixture — 2/2 lignes avec ROE+marge+dette, 1/2 seulement avec champs Yahoo enrichis",
+    ltHtml.indexOf("2/2 lignes avec ROE + marge + dette") !== -1 && ltHtml.indexOf("1/2 avec au moins un champ résultats/consensus enrichi") !== -1 &&
+    ltHtml.indexOf("TradingView (repli)") !== -1);
+  ck("v11.3 : détail TOTALENERGIES au tap — croissance, payout, FCF, publication, surprise et objectif Yahoo rendus",
+    (function () {
+      var p = ltHtml.indexOf("TOTALENERGIES", screenStart), s = ltHtml.slice(p, p + 6000);
+      return p !== -1 && s.indexOf("croissance CA +3 %") !== -1 && s.indexOf("payout 55 %") !== -1 &&
+        s.indexOf("FCF 28 Md€") !== -1 && s.indexOf("prochaine publication 05/02/2027") !== -1 &&
+        s.indexOf("surprise EPS moyenne +4,2 %") !== -1 && s.indexOf("objectif consensus 72 €") !== -1 &&
+        s.indexOf("200 €/mois") !== -1 && s.indexOf("concentration single-stock") !== -1;
+    })());
+  ck("v11.3 : détail SOPRA SANS YAHOO — les champs absents sont listés, jamais remplacés par zéro ou une estimation",
+    (function () {
+      var p = ltHtml.indexOf("SOPRA SANS YAHOO", screenStart), s = ltHtml.slice(p, p + 5000);
+      return p !== -1 && s.indexOf("Non disponibles sur ce relevé") !== -1 && s.indexOf("croissance CA") !== -1 &&
+        s.indexOf("payout") !== -1 && s.indexOf("objectif consensus") !== -1 && s.indexOf("aucune estimation inventée") !== -1;
+    })());
+  ck("v11.3 : bandeau macro du Radar — régime, posture chiffrée, risque et mesures, sans effet sur le score",
+    ltHtml.indexOf("Contexte Radar") !== -1 && ltHtml.indexOf("Ralentissement") !== -1 &&
+    ltHtml.indexOf("Constructive 58/100") !== -1 && ltHtml.indexOf("risque <b>Calme</b>") !== -1 &&
+    ltHtml.indexOf("CAPE 22,1") !== -1 && ltHtml.indexOf("elle ne modifie ni le score ni les zones") !== -1);
+  ck("v11.3 : macro extrême — bannière Défensive mais scores du screen STRICTEMENT inchangés",
+    (function () {
+      function sig() { return sandbox.CAC.ltScreen(fx.list).map(function (r) { return r.y + ":" + r.score; }).join("|"); }
+      var before = sig(), saved = fx.macro;
+      fx.macro = { dateData: dIso, pmiZE: 40, inflZE: 8, bceDir: "hausse", vix5: 40, cape: 60 };
+      var okRender = true;
+      try { sandbox.renderCacData(fx); } catch (eMacro) { okRender = false; }
+      var during = txt("ltBody"), after = sig();
+      fx.macro = saved;
+      sandbox.renderCacData(fx);
+      return okRender && before === after && during.indexOf("Défensive") !== -1 && during.indexOf("risque <b>Stress</b>") !== -1;
+    })());
+  ck("v11.3 : macro partielle — aucun régime ou posture Neutre inventé quand PMI/inflation/BCE manquent",
+    (function () {
+      var saved = fx.macro;
+      fx.macro = { dateData: dIso, cape: 37.8 };
+      var okRender = true;
+      try { sandbox.renderCacData(fx); } catch (ePartial) { okRender = false; }
+      var partial = txt("ltBody");
+      fx.macro = saved;
+      sandbox.renderCacData(fx);
+      return okRender && partial.indexOf("Contexte macro partiel") !== -1 && partial.indexOf("posture <b>Neutre 50/100</b>") === -1;
+    })());
+  ck("v11.3 : détail mobile natif — <details> sans JS, texte wrappable et aucune colonne fixe ajoutée",
+    ltHtml.indexOf('<details class="ltMore">') !== -1 && html.indexOf(".ltDetailBody") !== -1 &&
+    html.indexOf("white-space: normal; overflow-wrap: anywhere") !== -1 && html.indexOf(".ltMore summary") !== -1);
 
   // détail complet au tap (rendu masqué dans la ligne)
   ck("v7.7 : détail TOTALENERGIES rendu — composantes + base 3/3, objectif 72 € (+20 %, 18 analystes), surprise EPS ✅ +4,2 %, publication 05/02/2027, 52 s., cote Boursorama",

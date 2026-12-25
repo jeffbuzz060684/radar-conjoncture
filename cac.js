@@ -424,6 +424,50 @@ var CAC = (function () {
     };
   }
 
+  // v11.3 : périmètre PEA du screener. Les foncières/SIIC identifiées sont retirées des
+  // listes, sans modifier les références sectorielles ni les scores des autres valeurs.
+  // Pour les autres lignes, l'éligibilité unitaire reste À CONFIRMER chez le courtier :
+  // le ticker seul ne suffit pas à certifier la fiscalité de l'émetteur.
+  var LT_PEA_SIIC = {
+    "URW.PA": "Unibail-Rodamco-Westfield",
+    "LI.PA": "Klépierre",
+    "COV.PA": "Covivio",
+    "GFC.PA": "Gecina",
+    "ICAD.PA": "Icade",
+    "MERY.PA": "Mercialys",
+    "CARM.PA": "Carmila",
+    "ALT.PA": "Altarea",
+    "ARG.PA": "Argan"
+  };
+  function ltPeaStatus(e) {
+    var y = (e && typeof e.y === "string") ? e.y.toUpperCase() : "";
+    var blocked = Object.prototype.hasOwnProperty.call(LT_PEA_SIIC, y);
+    return {
+      blocked: blocked,
+      reason: blocked ? ("Foncière/SIIC identifiée (" + LT_PEA_SIIC[y] + ")") :
+        "Éligibilité PEA unitaire à confirmer chez le courtier"
+    };
+  }
+
+  // v11.3 : résultats et consensus disponibles sur le relevé. Les champs absents restent
+  // null : l'UI les signale, elle ne les transforme jamais en zéro ni en estimation.
+  function ltExtra(e) {
+    function num(k) { return isNum(e[k]) ? e[k] : null; }
+    function txt(k) { return (typeof e[k] === "string" && e[k]) ? e[k] : null; }
+    return {
+      w52hi: num("w52hi"), fper: num("fper"),
+      gRev: num("gRev"), gEps: num("gEps"), po: num("po"), fcf: num("fcf"),
+      nextRes: txt("nextRes"), surp: num("surp"),
+      tp: num("tp"), tpLo: num("tpLo"), tpHi: num("tpHi"), tpN: num("tpN"),
+      tpDate: txt("tpDate"), enrDate: txt("enrDate"), rec: txt("rec"), upX: upXOf(e)
+    };
+  }
+  function ltWithExtra(row, e) {
+    var x = ltExtra(e);
+    for (var k in x) if (Object.prototype.hasOwnProperty.call(x, k)) row[k] = x[k];
+    return row;
+  }
+
   // évaluation de TOUTE la liste : chaque ligne porte ses 6 critères (ok/échec) + le score
   function ltEval(list) {
     var refs = ltRefs(list), out = [];
@@ -433,12 +477,12 @@ var CAC = (function () {
       var q = qMetricOf(e);
       var ref = ltRefFor(e, refs);
       var sc = ltScore(e, refs);
-      out.push({
+      out.push(ltWithExtra({
         n: e.n, mn: e.mn, y: e.y, g: e.g, sec: e.sec, px: e.px, cap: e.cap, w52lo: e.w52lo,   // v9.6 : y (ticker) voyage avec la ligne — identité pour les fondamentaux vérifiés
         per: (isNum(e.per) && e.per > 0) ? e.per : null,
         dY: isNum(e.dY) ? e.dY : null,
         pb: (isNum(e.pb) && e.pb > 0) ? e.pb : null,
-        roe: q.roe, mOp: q.mOp, de: q.de,
+        roe: q.roe, mOp: q.mOp, de: q.de, pea: ltPeaStatus(e),
         checks: {
           cap: isNum(e.cap) && e.cap >= 1e9,
           roe: q.roe != null && q.roe >= 0.12,
@@ -448,7 +492,7 @@ var CAC = (function () {
           dY: isNum(e.dY) && e.dY >= 1 && e.dY <= 6
         },
         ok: false, score: sc ? sc.total : null, sc: sc
-      });
+      }, e));
     }
     for (var j = 0; j < out.length; j++) {
       var c = out[j].checks;
@@ -480,8 +524,10 @@ var CAC = (function () {
     };
   }
 
-  function ltScreen(list) {
-    var rows = ltEval(list).filter(function (r) { return r.ok; });
+  function ltScreen(list, includePeaExcluded) {
+    // Le second argument sert UNIQUEMENT à expliquer les exclusions dans l'UI. Par défaut,
+    // le screener PEA et le journal automatique excluent les foncières/SIIC identifiées.
+    var rows = ltEval(list).filter(function (r) { return r.ok && (includePeaExcluded === true || !r.pea.blocked); });
     for (var i = 0; i < rows.length; i++) {
       var zz = ltZones(rows[i].px, rows[i].per, rows[i].w52lo);   // v9.5 : plafond PER 25 + plancher 52 s. sur CHAQUE ligne
       rows[i].zone = zz.zone; rows[i].zonePct = zz.zonePct;
@@ -499,11 +545,13 @@ var CAC = (function () {
   // watchlist qualité premium : même qualité (ROE ≥ 12 %, marge vs référence, dette ≤ 250 %,
   // rendement ≥ 0,8 %) mais PER > 25 (≤ 40) → PAS un achat au prix du marché : zone
   // d'accumulation à PER 25 (prix indicatif, trailing). Ex. type : Air Liquide, Hermès, Safran.
-  function ltWatchlist(list) {
+  function ltWatchlist(list, includePeaExcluded) {
     var refs = ltRefs(list), rows = [];
     for (var i = 0; i < (list || []).length; i++) {
       var e = list[i];
       if (!e || typeof e !== "object") continue;
+      var pea = ltPeaStatus(e);
+      if (pea.blocked && includePeaExcluded !== true) continue;
       var q = qMetricOf(e);
       if (!isNum(e.cap) || e.cap < 1e9) continue;
       if (q.roe == null || q.roe < 0.12) continue;
@@ -512,18 +560,20 @@ var CAC = (function () {
       if (q.de == null || q.de > 250) continue;
       if (!isNum(e.per) || e.per <= 25 || e.per > 40) continue;
       if (!isNum(e.dY) || e.dY < 0.8) continue;
-      rows.push({
+      rows.push(ltWithExtra({
         n: e.n, mn: e.mn, y: e.y, g: e.g, sec: e.sec, px: e.px, per: e.per, dY: e.dY, roe: q.roe, mOp: q.mOp, de: q.de, w52lo: e.w52lo,   // v9.6 : y (ticker) voyage avec la ligne
+        pea: pea,
         zone: (isNum(e.px) && e.px > 0) ? Math.round(e.px * 25 / e.per * 100) / 100 : null,
         zonePct: null, plancher: null, plancherPct: null,   // v9.5 : remplis juste après (plafond PER 25 + plancher 52 s.)
         score: null
-      });
+      }, e));
     }
     for (var j = 0; j < rows.length; j++) {
       var zz = ltZones(rows[j].px, rows[j].per, rows[j].w52lo);   // v9.5 : plafond PER 25 + plancher 52 s. sur CHAQUE ligne
       rows[j].zonePct = zz.zonePct; rows[j].plancher = zz.plancher; rows[j].plancherPct = zz.plancherPct;
       var sc = ltScore(list.filter(function (e) { return e && e.n === rows[j].n; })[0] || null, refs);
       rows[j].score = sc ? sc.total : null;
+      rows[j].sc = sc;   // v11.3 : composantes visibles dans le détail, sans nouveau calcul
     }
     rows.sort(function (a, b) { return (b.score != null ? b.score : -1) - (a.score != null ? a.score : -1); });
     return rows;
@@ -534,7 +584,7 @@ var CAC = (function () {
     valScores: valScores, oppScores: oppScores, upXOf: upXOf, consPct: consPct,
     cacScores: cacScores, cacFilter: cacFilter, cacSort: cacSort, macroState: macroState,
     pipeline: pipeline, ltRefs: ltRefs, ltScore: ltScore, ltEval: ltEval,
-    ltScreen: ltScreen, ltWatchlist: ltWatchlist, ltZones: ltZones
+    ltScreen: ltScreen, ltWatchlist: ltWatchlist, ltZones: ltZones, ltPeaStatus: ltPeaStatus
   };
 })();
 if (typeof module !== "undefined" && module.exports) { module.exports = CAC; }

@@ -181,11 +181,10 @@ async function fetchTargets(symbols, sess, opts) {
     var sym = symbols[i];
     try {
       var row = await finDataFor(sym, sess);
-      // v4.1.0 : une ligne SANS objectif mais avec résultats (nextRes/surp) est conservée —
-      // le fil « résultats financiers » ne doit pas disparaître quand les objectifs manquent ;
-      // v9.7 : idem pour les fondamentaux auto (po/fcf) — le compteur `got` (couverture
-      // tpUpdated) ne compte toujours QUE les objectifs.
-      if (row && (row.tp != null || row.nextRes != null || row.surp != null || row.po != null || row.fcf != null)) {
+      // v4.1.0/v9.7/v11.3 : une ligne SANS objectif mais avec N'IMPORTE quel champ enrichi est
+      // conservée (résultats, croissance, ROE/marge/dette Yahoo, payout, FCF). Le compteur `got`
+      // (couverture tpUpdated) ne compte toujours QUE les objectifs.
+      if (row && hasAnyField(row, TGT_CACHE_FIELDS)) {
         rows[sym] = row;
         if (row.tp != null) got++;
       }
@@ -221,7 +220,21 @@ function mergeTargets(q, targets) {
   q.list.forEach(function (e) {
     var t = targets.rows[e.y];
     if (!t) return;
-    for (var k in t) if (Object.prototype.hasOwnProperty.call(t, k)) e[k] = t[k];
+    // Une collecte fraîche ne doit pas hériter de l'ancienne étiquette « cache ». Le carry,
+    // lui, transporte explicitement tpDate/enrDate (y compris null) et conserve donc ses dates.
+    var freshTp = hasOwnField(t, "tp") && !hasOwnField(t, "tpDate");
+    var freshResults = !hasOwnField(t, "enrDate") && RESULT_CACHE_FIELDS.some(function (k) { return hasOwnField(t, k); });
+    var isCarry = hasOwnField(t, "tpDate") && hasOwnField(t, "enrDate");
+    for (var k in t) {
+      if (!hasOwnField(t, k)) continue;
+      // ROE/marge/dette existent aussi dans le relevé TV frais : un null Yahoo ou un carry ne
+      // doit pas les effacer, et un carry ne remplace pas une valeur déjà plus récente. Une vraie
+      // valeur Yahoo fraîche reste prioritaire ; le carry ne comble que les trous.
+      if (QUOTE_FUND_FIELDS.indexOf(k) >= 0 && (t[k] == null || (isCarry && e[k] != null))) continue;
+      e[k] = t[k];
+    }
+    if (freshTp) e.tpDate = null;
+    if (freshResults) e.enrDate = null;
   });
   q.tpN = targets.got;
   q.tpUpdated = (targets.got >= Math.ceil(q.list.length * 0.6)) ? new Date().toISOString().replace(/\.\d+Z$/, "Z") : null;
@@ -239,52 +252,116 @@ function mergeTargets(q, targets) {
 // réessaie toujours Yahoo pour rafraîchir, le cache ne masque jamais la panne).
 // v9.7 : po (payout auto, fraction 0-1) et fcf (free cashflow, devise du titre) voyagent dans le
 // MÊME cache — un 429 Yahoo en rafale ne vide pas plus les fondamentaux auto que les objectifs.
+// v11.3 : les résultats sont aussi mémorisés SANS objectif, dans une section `results` séparée.
+// Une réponse partielle ne peut ainsi ni effacer un objectif connu ni mélanger deux dates dans
+// une même entrée. Les anciens caches restent lisibles : leurs champs résultats servent de repli.
 var TGT_CACHE_FIELDS = ["tp", "tpLo", "tpHi", "tpN", "rec", "gRev", "gEps", "mOp", "roe", "de", "nextRes", "surp", "po", "fcf"];
+var OBJECTIVE_CACHE_FIELDS = ["tp", "tpLo", "tpHi", "tpN"];
+var RESULT_CACHE_FIELDS = ["rec", "gRev", "gEps", "mOp", "roe", "de", "nextRes", "surp", "po", "fcf"];
+// Champs qui prouvent une vraie donnée d'enrichissement, par opposition aux seuls fondamentaux
+// ROE/marge/dette que TradingView fournit aussi dans le relevé de cotations.
+var CARRY_FIELDS = ["tp", "tpLo", "tpHi", "tpN", "rec", "gRev", "gEps", "nextRes", "surp", "po", "fcf"];
+var QUOTE_FUND_FIELDS = ["mOp", "roe", "de"];
+function hasOwnField(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
+function hasAnyField(r, fields) {
+  if (!r) return false;
+  for (var i = 0; i < fields.length; i++) if (r[fields[i]] != null) return true;
+  return false;
+}
+function copyFields(r, fields) {
+  var out = {};
+  fields.forEach(function (k) { out[k] = (r && r[k] != null) ? r[k] : null; });
+  return out;
+}
 function tgtCachePath() { return path.join(__dirname, "..", "targets-cache.json"); }
 function loadTgtCache(p) {
   try {
     var c = JSON.parse(fs.readFileSync(p || tgtCachePath(), "utf8"));
-    if (c && typeof c === "object" && c.rows && typeof c.rows === "object") return c;
+    if (c && typeof c === "object" && c.rows && typeof c.rows === "object") {
+      if (!c.results || typeof c.results !== "object") c.results = {};
+      return c;
+    }
   } catch (e) { /* pas de cache encore, ou illisible : on repart à vide */ }
-  return { updated: null, rows: {} };
+  return { updated: null, rows: {}, results: {} };
 }
 function saveTgtCache(cache, p) {
   try { fs.writeFileSync(p || tgtCachePath(), JSON.stringify(cache)); }
   catch (e) { log("[targets-cache] écriture impossible (non bloquant) : " + e.message); }
 }
-// Met à jour le cache depuis un résultat de collecte ({ rows: {ticker: champs} }) — uniquement
-// les lignes AVEC objectif (c'est eux qu'on ne veut plus perdre) ; les tickers absents du
-// résultat gardent leur entrée précédente. Retourne le nombre d'entrées écrites.
+// Met à jour les deux mémoires depuis une collecte ({ rows: {ticker: champs} }). Les objectifs
+// ne sont remplacés que par un nouvel objectif ; les résultats ont leur propre date. Retourne le
+// nombre de tickers modifiés, y compris une ligne avec résultats mais sans objectif.
 function updTgtCache(cache, rows) {
-  if (!cache || !cache.rows || !rows) return 0;
+  if (!cache || typeof cache !== "object" || !rows) return 0;
+  if (!cache.rows || typeof cache.rows !== "object") cache.rows = {};
+  if (!cache.results || typeof cache.results !== "object") cache.results = {};
   var d = new Date().toISOString().replace(/\.\d+Z$/, "Z"), n = 0;
-  for (var y in rows) if (Object.prototype.hasOwnProperty.call(rows, y)) {
-    var r = rows[y];
-    if (!r || r.tp == null) continue;
-    var entry = { d: d };
-    TGT_CACHE_FIELDS.forEach(function (k) { entry[k] = (r[k] != null) ? r[k] : null; });
-    cache.rows[y] = entry;
-    n++;
+  for (var y in rows) if (hasOwnField(rows, y)) {
+    var r = rows[y], changed = false;
+    if (!r || !hasAnyField(r, TGT_CACHE_FIELDS)) continue;
+    if (r.tp != null) {
+      var entry = { d: d };
+      TGT_CACHE_FIELDS.forEach(function (k) { entry[k] = (r[k] != null) ? r[k] : null; });
+      cache.rows[y] = entry;
+      changed = true;
+    }
+    var er = { d: d };
+    RESULT_CACHE_FIELDS.forEach(function (k) { er[k] = (r[k] != null) ? r[k] : null; });
+    cache.results[y] = er;
+    changed = true;
+    if (changed) n++;
   }
   if (n > 0 && (!cache.updated || cache.updated < d)) cache.updated = d;
   return n;
 }
-// Applique le cache à un relevé : chaque ligne SANS objectif reçoit les derniers objectifs
-// connus (champs + tpDate = date de collecte du cache). Retourne le nombre de lignes remplies.
-// Ne touche ni aux lignes qui ont déjà un objectif, ni à tpUpdated (le cache n'est pas une
-// collecte fraîche).
+// Applique les derniers champs CONNUS sans jamais écraser une valeur déjà présente sur le relevé.
+// `tpDate` date uniquement un objectif issu du cache ; `enrDate` date les résultats/consensus
+// issus du cache. Une entrée `results` même partiellement vide bloque le repli vers une ancienne
+// entrée : on préfère un champ manquant à une ancienne valeur présentée comme actuelle.
+// Retourne le nombre de lignes remplies ; tpUpdated n'est jamais modifié (cache ≠ collecte fraîche).
 function applyTgtCache(q, cache) {
-  if (!cache || !cache.rows || !q || !q.list) return 0;
+  if (!cache || typeof cache !== "object" || !q || !q.list) return 0;
   var n = 0;
   q.list.forEach(function (e) {
-    if (e.tp != null) return;
-    var c = cache.rows[e.y];
-    if (!c || c.tp == null) return;
-    TGT_CACHE_FIELDS.forEach(function (k) { if (c[k] != null) e[k] = c[k]; });
-    e.tpDate = c.d;
-    n++;
+    if (!e || !e.y) return;
+    var changed = false, tpFilled = false;
+    var c = cache.rows && cache.rows[e.y];
+    if (c) {
+      OBJECTIVE_CACHE_FIELDS.forEach(function (k) {
+        if (e[k] == null && c[k] != null) { e[k] = c[k]; changed = true; if (k === "tp") tpFilled = true; }
+      });
+      if (tpFilled && e.tpDate == null) e.tpDate = c.d;
+    }
+    // Si la nouvelle mémoire n'a pas d'entrée pour ce ticker, l'ancienne entrée objectifs sert
+    // de repli pour ses champs résultats (compatibilité avec les caches d'avant la v11.3).
+    var rc = cache.results && cache.results[e.y];
+    var source = rc || c;
+    if (source) {
+      var resultFilled = false;
+      RESULT_CACHE_FIELDS.forEach(function (k) {
+        if (e[k] == null && source[k] != null) { e[k] = source[k]; changed = true; resultFilled = true; }
+      });
+      if (resultFilled) e.enrDate = source.d;
+    }
+    if (changed) n++;
   });
   return n;
+}
+// Report pur du relevé précédent : conserve AUSSI les lignes sans objectif mais avec résultats,
+// ainsi que les dates de cache. `got` compte uniquement les objectifs pour la règle de fraîcheur.
+function carryTargetRows(prevList) {
+  var carried = { rows: {}, got: 0 };
+  (prevList || []).forEach(function (e) {
+    // ROE/marge/dette SEULS peuvent venir du scan TV : ils ne déclenchent pas un carry.
+    // Ils sont copiés seulement si la ligne possède aussi un vrai champ d'enrichissement.
+    if (!e || !e.y || (!hasAnyField(e, CARRY_FIELDS) && e.enrDate == null)) return;
+    var row = copyFields(e, TGT_CACHE_FIELDS);
+    row.tpDate = e.tpDate != null ? e.tpDate : null;
+    row.enrDate = e.enrDate != null ? e.enrDate : null;
+    carried.rows[e.y] = row;
+    if (e.tp != null) carried.got++;
+  });
+  return carried;
 }
 
 // Normalise une réponse v7/quote en ligne compacte (noms de champs courts — quotes.json est servi au
@@ -656,18 +733,18 @@ async function main() {
         if (!targetsFresh() && prev.list && prev.list.length) {
           try {
             t0 = await fetchTargetsAuto(prev.list.map(function (e) { return e.y; }), {});
-            if (t0.got > 0) {
+            var n0 = Object.keys(t0.rows || {}).length;
+            if (n0 > 0) {
               mergeTargets(prev, t0);
               dirty = true;
-              log("[targets] écrit : " + t0.got + " objectifs (relevé des cotes inchangé)");
-            } else log("[targets] aucun objectif récupéré");
+              log("[targets] écrit : " + t0.got + " objectifs · " + n0 + " lignes enrichies (relevé des cotes inchangé)");
+            } else log("[targets] aucun objectif ni résultat récupéré");
           } catch (eT) { log("[targets] étape en échec (non bloquant) : " + eT.message); }
         } else if (targetsFresh()) { log("[targets] objectifs précédents frais — rien à faire"); }
-        // v4.2.0 : cache des objectifs — mis à jour après chaque collecte réussie, et appliqué
-        // aux lignes encore sans objectif (le 28/11, un 429 en rafale laissait le fichier SANS
-        // AUCUN objectif alors que les précédents étaient connus).
+        // v4.2.0/v11.3 : cache des objectifs ET résultats — toute collecte non vide l'alimente,
+        // même sans objectif, puis complète uniquement les champs encore absents du relevé.
         var cache = loadTgtCache();
-        if (t0 && t0.got > 0 && updTgtCache(cache, t0.rows) > 0) saveTgtCache(cache);
+        if (t0 && updTgtCache(cache, t0.rows) > 0) saveTgtCache(cache);
         if (cache.updated) {
           var filledPrev = applyTgtCache(prev, cache);
           if (filledPrev > 0) { dirty = true; log("[targets-cache] " + filledPrev + " lignes re-remplies par le cache (" + cache.updated + ")"); }
@@ -695,37 +772,31 @@ async function main() {
     // l'enrichissent, et il complète le relevé à la fin (lignes sans objectif).
     var cache = loadTgtCache(), cacheDirty = false;
     if (prev && targetsFresh() && prev.list) {
-      var carried = { rows: {}, got: 0 };
-      prev.list.forEach(function (e) {
-        if (e.tp != null) {
-          // v4.1.0 : les résultats financiers (nextRes/surp) voyagent avec les objectifs
-          // v9.7 : les fondamentaux auto (po/fcf) aussi
-          carried.rows[e.y] = { tp: e.tp, tpLo: e.tpLo, tpHi: e.tpHi, tpN: e.tpN, rec: e.rec, gRev: e.gRev, gEps: e.gEps, mOp: e.mOp, roe: e.roe, de: e.de, nextRes: e.nextRes != null ? e.nextRes : null, surp: e.surp != null ? e.surp : null, po: e.po != null ? e.po : null, fcf: e.fcf != null ? e.fcf : null };
-          carried.got++;
-        }
-      });
+      // v11.3 : le report inclut les résultats sans objectif et préserve les dates de cache.
+      var carried = carryTargetRows(prev.list);
       if (carried.got >= Math.ceil(out.list.length * 0.6)) {
         mergeTargets(out, carried); out.tpUpdated = prev.tpUpdated;
-        // v4.2.0 : date réelle des objectifs reportés + apprentissage du cache
-        out.list.forEach(function (e) { if (e.tp != null) e.tpDate = prev.tpUpdated; });
-        if (updTgtCache(cache, carried.rows) > 0) cacheDirty = true;
-        log("[targets] objectifs précédents reportés sur le nouveau relevé (" + carried.got + ")");
+        // Un objectif frais sans tpDate hérite de la date du relevé précédent ; un objectif déjà
+        // issu du cache garde SA date. Le carry ne rajeunit jamais une entrée du cache.
+        out.list.forEach(function (e) {
+          if (carried.rows[e.y] && e.tp != null && e.tpDate == null) e.tpDate = prev.tpUpdated;
+        });
+        log("[targets] enrichissement précédent reporté (" + carried.got + " objectifs · " + Object.keys(carried.rows).length + " lignes)");
       }
     }
     if (out.tpUpdated == null) {
       try {
         var t1 = await fetchTargetsAuto(out.list.map(function (e) { return e.y; }), {});
         mergeTargets(out, t1);
-        if (t1.got > 0 && updTgtCache(cache, t1.rows) > 0) cacheDirty = true;
-        log("[targets] " + t1.got + "/" + out.list.length + " objectifs intégrés" + (out.tpUpdated ? "" : " (couverture insuffisante — tpUpdated non posé)"));
+        if (updTgtCache(cache, t1.rows) > 0) cacheDirty = true;
+        log("[targets] " + t1.got + "/" + out.list.length + " objectifs · " + Object.keys(t1.rows || {}).length + " lignes enrichies" + (out.tpUpdated ? "" : " (couverture objectifs insuffisante — tpUpdated non posé)"));
       } catch (eT) { log("[targets] étape en échec (non bloquant) : " + eT.message); }
     }
-    // v4.2.0 : dernière ligne de défense — les lignes ENCORE sans objectif reçoivent les derniers
-    // objectifs CONNUS du cache (tpDate = âge réel). Yahoo en rafale de 429 ne vide plus jamais
-    // la colonne objectif : elle redevient simplement « datée ».
+    // v4.2.0/v11.3 : dernière ligne de défense — les champs ENCORE absents reçoivent les dernières
+    // valeurs CONNUES du cache (tpDate/enrDate = âge réel), sans écraser le relevé frais.
     var filled = applyTgtCache(out, cache);
     if (filled > 0) {
-      log("[targets-cache] " + filled + " objectifs restaurés par le cache du " + (cache.updated || "?"));
+      log("[targets-cache] " + filled + " lignes complétées par le cache du " + (cache.updated || "?"));
       out.tpCache = cache.updated;
     }
     if (cacheDirty || filled > 0) saveTgtCache(cache);
@@ -748,4 +819,4 @@ async function main() {
   }
 }
 if (require.main === module) main();
-module.exports = { yahooSession: yahooSession, quotesBatch: quotesBatch, quoteRow: quoteRow, fetchQuotes: fetchQuotes, setFetchForTests: setFetchForTests, fetchQuotesTv: fetchQuotesTv, tvScan: tvScan, tvTicker: tvTicker, fetchQuotesAuto: fetchQuotesAuto, ageMinutesOf: ageMinutesOf, setDeadline: setDeadline, finDataRow: finDataRow, finDataFor: finDataFor, fetchTargets: fetchTargets, fetchTargetsAuto: fetchTargetsAuto, mergeTargets: mergeTargets, calRow: calRow, radarJson: radarJson, fetchMacro: fetchMacro, applyMacro: applyMacro, loadTgtCache: loadTgtCache, saveTgtCache: saveTgtCache, updTgtCache: updTgtCache, applyTgtCache: applyTgtCache, tgtCachePath: tgtCachePath, screenLogStep: screenLogStep };
+module.exports = { yahooSession: yahooSession, quotesBatch: quotesBatch, quoteRow: quoteRow, fetchQuotes: fetchQuotes, setFetchForTests: setFetchForTests, fetchQuotesTv: fetchQuotesTv, tvScan: tvScan, tvTicker: tvTicker, fetchQuotesAuto: fetchQuotesAuto, ageMinutesOf: ageMinutesOf, setDeadline: setDeadline, finDataRow: finDataRow, finDataFor: finDataFor, fetchTargets: fetchTargets, fetchTargetsAuto: fetchTargetsAuto, mergeTargets: mergeTargets, calRow: calRow, radarJson: radarJson, fetchMacro: fetchMacro, applyMacro: applyMacro, loadTgtCache: loadTgtCache, saveTgtCache: saveTgtCache, updTgtCache: updTgtCache, applyTgtCache: applyTgtCache, carryTargetRows: carryTargetRows, tgtCachePath: tgtCachePath, screenLogStep: screenLogStep };
