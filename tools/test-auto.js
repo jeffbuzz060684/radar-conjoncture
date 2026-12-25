@@ -2581,6 +2581,19 @@ t("v11.2: cron quotidien — génération + validation + commit séparé, ligne 
     return daily.indexOf("node tools/fetch-historique.js ||") !== -1 && daily.indexOf("node tools/validate-historique.js") !== -1 &&
       daily.indexOf("git add data-daily.json data-serie.json") !== -1 && daily.indexOf("git add data-historique.json") !== -1;
   })());
+t("v11.2: secours Pages et cron — dernier fichier valide restauré si génération ou validation échoue, sans affaiblir le contrôle final",
+  (function () {
+    var pages = fs.readFileSync(path.join(ROOT, ".github", "workflows", "pages.yml"), "utf8");
+    var daily = fs.readFileSync(path.join(ROOT, ".github", "workflows", "daily-data.yml"), "utf8");
+    function guarded(s) {
+      return s.indexOf("cp data-historique.json /tmp/radar-data-historique.last-valid.json") !== -1 &&
+        s.indexOf("if ! node tools/validate-historique.js; then") !== -1 &&
+        s.indexOf("cp /tmp/radar-data-historique.last-valid.json data-historique.json") !== -1;
+    }
+    return guarded(pages) && guarded(daily) &&
+      pages.indexOf("cp /tmp/radar-data-historique.last-valid.json data-historique.json") < pages.indexOf("Valider les repères historiques avant upload") &&
+      pages.indexOf("Valider les repères historiques avant upload") < pages.indexOf("actions/upload-pages-artifact@v3");
+  })());
 t("v11.2: CI — harnais historique et validateur ajoutés sans retirer les tests existants",
   (function () {
     var ci = fs.readFileSync(path.join(ROOT, ".github", "workflows", "ci.yml"), "utf8");

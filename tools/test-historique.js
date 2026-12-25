@@ -160,6 +160,12 @@ function yahooFixture(currency) {
 const generated = F.buildAssetFromChart('actions', yahooFixture('EUR'));
 t('générateur : 120 mois complets et cours courant séparé', generated.monthly.length === 120 && generated.monthly[119].ym === '2026-11' && generated.latest.date === '2026-12-23');
 t('générateur : calcul du bloc produit valide', H.evaluateAsset('actions', generated, Date.parse('2026-12-25T12:00:00Z')).status === 'ok');
+const preciseFixture = yahooFixture('EUR');
+const preciseClose = 131.2700042724609;
+preciseFixture.chart.result[0].indicators.quote[0].close[preciseFixture.chart.result[0].indicators.quote[0].close.length - 1] = preciseClose;
+const preciseGenerated = F.buildAssetFromChart('actions', preciseFixture);
+t('générateur : cours courant arrondi au centime comme data-daily.json',
+  preciseGenerated.latest.close === 131.27 && preciseGenerated.latest.close === Math.round(preciseClose * 100) / 100);
 throws(() => F.buildAssetFromChart('actions', yahooFixture('USD')), 'générateur : devise Yahoo incohérente bloquée');
 const jump = yahooFixture('EUR');
 jump.chart.result[0].indicators.quote[0].close[jump.chart.result[0].indicators.quote[0].close.length - 1] = 10000;

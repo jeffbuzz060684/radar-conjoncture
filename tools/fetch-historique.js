@@ -72,6 +72,10 @@ function buildAssetFromChart(id, raw) {
     throw new Error('saut quotidien implausible pour ' + proxy.symbol + ' : ' + latest.close + ' après ' + previousDaily.close);
   }
 
+  // data-daily.json publie les cours IWDA au centime. Le générateur utilise la
+  // même précision pour le cours courant afin que le recoupement strict à date
+  // égale compare deux valeurs réellement identiques, pas des arrondis différents.
+  const latestClose = Math.round(latest.close * 100) / 100;
   const latestMonth = latest.date.slice(0, 7);
   const monthlyByMonth = new Map();
   daily.forEach(r => {
@@ -85,7 +89,7 @@ function buildAssetFromChart(id, raw) {
     throw new Error('minimum ' + H.METHOD.minMonthly + ' mois requis pour ' + proxy.symbol + ', reçu ' + monthly.length);
   }
   const last36 = monthly.slice(-H.METHOD.maLong).map(r => r.close);
-  const ratio = latest.close / mean(last36);
+  const ratio = latestClose / mean(last36);
   const minRatio = id === 'crypto' ? 0.05 : 0.20;
   const maxRatio = id === 'crypto' ? 20 : 5;
   if (!isFinite(ratio) || ratio < minRatio || ratio > maxRatio) {
@@ -97,7 +101,7 @@ function buildAssetFromChart(id, raw) {
     source: 'Yahoo Finance, API chart ' + proxy.symbol + ' interval 1d, clôtures brutes, fuseau ' + timeZone + '. Mois du cours courant exclu des clôtures mensuelles.',
     updatedAt: latest.date,
     monthly,
-    latest: { date: latest.date, close: latest.close }
+    latest: { date: latest.date, close: latestClose }
   };
   const clean = H.sanitizeAsset(id, candidate);
   if (!clean) throw new Error('identité, continuité ou calendrier invalide pour ' + proxy.symbol);

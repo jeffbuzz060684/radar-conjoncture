@@ -23,7 +23,12 @@ jobs:
       - name: Actualiser et valider les repères historiques
         timeout-minutes: 10
         run: |
-          node tools/fetch-historique.js || echo "::warning::Relevé historique en échec, dernier fichier validé conservé"
+          cp data-historique.json /tmp/radar-data-historique.last-valid.json
+          node tools/fetch-historique.js || echo "::warning::Génération historique en échec"
+          if ! node tools/validate-historique.js; then
+            cp /tmp/radar-data-historique.last-valid.json data-historique.json
+            echo "::warning::Actualisation historique refusée, dernier fichier validé restauré"
+          fi
           node tools/validate-historique.js
       - name: Commiter si changé
         id: commit
