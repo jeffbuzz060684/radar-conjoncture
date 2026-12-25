@@ -40,6 +40,8 @@ jobs:
       - name: Générer les icônes PNG
         run: node tools/gen-icons.js
       - name: Secours cotations SBF 120 (anti-doublon 20 min)
+        # v11.3 : le secours reste non bloquant même si une commande Git échoue (run #205).
+        continue-on-error: true
         # v9.1 : pipeline migré de sentinelle--perso — si le cron quotes.yml est retardé ou
         # sauté, chaque déploiement tente un relevé frais depuis le runner. Non bloquant :
         # en cas d'échec, le quotes.json du dernier commit est servi tel quel.
@@ -53,11 +55,11 @@ jobs:
             git add quotes.json ops.json targets-cache.json screen-log.json
             if ! git diff --cached --quiet; then
               git commit -m "quotes: secours déploiement $(date -u '+%Y-%m-%d %Hh%M UTC')"
-              git pull --rebase origin main
+              git pull --rebase origin main || echo "::warning::pull/rebase quotes.json en échec — déploiement servi quand même"
               git push || echo "::warning::push quotes.json en échec (rebase ?) — déploiement servi quand même"
             fi
           else
-            git checkout -- quotes.json ops.json targets-cache.json 2>/dev/null || true
+            git checkout -- quotes.json ops.json targets-cache.json screen-log.json 2>/dev/null || true
             echo "::warning::Relevé des cotes en échec (ou invalide) — quotes.json du dernier commit servi s'il existe"
           fi
         env:
