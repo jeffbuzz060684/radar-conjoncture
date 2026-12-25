@@ -166,6 +166,14 @@ preciseFixture.chart.result[0].indicators.quote[0].close[preciseFixture.chart.re
 const preciseGenerated = F.buildAssetFromChart('actions', preciseFixture);
 t('générateur : cours courant arrondi au centime comme data-daily.json',
   preciseGenerated.latest.close === 131.27 && preciseGenerated.latest.close === Math.round(preciseClose * 100) / 100);
+const candidateDate = '2026-12-25T12:00:00Z';
+t('validation isolée : le seed IWDA recoupé est accepté', F.validateCandidate('actions', seed, candidateDate).symbol === 'IWDA.AS');
+const preciseSeed = altered(x => { x.latest.close = preciseClose; });
+throws(() => F.validateCandidate('actions', preciseSeed, candidateDate), 'validation isolée : un cours IWDA non recoupé est refusé');
+throws(() => F.validateCandidate('actions', generated, candidateDate), 'validation isolée : une série IWDA synthétique contradictoire est refusée');
+const generatedBonds = F.buildAssetFromChart('obligations', yahooFixture('EUR'));
+t('validation isolée : un proxy obligataire valide ne dépend pas du recoupement IWDA',
+  F.validateCandidate('obligations', generatedBonds, candidateDate).symbol === 'IEGA.AS');
 throws(() => F.buildAssetFromChart('actions', yahooFixture('USD')), 'générateur : devise Yahoo incohérente bloquée');
 const jump = yahooFixture('EUR');
 jump.chart.result[0].indicators.quote[0].close[jump.chart.result[0].indicators.quote[0].close.length - 1] = 10000;

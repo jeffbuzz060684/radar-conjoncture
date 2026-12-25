@@ -2594,6 +2594,15 @@ t("v11.2: secours Pages et cron — dernier fichier valide restauré si généra
       pages.indexOf("cp /tmp/radar-data-historique.last-valid.json data-historique.json") < pages.indexOf("Valider les repères historiques avant upload") &&
       pages.indexOf("Valider les repères historiques avant upload") < pages.indexOf("actions/upload-pages-artifact@v3");
   })());
+t("v11.2: générateur — chaque proxy est validé isolément puis le payload final reste strictement validé et les erreurs sont annotées",
+  (function () {
+    var fetch = fs.readFileSync(path.join(ROOT, "tools", "fetch-historique.js"), "utf8");
+    var validator = fs.readFileSync(path.join(ROOT, "tools", "validate-historique.js"), "utf8");
+    return fetch.indexOf("assets[id] = validateCandidate(id, candidate, generatedAt)") !== -1 &&
+      fetch.indexOf("V.validate(payload, true)") !== -1 &&
+      validator.indexOf("function validate(rawInput, quiet)") !== -1 &&
+      validator.indexOf("::error::data-historique.json") !== -1;
+  })());
 t("v11.2: CI — harnais historique et validateur ajoutés sans retirer les tests existants",
   (function () {
     var ci = fs.readFileSync(path.join(ROOT, ".github", "workflows", "ci.yml"), "utf8");

@@ -13,6 +13,7 @@
 const fs = require('fs');
 const path = require('path');
 const H = require('../historique.js');
+const V = require('./validate-historique.js');
 
 const OUT = path.join(__dirname, '..', 'data-historique.json');
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36';
@@ -136,8 +137,23 @@ async function fetchYahoo(symbol, period1, period2) {
     throw lastError || new Error('Yahoo injoignable pour ' + symbol);
 }
 
+// Valide un seul candidat avec les mêmes contrôles que le fichier complet.
+// Ainsi un proxy contradictoire est écarté sans sacrifier les autres blocs.
+function validateCandidate(id, candidate, generatedAt) {
+  const single = H.sanitizePayload({
+    version: 1,
+    generatedAt,
+    assets: { [id]: candidate },
+    warnings: []
+  });
+  if (!single) throw new Error('bloc non canonique pour ' + id);
+  V.validate(single, true);
+  return single.assets[id];
+}
+
 async function main() {
   const now = Date.now();
+  const generatedAt = new Date(now).toISOString();
   const start = new Date(now);
   start.setUTCFullYear(start.getUTCFullYear() - 11);
   start.setUTCMonth(0, 1);
@@ -158,7 +174,8 @@ async function main() {
     const proxy = H.PROXIES[id];
     try {
       const raw = await fetchYahoo(proxy.symbol, period1, period2);
-      assets[id] = buildAssetFromChart(id, raw);
+      const candidate = buildAssetFromChart(id, raw);
+      assets[id] = validateCandidate(id, candidate, generatedAt);
       updated++;
       console.log(proxy.symbol + ' : ' + assets[id].monthly.length + ' mois jusqu\'à ' + assets[id].monthly[assets[id].monthly.length - 1].ym + ', cours ' + assets[id].latest.close + ' EUR du ' + assets[id].latest.date);
     } catch (e) {
@@ -170,17 +187,18 @@ async function main() {
   if (!updated) throw new Error('aucun proxy actualisé : ancien fichier conservé sans réécriture');
   const payload = H.sanitizePayload({
     version: 1,
-    generatedAt: new Date(now).toISOString(),
+    generatedAt,
     assets,
     warnings
   });
   if (!payload) throw new Error('payload final invalide : aucune écriture');
+  V.validate(payload, true);
   fs.writeFileSync(OUT, JSON.stringify(payload, null, 1) + '\n');
   console.log('data-historique.json écrit : ' + updated + ' proxy(s) actualisé(s), ' + warnings.length + ' conservé(s) ou absent(s).');
 }
 
 if (require.main === module) {
-  main().catch(e => { console.error('ERREUR :', e.message); process.exit(1); });
+  main().catch(e => { console.error('::error::Génération historique : ' + e.message); process.exit(1); });
 }
 
-module.exports = { dateInTimeZone, buildAssetFromChart, fetchJson, fetchYahoo, main };
+module.exports = { dateInTimeZone, buildAssetFromChart, validateCandidate, fetchJson, fetchYahoo, main };

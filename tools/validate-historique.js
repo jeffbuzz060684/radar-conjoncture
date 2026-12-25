@@ -26,8 +26,8 @@ function walkKeys(value) {
   });
 }
 
-function validate() {
-  const raw = JSON.parse(fs.readFileSync(FILE, 'utf8'));
+function validate(rawInput, quiet) {
+  const raw = rawInput || JSON.parse(fs.readFileSync(FILE, 'utf8'));
   exactKeys(raw, PAYLOAD_KEYS, 'payload');
   walkKeys(raw);
   const clean = H.sanitizePayload(raw);
@@ -79,13 +79,15 @@ function validate() {
     historyLast: raw.assets[id].monthly[raw.assets[id].monthly.length - 1].ym,
     latest: raw.assets[id].latest
   }));
-  console.log('data-historique.json valide : ' + summary.length + ' proxy(s), identité/devise/calendrier/calculs et absence de données personnelles contrôlés.');
-  console.log(JSON.stringify(summary, null, 2));
+  if (!quiet) {
+    console.log('data-historique.json valide : ' + summary.length + ' proxy(s), identité/devise/calendrier/calculs et absence de données personnelles contrôlés.');
+    console.log(JSON.stringify(summary, null, 2));
+  }
   return summary;
 }
 
 if (require.main === module) {
-  try { validate(); } catch (e) { console.error('ERREUR data-historique.json :', e.message); process.exit(1); }
+  try { validate(); } catch (e) { console.error('::error::data-historique.json : ' + e.message); process.exit(1); }
 }
 
 module.exports = { validate, exactKeys, walkKeys };
