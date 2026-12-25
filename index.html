@@ -64,6 +64,10 @@
   .part .v { font-variant-numeric: tabular-nums; white-space: nowrap; }
   .pt-pos { color: var(--good); } .pt-neg { color: var(--bad); } .pt-zero { color: var(--mut); }
   .veh { font-size: 12px; margin-top: 8px; color: var(--txt); line-height: 1.45; }
+  .hist-line { margin-top: 8px; font-size: 12px; line-height: 1.5; white-space: normal; }
+  .hist-line details { margin-top: 4px; }
+  .hist-line summary { cursor: pointer; color: var(--acc); }
+  .hist-good { color: var(--good); } .hist-mid { color: var(--mid); } .hist-bad { color: var(--bad); } .hist-mut { color: var(--mut); }
 
   /* Paliers */
   .palrow { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px dashed rgba(148,163,184,.18); font-size: 13.5px; }
@@ -216,7 +220,7 @@
 <header>
   <div class="hrow">
     <h1>📡 Radar <span>Conjoncture</span></h1>
-    <span class="badge">🔄 Maj auto quotidienne · <b>v11.1</b></span>
+    <span class="badge">🔄 Maj auto quotidienne · <b>v11.2</b></span>
   </div>
   <div class="hrow" style="margin-top:6px">
     <span class="chip" id="dataChip">—</span>
@@ -234,6 +238,7 @@
       <div id="aujEuro"></div>
       <div id="aujAction" class="auj-zone"></div>
       <div id="aujMarche" class="auj-zone"></div>
+      <div id="aujHist" class="auj-zone"></div>
       <div id="aujData" class="auj-zone"></div>
       <input type="file" id="aujImportFile" accept=".json,application/json,text/plain" style="display:none">
     </div>
@@ -465,6 +470,7 @@
 
 <script src="vehicles.js"></script>
 <script src="logic.js"></script>
+<script src="historique.js"></script>
 <script src="cac.js"></script>
 <script src="fundamentals.js"></script>
 <script src="scanner.js"></script>
@@ -2024,6 +2030,115 @@ function renderPatrimoine(radar) {
   }
 }
 
+// ---- v11.2 : repères historiques, lecture distincte des scores et de la cascade ----
+var HIST_URL = "data-historique.json";
+var HIST_CACHE_KEY = "radar-historique-v1";
+var histState = { payload: null, loading: false, error: "" };
+
+function histFmt(v, dec) {
+  if (typeof v !== "number" || !isFinite(v)) return "?";
+  var s = Math.abs(v).toFixed(dec === undefined ? 2 : dec).split(".");
+  s[0] = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  return (v < 0 ? "-" : "") + s.join(",");
+}
+function histDateFr(iso) {
+  return typeof iso === "string" && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4) : "date inconnue";
+}
+function histClass(status) {
+  return status === "favorable" ? "hist-good" : status === "insuffisant" ? "hist-mut" :
+    status === "perime" ? "hist-bad" : "hist-mid";
+}
+function histRadarAsset(radar, id) {
+  if (!radar || !Array.isArray(radar.list)) return null;
+  for (var i = 0; i < radar.list.length; i++) if (radar.list[i].id === id) return radar.list[i];
+  return null;
+}
+function histEvaluation(id, radar) {
+  var H = RadarHistorique;
+  var raw = histState.payload && histState.payload.assets ? histState.payload.assets[id] : null;
+  var evaluation = raw ? H.evaluateAsset(id, raw, Date.now()) : { status: "insuffisant", reason: "absent" };
+  return { evaluation: evaluation, cross: H.crossRead(id, evaluation, histRadarAsset(radar, id)), proxy: H.PROXIES[id] };
+}
+function histPriceBlock(id, d, radar) {
+  var H = RadarHistorique, x = histEvaluation(id, radar), ev = x.evaluation, cross = x.cross, p = x.proxy;
+  var html = "";
+  if (ev.status === "ok" && ev.metrics) {
+    var m = ev.metrics;
+    html = '<div class="' + histClass(cross.status) + '"><b>📏 ' + esc(p.symbol) + ' : ' + esc(H.signalLabel(m.signal)) + '</b> · percentile ' + esc(histFmt(m.percentile, 1)) + '/100</div>' +
+      '<div class="mut">Cours ' + esc(histFmt(m.price, 2)) + ' € du ' + esc(histDateFr(m.date)) + ' · ratio ' + esc(histFmt(m.ratio, 3)) +
+      ' · moyenne 12 mois ' + esc(histFmt(m.ma12, 2)) + ' € · moyenne 36 mois ' + esc(histFmt(m.ma36, 2)) + ' €</div>';
+  } else {
+    html = '<div class="hist-mut"><b>📏 ' + esc(p.symbol) + ' : aucun signal historique</b></div>' +
+      '<div class="mut">Données absentes, invalides ou périmées. Le score et les versements existants ne changent pas.</div>';
+  }
+  var identity = p.isin ? "ISIN " + p.isin : "ticker " + p.symbol;
+  var source = ev.asset ? ev.asset.source : "Série non fournie dans le dernier fichier validé.";
+  var history = ev.asset ? ev.asset.monthly.length + " clôtures mensuelles, jusqu'à " + ev.asset.monthly[ev.asset.monthly.length - 1].ym + " ; cours quotidien séparé." : "Historique exploitable non disponible.";
+  html += '<details><summary>Identité, croisement et limites</summary>' +
+    '<div style="margin-top:5px"><b>' + esc(cross.label) + '</b> · ' + esc(cross.text) + '</div>' +
+    '<div class="mut" style="margin-top:5px">Proxy : ' + esc(p.name) + ' · ' + esc(identity) + ' · ' + esc(p.market) + ' · ' + esc(p.currency) + '.<br>' +
+    esc(p.note) + '<br>' + esc(history) + '<br>Source : ' + esc(source) + '<br>' +
+    'Ratio = cours / moyenne des 36 clôtures mensuelles précédentes, comparé aux 60 ratios mensuels précédents. Minimum 96 mois. Seuils 33 et 67. Ce repère ne modifie ni le score, ni les paliers, ni la cascade. L’adéquation à ton portefeuille reste lue dans « Ma décision » et « Ton prochain euro », jamais déduite du seul prix.</div></details>';
+  return html;
+}
+function histCarryBlock(id, d) {
+  var H = RadarHistorique, p = H.PROXIES[id], carry = H.carryRead(id, d);
+  return '<div class="' + histClass(carry.status) + '"><b>📏 ' + esc(p.name) + ' : ' + esc(carry.label) + '</b></div>' +
+    '<div class="mut">' + esc(carry.text) + '</div>' +
+    '<details><summary>Pourquoi pas une moyenne de cours ?</summary><div class="mut" style="margin-top:5px">' + esc(p.note) +
+    ' La conjoncture et le carry restent lisibles dans le score existant, sans percentile de prix inventé.</div></details>';
+}
+function histMethodBlock() {
+  return '<details class="why"><summary>Méthode, backtest IWDA et limites</summary><div class="mut" style="margin-top:6px">' +
+    'Le ratio et le percentile sont deux informations distinctes. Un bas de fourchette demande en plus une stabilisation au-dessus de la moyenne 12 mois. Les données contradictoires ou périmées ne donnent aucun signal.' +
+    '<br><br><b>Backtest descriptif IWDA : série de 2009-09 à 2026-11, 111 signaux calculables de 2017-09 à 2026-11.</b> Rendements médians à 12 mois mesurés sur 99 signaux de 2017-09 à 2025-11 : bas de fourchette 19,38 % (n=37), norme 9,20 % (n=26), haut 6,24 % (n=36), ensemble 11,25 % (n=99). ' +
+    'Dans la simulation de 100 € disponibles par mois sur ces 111 mois, le DCA continu termine à 20 828,62 € contre 15 987,77 € pour les achats sur bas de fourchette seulement : attendre laisse du cash non investi.' +
+    '<br><br>La simulation suppose une exécution théorique à la clôture qui donne le signal, hypothèse qui peut surestimer les résultats. Rendements à 12 mois chevauchants, seuils heuristiques, frais, fiscalité et rémunération du cash exclus. Pas de preuve causale ni de validation indépendante. Le module éclaire un apport exceptionnel et ne suspend aucun versement. L’adéquation au portefeuille reste portée par « Ma décision » et « Ton prochain euro », jamais déduite du seul prix.' +
+    '<br><br>Sources : <a href="https://finance.yahoo.com/quote/IWDA.AS/" target="_blank" rel="noopener">Yahoo Finance, IWDA.AS</a> · <a href="https://corporate.vanguard.com/content/dam/corp/research/pdf/cost_averaging_invest_now_or_temporarily_hold_your_cash.pdf" target="_blank" rel="noopener">Vanguard, Cost Averaging</a>.' +
+    '</div></details>';
+}
+function renderHistorique(d, radar) {
+  var eH = $("aujHist");
+  if (!eH || !d || !radar) return;
+  if (typeof RadarHistorique === "undefined") {
+    eH.innerHTML = '<div class="mut">📏 Module historique indisponible. Les moteurs existants restent inchangés.</div>';
+    return;
+  }
+  eH.innerHTML = '<div class="mut">📏 Acheter par rapport à l\'habitude du marché</div>' + histPriceBlock("actions", d, radar) + histMethodBlock() +
+    (histState.error ? '<div class="warnbox">⚠️ ' + esc(histState.error) + '</div>' : "");
+  radar.list.forEach(function (a) {
+    var target = $("hist-" + a.id);
+    if (!target) return;
+    var proxy = RadarHistorique.PROXIES[a.id];
+    target.innerHTML = proxy && proxy.kind === "carry" ? histCarryBlock(a.id, d) : histPriceBlock(a.id, d, radar);
+  });
+}
+function histApplyPayload(raw, persist) {
+  if (typeof RadarHistorique === "undefined") return false;
+  var clean = RadarHistorique.sanitizePayload(raw);
+  if (!clean) return false;
+  histState.payload = clean;
+  histState.error = "";
+  if (persist) { try { localStorage.setItem(HIST_CACHE_KEY, JSON.stringify(clean)); } catch (e) {} }
+  if (state.data && typeof radarAll === "function") renderHistorique(state.data, radarAll(state.data));
+  return true;
+}
+function loadHistorique() {
+  if (typeof RadarHistorique === "undefined" || histState.loading) return;
+  try {
+    var cached = JSON.parse(localStorage.getItem(HIST_CACHE_KEY) || "null");
+    if (cached) histApplyPayload(cached, false);
+  } catch (e) {}
+  histState.loading = true;
+  fetch(HIST_URL).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (j) { if (!histApplyPayload(j, true)) throw new Error("payload historique invalide"); })
+    .catch(function () {
+      histState.error = "Le relevé historique distant n'a pas pu être actualisé. Le dernier cache validé reste affiché avec sa propre date, sans nouveau signal si celui-ci est périmé.";
+      if (state.data && typeof radarAll === "function") renderHistorique(state.data, radarAll(state.data));
+    })
+    .then(function () { histState.loading = false; });
+}
+
 function renderRadar() {
   expirePostureOverride();   // v5.8 : forçage expiré (> 30 j) → retour auto silencieux
   var d = state.data;
@@ -2052,11 +2167,13 @@ function renderRadar() {
       '<span class="score">' + a.score + "</span></div>" +
       '<div class="bar"><i class="' + a.badge.cls + '" style="width:' + a.score + '%"></i></div>' +
       vehHtml +
+      '<div class="hist-line" id="hist-' + esc(a.id) + '"></div>' +
       '<details class="why"><summary>Pourquoi ce score ?</summary><div class="parts">' + partsHtml + "</div></details>";
     listEl.appendChild(el);
   });
 
   renderAujourdhui(d, radar);   // v8.1 : carte 📍 Aujourd'hui — l'écran simple (1re carte, dépend des mêmes moteurs)
+  renderHistorique(d, radar);   // v11.2 : repères historiques séparés, aucun changement de score ou de flux
   renderPatrimoine(radar);   // v5.12 : tes 7 actifs réels, toujours visibles (carte 👤)
   renderDecision(d, radar);   // v6.0 : carte 🎯 Ma décision — flux du mois, supplément, stock
   renderCascade(d, radar);   // v8.0 : carte 💧 cascade — destination du prochain euro (re-rendue par renderRadar après toute saisie ✏️)
@@ -2983,7 +3100,8 @@ var NOTIFY_OLD_KEY = "radar-telegram-v1"; // configs Telegram v5.1, lues et migr
   }).join("") +
   "<li style='margin-top:6px'><b style='color:#cbd5e1'>Mise à jour automatique :</b> à chaque ouverture, l'app récupère le relevé hebdomadaire vérifié (data.json, mis à jour le lundi par l'assistant) puis le relevé quotidien automatique (data-daily.json : cours IWDA en euros <b>Euronext Amsterdam IWDA.AS</b> + références 52 sem. de la même source + VIX lissé + taux de dépôt BCE via l'API officielle ECB Data Portal + inflation zone euro via l'API officielle Eurostat quand sa période est récente, généré chaque soir de semaine par GitHub Actions) — les paliers réagissent donc chaque jour, pas seulement le lundi. Or & BTC en direct via l'API publique CoinGecko (or via PAXG = 1 once, ± léger premium). Un nouveau plus haut 52 sem. réinitialise automatiquement les paliers déployés (nouvel épisode, tracé dans l'onglet Suivi). Aucune saisie nécessaire.</li>" +
   "<li style='margin-top:6px'><b style='color:#cbd5e1'>Notifications :</b> quand un palier est franchi et à déployer, tu peux être prévenu <b>même app fermée</b> — le workflow GitHub envoie un message ntfy après chaque relevé quotidien (sujet en secret Actions <code>NTFY_TOPIC</code>, choisi long et aléatoire car un sujet ntfy n'est pas authentifié). En secours, l'app ouverte peut notifier elle-même via ntfy ou Telegram (onglet Suivi, carte 🔔). La config navigateur reste sur ce téléphone, jamais exportée ni poussée sur GitHub.</li>" +
-  "<li style='margin-top:6px'><b style='color:#cbd5e1'>Instruments exemples :</b> chaque actif de l'onglet Radar affiche un véhicule concret vérifié le 17/10/2026 — justETF, extraETF, Boursorama, DCA Tracker (éligibilité PEA), ASPIM (SCPI). Exemples indicatifs, pas des recommandations.</li>";
+  "<li style='margin-top:6px'><b style='color:#cbd5e1'>Instruments exemples :</b> chaque actif de l'onglet Radar affiche un véhicule concret vérifié le 17/10/2026 — justETF, extraETF, Boursorama, DCA Tracker (éligibilité PEA), ASPIM (SCPI). Exemples indicatifs, pas des recommandations.</li>" +
+  "<li style='margin-top:6px'><b style='color:#cbd5e1'>Repères historiques :</b> data-historique.json est généré chaque soir de semaine et avant déploiement depuis les clôtures quotidiennes Yahoo Finance. Proxys IWDA.AS (actions), IEGA.AS (obligations), XAD5.DE (or) et BTC-EUR (crypto) ; monétaire et SCPI lus par le carry. Minimum 96 mois, mois courant exclu, identité, devise, continuité et fraîcheur contrôlées. En cas d'échec, le dernier bloc valide est conservé avec sa date et aucun signal n'est inventé.</li>";
 })();
 
 // ---- Init ----
@@ -2996,6 +3114,7 @@ if ($("btnMode")) $("btnMode").addEventListener("click", function () {
 load();
 buildForm();
 renderRadar();
+loadHistorique();
 if (!state.history.length) { commitSnapshot(false); save(); }
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
