@@ -26,6 +26,11 @@ jobs:
           node-version: 20
       - name: Valider les fichiers de données (schéma + plages plausibles)
         run: node tools/validate-data.js
+      - name: Actualiser les repères historiques (best effort)
+        timeout-minutes: 10
+        run: node tools/fetch-historique.js || echo "::warning::Relevé historique en échec, dernier fichier validé conservé"
+      - name: Valider les repères historiques avant upload
+        run: node tools/validate-historique.js
       - name: Générer les icônes PNG
         run: node tools/gen-icons.js
       - name: Secours cotations SBF 120 (anti-doublon 20 min)

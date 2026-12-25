@@ -74,6 +74,9 @@ store["radar-versements"] = JSON.stringify([
   { label: "CTO Trade Republic — Sparpläne (5 plans × 25 €)", montant: 125, jour: "mensuel", detail: "ESG Multi-Asset · WEHI USD · Managed Futures · Global Efficient Core · S&P 500 Top 20" }
 ]);
 
+// v11.2 : dernier relevé historique validé déjà en cache, le fetch simulé échouera ensuite.
+store["radar-historique-v1"] = fs.readFileSync(path.join(ROOT, "data-historique.json"), "utf8");
+
 // v9.8 : journal des mouvements du screen pré-chargé (comme sur le téléphone de Jade : le bot
 // l'a déjà écrit — TOTALENERGIES entrée au screen il y a 2 j → section 📜 + badge 🆕 attendus)
 var slD2 = new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10);
@@ -90,7 +93,7 @@ function run(src, name) {
 
 // 1. Scripts servis dans l'ordre du document (cac.js v7.7 : moteur du classement CAC 40, avant le script UI ;
 // fundamentals.js v9.6 : fondamentaux vérifiés à la main + grille banques, données statiques sourcées)
-["vehicles.js", "logic.js", "cac.js", "fundamentals.js"].forEach(function (f) {
+["vehicles.js", "logic.js", "historique.js", "cac.js", "fundamentals.js"].forEach(function (f) {
   var err = run(fs.readFileSync(path.join(ROOT, f), "utf8"), f);
   if (err) { console.log(err); process.exit(1); }
 });
@@ -122,6 +125,25 @@ ck("sous-titre auto : « score actions (timing) = pilote »", txt("advicePosture
 ck("synthèse v5.10 : la phrase d'entrée d'apport est celle du verdict partagé (« Entrée : … »)", /Entrée :/.test(txt("adviceSynthese")));
 ck("state.data chargé (dateData)", sandbox.state && sandbox.state.data && sandbox.state.data.dateData);
 ck("pas d'override au départ", sandbox.state.postureOverride === null);
+
+// v11.2 : repères historiques rendus depuis le cache malgré le réseau simulé en panne.
+ck("v11.2 : carte 📍 — IWDA haut de fourchette relatif, percentile 71,7 et cours daté",
+  txt("aujHist").indexOf("IWDA.AS") !== -1 && txt("aujHist").indexOf("haut de fourchette relatif") !== -1 &&
+  txt("aujHist").indexOf("71,7/100") !== -1 && txt("aujHist").indexOf("131,27 € du 23/12/2026") !== -1);
+ck("v11.2 : moyennes et ratio affichés séparément",
+  txt("aujHist").indexOf("ratio 1,241") !== -1 && txt("aujHist").indexOf("moyenne 12 mois 120,67 €") !== -1 &&
+  txt("aujHist").indexOf("moyenne 36 mois 105,74 €") !== -1);
+ck("v11.2 : backtest et limite du DCA visibles sans promesse de performance",
+  txt("aujHist").indexOf("19,38 %") !== -1 && txt("aujHist").indexOf("20 828,62 €") !== -1 &&
+  txt("aujHist").indexOf("15 987,77 €") !== -1 && txt("aujHist").indexOf("Pas de preuve causale") !== -1);
+ck("v11.2 : ligne actions du classement et proxys absents sans signal inventé",
+  txt("hist-actions").indexOf("IWDA.AS") !== -1 && txt("hist-obligations").indexOf("aucun signal historique") !== -1 &&
+  txt("hist-or").indexOf("aucun signal historique") !== -1 && txt("hist-crypto").indexOf("aucun signal historique") !== -1);
+ck("v11.2 : monétaire et SCPI basculent sur le carry, pas sur une moyenne de cours",
+  txt("hist-monetaire").indexOf("Carry monétaire") !== -1 && txt("hist-monetaire").indexOf("Pas de moyenne de cours") !== -1 &&
+  txt("hist-immo").indexOf("Carry immobilier") !== -1 && txt("hist-immo").indexOf("liquidité") !== -1);
+ck("v11.2 : cache historique toujours présent après l'échec réseau simulé",
+  (store["radar-historique-v1"] || "").indexOf("IWDA.AS") !== -1 && sandbox.histState.payload && sandbox.histState.payload.assets.actions);
 
 // 6. Override manuel → conseil + persistance + affichage honnête (v5.8)
 els.postureSel.value = "Offensive";
@@ -570,6 +592,18 @@ Promise.resolve().then(function () {}).then(function () {}).then(function () {
   ck("v7.7 : réseau en échec AVEC cache → le classement du cache reste affiché (« Relevé indisponible » ne l'écrase JAMAIS)",
     String(els.cacList.innerHTML).indexOf("TOTALENERGIES") !== -1 && String(els.cacList.innerHTML).indexOf("ACCOR") !== -1 &&
     String(els.cacList.innerHTML).indexOf("Relevé indisponible") === -1);
+
+// v11.2 : un historique.js périmé ou absent dégrade seulement ce module, jamais toute la page.
+var histSave = sandbox.RadarHistorique;
+sandbox.RadarHistorique = undefined;
+var histSkew = true;
+try { sandbox.renderRadar(); } catch (eHist) { histSkew = false; }
+ck("v11.2 : anti-skew — module historique absent sans page blanche",
+  histSkew && txt("aujHist").indexOf("Module historique indisponible") !== -1 && txt("advicePosture").indexOf("/100") !== -1);
+sandbox.RadarHistorique = histSave;
+sandbox.renderRadar();
+ck("v11.2 : guérison au retour du module avec le cache validé",
+  txt("aujHist").indexOf("IWDA.AS") !== -1 && txt("aujHist").indexOf("haut de fourchette relatif") !== -1);
 
 // 10. Bilan
 var fail = checks.filter(function (c) { return !c.ok; });

@@ -392,7 +392,7 @@ var SCANNER = (function () {
         return Promise.resolve(null);
       }
       var url = urls[i++];
-      return fetch(url + "?v=" + Date.now()).then(function (r) {
+      return fetch(url).then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
         return r.json();
       }).then(function (j) {
@@ -413,7 +413,7 @@ var SCANNER = (function () {
   function loadDetails() {
     if (state.details) return Promise.resolve(state.details);
     if (state.detailsPromise) return state.detailsPromise;
-    state.detailsPromise = fetch("etf-details.json?v=" + Date.now())
+    state.detailsPromise = fetch("etf-details.json")
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (j) { state.details = j; return j; })
       .catch(function () { state.details = { funds: {} }; return state.details; });

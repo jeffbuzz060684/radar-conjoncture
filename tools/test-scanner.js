@@ -1,4 +1,4 @@
-/* Radar v10.0 — tests du moteur 🔎 Scanner ETF (scanner.js) + gardes d'intégration.
+/* Radar v11.2 — tests du moteur 🔎 Scanner ETF (scanner.js) + gardes d'intégration.
  * Usage : node tools/test-scanner.js  (0 échec obligatoire en CI) */
 "use strict";
 const fs = require("fs");
@@ -45,7 +45,7 @@ const S = require(path.join(ROOT, "scanner.js"));
   ok(!domTouched, "chargement de scanner.js sans toucher au DOM");
 }
 
-/* ---- intégration index.html / sw.js / workflows (pattern v10.0) ---- */
+/* ---- intégration index.html / sw.js / workflows (pattern v11.2) ---- */
 {
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   ok(html.indexOf('<script src="scanner.js"></script>') >= 0, "index.html : script scanner.js chargé");
@@ -53,12 +53,18 @@ const S = require(path.join(ROOT, "scanner.js"));
   ok(html.indexOf('data-v="etf"') >= 0, "index.html : bouton nav data-v=etf");
   ok(html.indexOf('ScannerRender') >= 0, "index.html : handler nav ScannerRender");
   ok(html.indexOf('id="scannerRoot"') >= 0, "index.html : scannerRoot présent");
-  ok(html.indexOf("v10.0") >= 0, "index.html : badge v10.0");
+  ok(html.indexOf("<b>v11.2</b>") >= 0, "index.html : badge v11.2");
 
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
   ok(sw.indexOf("./scanner.js") >= 0, "sw.js : scanner.js dans SHELL");
-  ok(sw.indexOf('radar-v49') >= 0, "sw.js : cache radar-v49");
+  ok(sw.indexOf("./historique.js") >= 0, "sw.js : historique.js dans SHELL");
+  ok(sw.indexOf('radar-v50') >= 0, "sw.js : cache radar-v50");
   ok(sw.indexOf("etf-catalogue.json") >= 0, "sw.js : etf-catalogue.json géré");
+  ok(sw.indexOf("./etf-catalogue-seed.json") >= 0, "sw.js : seed ETF disponible hors ligne dès l'installation");
+  ok(sw.indexOf("data-historique.json") >= 0, "sw.js : data-historique.json géré");
+  const scannerSrc = fs.readFileSync(path.join(ROOT, "scanner.js"), "utf8");
+  ok(scannerSrc.indexOf('fetch(url + "?v="') === -1 && scannerSrc.indexOf('fetch("etf-details.json?v="') === -1,
+    "scanner.js : pas de paramètre anti-cache qui empêcherait le repli hors ligne");
 
   const pages = fs.readFileSync(path.join(ROOT, ".github", "workflows", "pages.yml"), "utf8");
   ok(pages.indexOf("fetch-etf-catalog.js") >= 0, "pages.yml : fetch catalogue best-effort");
