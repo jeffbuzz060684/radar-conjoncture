@@ -233,7 +233,7 @@ function strategyOf(d, der, paliers, top) {
   if (der && der.msciIncoherent && num(d.msci) !== null && num(d.msciHigh52) !== null) {
     lines.push("⛔ RÉFÉRENCES INCOHÉRENTES : le cours (" + d.msci + " €) est à " + r1(der.ddMsci) + " % du sommet 52 sem. (" + d.msciHigh52 + " €) — unités probablement mélangées (USD/EUR). Les paliers sont désactivés. Utilise « Valeurs du 16/10/2026 » (onglet Données) pour réparer, ou réinstalle la carte.");
   } else {
-  lines.push("Socle inchangé : 1 475 €/mois tout compris en versements automatiques — PEA Bourse Direct 1 000 €/mois DCAM (Amundi PEA Monde) + 200 €/mois TotalEnergies (exécution le 07) + 125 €/mois de Sparpläne Trade Republic (5 × 25 €) + 150 €/mois AV Louve Infinity. La conjoncture ne change pas le socle, et on ne vend jamais sur baisse.");
+  lines.push("Socle inchangé : 1 575 €/mois tout compris en versements automatiques — PEA Bourse Direct 1 000 €/mois DCAM (Amundi PEA Monde) + 200 €/mois TotalEnergies (exécution le 07) + 125 €/mois de Sparpläne Trade Republic (5 × 25 €) + 150 €/mois AV Louve Infinity + 100 €/mois AV Ramify Vie. La conjoncture ne change pas le socle, et on ne vend jamais sur baisse.");
   var next = null, i;
   for (i = 0; i < paliers.length; i++) {
     if (paliers[i].atteint && !d.paliersDone["p" + paliers[i].p]) { next = paliers[i]; break; }
@@ -1391,6 +1391,181 @@ function perfVsWorld(versements, valeurFinale, serieIwda, dateFinale) {
   };
 }
 
+// ---------- v11.4 : schéma strict et sécurité des imports patrimoine ----------
+// Listes partagées par le module 💼 et par le validateur. Les identifiants du fichier ne sont
+// jamais conservés : ils sont régénérés à l'import. Les nombres doivent être de vrais nombres
+// JSON finis, pas des chaînes converties silencieusement.
+var PAT_ENVELOPE_TYPES = ["PEA","PEA-PME","Assurance-vie","Compte-titres","Livret / Épargne","Compte courant","Immobilier","Crypto","SCPI","Crowdfunding","Autre"];
+var PAT_CATEGORIES = ["Actions","ETF","Obligations","Fonds","Crypto","Immobilier","Liquidités","Métal","SCPI","Crowdfunding","Art","Défiscalisation","Autre"];
+var PAT_PALETTE = ["#38bdf8","#34d399","#fbbf24","#f472b6","#a78bfa","#fb7185","#4ade80","#f97316","#22d3ee","#e879f9"];
+var PAT_CAT_COLORS = {"Actions":"#38bdf8","ETF":"#34d399","Obligations":"#a78bfa","Fonds":"#fbbf24","Crypto":"#f472b6","Immobilier":"#f97316","Liquidités":"#4ade80","Métal":"#e879f9","SCPI":"#f59e0b","Crowdfunding":"#60a5fa","Art":"#e11d48","Défiscalisation":"#a16207","Autre":"#94a3b8"};
+
+function patImportFail(message) { throw new Error(message); }
+function patPlainObject(value, label) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) patImportFail(label + " doit être un objet.");
+  var proto = Object.getPrototypeOf(value);
+  if (proto !== Object.prototype && proto !== null) patImportFail(label + " a un prototype inhabituel.");
+  return value;
+}
+function patAllowedKeys(obj, allowed, label) {
+  Object.keys(obj).forEach(function (key) {
+    if (allowed.indexOf(key) < 0) patImportFail(label + " : clé non autorisée « " + key + " ».");
+  });
+}
+function patImportString(value, label, max, required) {
+  if (value === undefined || value === null || value === "") {
+    if (required) patImportFail(label + " est obligatoire.");
+    return "";
+  }
+  if (typeof value !== "string") patImportFail(label + " doit être une chaîne.");
+  if (/[\u0000-\u001f\u007f]/.test(value)) patImportFail(label + " contient un caractère de contrôle.");
+  var out = value.replace(/\s+/g, " ").trim();
+  if (required && !out) patImportFail(label + " est obligatoire.");
+  if (out.length > max) patImportFail(label + " dépasse " + max + " caractères.");
+  return out;
+}
+function patImportNumber(value, label, min, max) {
+  if (typeof value !== "number" || !isFinite(value) || value < min || value > max) {
+    patImportFail(label + " doit être un nombre fini entre " + min + " et " + max + ".");
+  }
+  return value;
+}
+function patImportColor(value, fallback) {
+  if (value === undefined || value === null || value === "") return fallback;
+  if (typeof value !== "string" || !/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(value)) {
+    patImportFail("Couleur invalide : seuls #RGB et #RRGGBB sont acceptés.");
+  }
+  var hex = value.slice(1).toLowerCase();
+  if (hex.length === 3) hex = hex.charAt(0) + hex.charAt(0) + hex.charAt(1) + hex.charAt(1) + hex.charAt(2) + hex.charAt(2);
+  return "#" + hex;
+}
+function patImportId(value, label) {
+  if (value === undefined) return;
+  if (typeof value !== "string" || value.length > 100 || /[\u0000-\u001f\u007f]/.test(value)) {
+    patImportFail(label + " : identifiant invalide.");
+  }
+}
+function patrimoineCounts(data) {
+  var out = { envelopes: 0, assets: 0, snapshots: 0 };
+  if (!data || !Array.isArray(data.envelopes)) return out;
+  out.envelopes = data.envelopes.length;
+  data.envelopes.forEach(function (env) {
+    if (env && Array.isArray(env.assets)) out.assets += env.assets.length;
+  });
+  if (Array.isArray(data.snapshots)) out.snapshots = data.snapshots.length;
+  return out;
+}
+function sanitizePatrimoineImport(raw, options) {
+  var opts = options || {};
+  var types = opts.types || PAT_ENVELOPE_TYPES;
+  var categories = opts.categories || PAT_CATEGORIES;
+  var palette = opts.palette || PAT_PALETTE;
+  var idFactory = opts.idFactory || function () {
+    patImportFail("Générateur d'identifiant manquant.");
+  };
+  patPlainObject(raw, "Fichier");
+  patAllowedKeys(raw, ["savedAt","envelopes","snapshots","versements","driveCfg"], "Fichier");
+  if (!Array.isArray(raw.envelopes)) patImportFail("La liste envelopes est obligatoire.");
+  if (raw.envelopes.length > 200) patImportFail("Import limité à 200 enveloppes.");
+  var warnings = [];
+  if (Object.prototype.hasOwnProperty.call(raw, "driveCfg")) {
+    warnings.push("La configuration Drive ancienne n'est pas importée.");
+  }
+  var savedAt = 0;
+  if (raw.savedAt !== undefined) savedAt = patImportNumber(raw.savedAt, "savedAt", 0, 8640000000000000);
+  var totalAssets = 0;
+  var defaults = 0;
+  var envelopes = raw.envelopes.map(function (env, ei) {
+    var label = "Enveloppe " + (ei + 1);
+    patPlainObject(env, label);
+    patAllowedKeys(env, ["id","name","type","color","assets"], label);
+    patImportId(env.id, label);
+    var name = patImportString(env.name, label + " : nom", 120, true);
+    var type = patImportString(env.type, label + " : type", 60, false) || "Autre";
+    if (types.indexOf(type) < 0) patImportFail(label + " : type hors liste « " + type + " ».");
+    if (!env.type) defaults++;
+    if (!Array.isArray(env.assets)) patImportFail(label + " : la liste assets est obligatoire.");
+    if (env.assets.length > 2000) patImportFail(label + " : import limité à 2 000 actifs par enveloppe.");
+    totalAssets += env.assets.length;
+    if (totalAssets > 10000) patImportFail("Import limité à 10 000 actifs au total.");
+    var color = patImportColor(env.color, palette[ei % palette.length]);
+    if (!env.color) defaults++;
+    var assets = env.assets.map(function (asset, ai) {
+      var aLabel = label + ", actif " + (ai + 1);
+      patPlainObject(asset, aLabel);
+      patAllowedKeys(asset, ["id","name","category","quantity","buyPrice","currentPrice"], aLabel);
+      patImportId(asset.id, aLabel);
+      var aName = patImportString(asset.name, aLabel + " : nom", 160, true);
+      var category = patImportString(asset.category, aLabel + " : catégorie", 60, false) || "Autre";
+      if (categories.indexOf(category) < 0) patImportFail(aLabel + " : catégorie hors liste « " + category + " ».");
+      if (!asset.category) defaults++;
+      return {
+        id: String(idFactory()),
+        name: aName,
+        category: category,
+        quantity: patImportNumber(asset.quantity, aLabel + " : quantité", 0.000000000001, 1000000000000),
+        buyPrice: patImportNumber(asset.buyPrice, aLabel + " : prix d'achat", 0, 1000000000000000),
+        currentPrice: patImportNumber(asset.currentPrice, aLabel + " : valeur actuelle", 0, 1000000000000000)
+      };
+    });
+    return { id: String(idFactory()), name: name, type: type, color: color, assets: assets };
+  });
+  var snapshots = [];
+  if (raw.snapshots !== undefined) {
+    if (!Array.isArray(raw.snapshots)) patImportFail("snapshots doit être une liste.");
+    if (raw.snapshots.length > 365) patImportFail("Import limité à 365 snapshots.");
+    var dates = {};
+    snapshots = raw.snapshots.map(function (snap, si) {
+      var label = "Snapshot " + (si + 1);
+      patPlainObject(snap, label);
+      patAllowedKeys(snap, ["date","total"], label);
+      var date = patImportString(snap.date, label + " : date", 10, true);
+      if (typeof isRealDate === "function" ? !isRealDate(date) : !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        patImportFail(label + " : date invalide.");
+      }
+      if (dates[date]) patImportFail(label + " : date dupliquée « " + date + " ».");
+      dates[date] = true;
+      return { date: date, total: patImportNumber(snap.total, label + " : total", 0, 1000000000000000) };
+    });
+    snapshots.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+  }
+  var versements = null;
+  if (raw.versements !== undefined) {
+    if (!Array.isArray(raw.versements)) patImportFail("versements doit être une liste.");
+    if (raw.versements.length > 20) patImportFail("Import limité à 20 versements automatiques.");
+    versements = typeof sanitizeVersements === "function" ? sanitizeVersements(raw.versements) : [];
+    if (versements.length !== raw.versements.length) patImportFail("Un versement automatique est invalide.");
+  }
+  var data = { envelopes: envelopes, snapshots: snapshots };
+  var stats = patrimoineCounts(data);
+  stats.versements = versements === null ? 0 : versements.length;
+  stats.defaults = defaults;
+  return { data: data, savedAt: savedAt, versements: versements, warnings: warnings, stats: stats };
+}
+function patrimoineImportMessage(sanitized, current) {
+  var inc = sanitized.stats || patrimoineCounts(sanitized.data);
+  var cur = patrimoineCounts(current);
+  var lines = [
+    "Remplacer les données actuelles du patrimoine ?",
+    "",
+    "Actuelles : " + cur.envelopes + " enveloppe(s), " + cur.assets + " actif(s), " + cur.snapshots + " snapshot(s).",
+    "Import validé : " + inc.envelopes + " enveloppe(s), " + inc.assets + " actif(s), " + inc.snapshots + " snapshot(s).",
+    "",
+    "Les identifiants sont régénérés. Les données actuelles seront remplacées après une copie de secours locale et une tentative de téléchargement."
+  ];
+  if (inc.versements) lines.push("Versements automatiques importés : " + inc.versements + ".");
+  if (sanitized.warnings && sanitized.warnings.length) lines.push("", sanitized.warnings.join(" "));
+  return lines.join("\n");
+}
+function csvCell(value, isText) {
+  var numeric = typeof value === "number" && isFinite(value);
+  var s = numeric ? String(value).replace(".", ",") : String(value);
+  var text = !!isText || !numeric;
+  if (text && /^(?:\s*[=+\-@]|[\t\r\n])/.test(s)) s = "'" + s;
+  if (/[";\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+
 // ---------- v9.2 : versements automatiques programmés (importés AVEC le patrimoine, même fichier) ----------
 // Le fichier d'import 📥 transporte désormais la clé facultative « versements » : la liste des
 // plans programmés RÉELLEMENT actifs (PEA Bourse Direct le 07, Sparpläne Trade Republic, AV
@@ -1444,6 +1619,9 @@ if (typeof module !== "undefined" && module.exports) {
     patReelsOf: patReelsOf, patLineOf: patLineOf, patNonClassesOf: patNonClassesOf,   // v7.0 : fusion app Patrimoine — classification auto vers les 7 lignes 👤 ; v7.3 : actifs ignorés rendus VISIBLES
     PATRIMOINE: PATRIMOINE, PATRIMOINE_HORS_RADAR: PATRIMOINE_HORS_RADAR, PATRIMOINE_ACTIFS: PATRIMOINE_ACTIFS,
     xirrOf: xirrOf, perfVsWorld: perfVsWorld, XIRR_BORNE_HAUTE: XIRR_BORNE_HAUTE, XIRR_BORNE_BASSE: XIRR_BORNE_BASSE,   // v5.11/v5.12 : univers réel de Jade (mapping + liste des 7 actifs)
-    sanitizeVersements: sanitizeVersements, versementsTotal: versementsTotal   // v9.2 : versements automatiques importés (même fichier que le patrimoine)
+    sanitizeVersements: sanitizeVersements, versementsTotal: versementsTotal,   // v9.2 : versements automatiques importés (même fichier que le patrimoine)
+    PAT_ENVELOPE_TYPES: PAT_ENVELOPE_TYPES, PAT_CATEGORIES: PAT_CATEGORIES, PAT_PALETTE: PAT_PALETTE, PAT_CAT_COLORS: PAT_CAT_COLORS,
+    patrimoineCounts: patrimoineCounts, sanitizePatrimoineImport: sanitizePatrimoineImport,
+    patrimoineImportMessage: patrimoineImportMessage, csvCell: csvCell   // v11.4 : imports stricts, aperçu et CSV sûr
   };
 }
