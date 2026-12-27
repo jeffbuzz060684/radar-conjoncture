@@ -272,8 +272,8 @@ var stratEU = L.strategyOf(dEU, radarEU.der, L.paliersOf(dEU, radarEU.der), rada
 t("stratégie: prochain palier en euros — « encore 3.8 % de baisse » (régression bug 1)",
   stratEU.indexOf("Prochain palier : −5 % à 125.65 €, soit encore 3.8 % de baisse") !== -1 && stratEU.indexOf("déjà franchi") === -1);
 t("stratégie: anti-accumulation CAPE ≥ 30 présente", stratEU.indexOf("Anti-accumulation") !== -1);
-t("stratégie: socle 1 475 €/mois tout compris en versements automatiques (1 000 DCAM + 200 TTE + 125 TR + 150 Louve) — aligné sur le plan réel confirmé le 22/11/2026 (v9.2)",
-  stratEU.indexOf("1 475 €/mois tout compris") !== -1 && stratEU.indexOf("1 000 €/mois DCAM") !== -1 && stratEU.indexOf("200 €/mois TotalEnergies") !== -1 && stratEU.indexOf("125 €/mois de Sparpläne") !== -1 && stratEU.indexOf("150 €/mois AV Louve Infinity") !== -1);
+t("stratégie: socle 1 575 €/mois tout compris (1 000 DCAM + 200 TTE + 125 TR + 150 Louve + 100 Ramify), Ramify confirmé le 27/11/2026",
+  stratEU.indexOf("1 575 €/mois tout compris") !== -1 && stratEU.indexOf("1 000 €/mois DCAM") !== -1 && stratEU.indexOf("200 €/mois TotalEnergies") !== -1 && stratEU.indexOf("125 €/mois de Sparpläne") !== -1 && stratEU.indexOf("150 €/mois AV Louve Infinity") !== -1 && stratEU.indexOf("100 €/mois AV Ramify Vie") !== -1);
 // régression v4.1 (bug 1) : cas historique en USD — la distance restante doit rester juste
 var dFix = L.normalizeData({ dateData: "2026-10-17", msci: 146.81, msciHigh52: 149.81, reserve: 1000, paliersDone: { p5: false, p10: false, p15: false, p20: false } });
 var derFix = L.computeDerived(dFix);
@@ -370,9 +370,18 @@ t("fetch-daily: ne touche ni reserve ni paliersDone", fd.indexOf("reserve") === 
 // ---------- index.html, logic.js, sw.js, auto.js livrés ----------
 var html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 var srcHistorique = fs.readFileSync(path.join(ROOT, "historique.js"), "utf8");
+// Les refactorings ne doivent pas affaiblir les contrôles de confidentialité :
+// on examine la fonction réelle plutôt qu'une chaîne JSON.stringify figée.
+function sourceOfFunction(name) {
+  var match = html.match(new RegExp("function " + name + "\\([^)]*\\) \\{[\\s\\S]*?\\n\\}"));
+  return match ? match[0] : "";
+}
+var radarPayloadSrc = sourceOfFunction("currentRadarPayload");
+var radarExportSrc = sourceOfFunction("exportRadarData");
+var patPayloadSrc = sourceOfFunction("currentPatrimoinePayload");
 t("index.html: script auto.js référencé", html.indexOf('<script src="auto.js"></script>') !== -1);
-t("index.html: badge v11.3", html.indexOf("<b>v11.3</b>") !== -1 && html.indexOf("<b>v11.2</b>") === -1 && html.indexOf("<b>v11.1</b>") === -1 && html.indexOf("<b>v11.0</b>") === -1 && html.indexOf("<b>v10.0</b>") === -1 && html.indexOf("<b>v9.9</b>") === -1 && html.indexOf("<b>v9.8</b>") === -1 && html.indexOf("<b>v9.7</b>") === -1 && html.indexOf("<b>v9.6</b>") === -1 && html.indexOf("<b>v9.5</b>") === -1 && html.indexOf("<b>v9.4</b>") === -1 && html.indexOf("<b>v9.3</b>") === -1 && html.indexOf("<b>v9.2</b>") === -1 && html.indexOf("<b>v9.1</b>") === -1 && html.indexOf("<b>v8.2</b>") === -1 && html.indexOf("<b>v8.0</b>") === -1);
-t("index.html: aucun ancien badge v9.7/v9.6/v9.5/v9.4/v9.3/v9.2/v9.1/v8.2/v8.0/v7.8/v7.7/v7.6/v7.5/v7.4/v7.3/v7.2/v7.1/v7.0/v6.3/v6.2/v6.1/v6.0/v5.13/v5.12.1/v5.12/v5.11/v5.10/v5.9/v5.8/v5.7/v5.6/v5.5/v5.4/v5.3/v5.2/v5.1/v5/v4.2/v4.1/v4/v3/v2/v1", ["<b>v11.1</b>", "<b>v11.0</b>", "<b>v9.9</b>", "<b>v9.7</b>", "<b>v9.6</b>", "<b>v9.5</b>", "<b>v9.4</b>", "<b>v9.3</b>", "<b>v9.2</b>", "<b>v9.1</b>", "<b>v8.2</b>", "<b>v8.0</b>", "<b>v7.8</b>", "<b>v7.7</b>", "<b>v7.6</b>", "<b>v7.5</b>", "<b>v7.4</b>", "<b>v7.3</b>", "<b>v7.2</b>", "<b>v7.1</b>", "<b>v7.0</b>", "<b>v6.3</b>", "<b>v6.2</b>", "<b>v6.1</b>", "<b>v6.0</b>", "<b>v5.13</b>", "<b>v5.12.1</b>", "<b>v5.12</b>", "<b>v5.11</b>", "<b>v5.10</b>", "<b>v5.9</b>", "<b>v5.8</b>", "<b>v5.7</b>", "<b>v5.6</b>", "<b>v5.5</b>", "<b>v5.4</b>", "<b>v5.3</b>", "<b>v5.2</b>", "<b>v5.1</b>", "<b>v5</b>", "<b>v4.2</b>", "<b>v4.1</b>", "<b>v4</b>", "<b>v3</b>", "<b>v2</b>", "<b>v1</b>"].every(function (b) { return html.indexOf(b) === -1; }));
+t("index.html: badge courant v11.4 et ancien badge v11.3 absent", html.indexOf("<b>v11.4</b>") !== -1 && html.indexOf("<b>v11.3</b>") === -1 && html.indexOf("<b>v11.2</b>") === -1 && html.indexOf("<b>v11.1</b>") === -1 && html.indexOf("<b>v11.0</b>") === -1 && html.indexOf("<b>v10.0</b>") === -1 && html.indexOf("<b>v9.9</b>") === -1 && html.indexOf("<b>v9.8</b>") === -1 && html.indexOf("<b>v9.7</b>") === -1 && html.indexOf("<b>v9.6</b>") === -1 && html.indexOf("<b>v9.5</b>") === -1 && html.indexOf("<b>v9.4</b>") === -1 && html.indexOf("<b>v9.3</b>") === -1 && html.indexOf("<b>v9.2</b>") === -1 && html.indexOf("<b>v9.1</b>") === -1 && html.indexOf("<b>v8.2</b>") === -1 && html.indexOf("<b>v8.0</b>") === -1);
+t("index.html: aucun ancien badge v9.7/v9.6/v9.5/v9.4/v9.3/v9.2/v9.1/v8.2/v8.0/v7.8/v7.7/v7.6/v7.5/v7.4/v7.3/v7.2/v7.1/v7.0/v6.3/v6.2/v6.1/v6.0/v5.13/v5.12.1/v5.12/v5.11/v5.10/v5.9/v5.8/v5.7/v5.6/v5.5/v5.4/v5.3/v5.2/v5.1/v5/v4.2/v4.1/v4/v3/v2/v1", ["<b>v11.3</b>", "<b>v11.2</b>", "<b>v11.1</b>", "<b>v11.0</b>", "<b>v9.9</b>", "<b>v9.7</b>", "<b>v9.6</b>", "<b>v9.5</b>", "<b>v9.4</b>", "<b>v9.3</b>", "<b>v9.2</b>", "<b>v9.1</b>", "<b>v8.2</b>", "<b>v8.0</b>", "<b>v7.8</b>", "<b>v7.7</b>", "<b>v7.6</b>", "<b>v7.5</b>", "<b>v7.4</b>", "<b>v7.3</b>", "<b>v7.2</b>", "<b>v7.1</b>", "<b>v7.0</b>", "<b>v6.3</b>", "<b>v6.2</b>", "<b>v6.1</b>", "<b>v6.0</b>", "<b>v5.13</b>", "<b>v5.12.1</b>", "<b>v5.12</b>", "<b>v5.11</b>", "<b>v5.10</b>", "<b>v5.9</b>", "<b>v5.8</b>", "<b>v5.7</b>", "<b>v5.6</b>", "<b>v5.5</b>", "<b>v5.4</b>", "<b>v5.3</b>", "<b>v5.2</b>", "<b>v5.1</b>", "<b>v5</b>", "<b>v4.2</b>", "<b>v4.1</b>", "<b>v4</b>", "<b>v3</b>", "<b>v2</b>", "<b>v1</b>"].every(function (b) { return html.indexOf(b) === -1; }));
 t("index.html: badge « Maj auto quotidienne »", html.indexOf("Maj auto quotidienne") !== -1);
 t("index.html: logic.js chargé entre vehicles.js et le script UI inline",
   html.indexOf('<script src="vehicles.js"></script>') !== -1 &&
@@ -383,7 +392,12 @@ t("index.html: logique pure extraite (définitions absentes de l'inline)",
 t("index.html: la logique reste appelée par l'UI", html.indexOf("radarAll(state.data)") !== -1 && html.indexOf("strategyOf(") !== -1);
 t("index.html: carte notifications ntfy + Telegram (canal, sujet, token, chat id, test, oubli)",
   html.indexOf('id="notifyChannel"') !== -1 && html.indexOf('id="ntfyTopic"') !== -1 && html.indexOf('id="tgToken"') !== -1 && html.indexOf('id="tgChatId"') !== -1 && html.indexOf('id="btnTgTest"') !== -1 && html.indexOf('id="btnTgForget"') !== -1);
-t("index.html: config notification jamais incluse dans l'export (données persos)", html.indexOf("NOTIFY_KEY") !== -1 && html.indexOf("data: state.data, history: state.history, refAlert: state.refAlert, episodes: state.episodes, postureOverride: state.postureOverride, postureOverrideDate: state.postureOverrideDate }, null, 2") !== -1);
+t("index.html: config notification jamais incluse dans l'export (données persos)",
+  html.indexOf("NOTIFY_KEY") !== -1 && radarPayloadSrc.indexOf("data: state.data") !== -1 &&
+  radarPayloadSrc.indexOf("history: state.history") !== -1 && radarPayloadSrc.indexOf("episodes: state.episodes") !== -1 &&
+  radarPayloadSrc.indexOf("NOTIFY_KEY") === -1 && radarPayloadSrc.indexOf("localStorage") === -1 &&
+  radarPayloadSrc.indexOf("tgToken") === -1 && radarPayloadSrc.indexOf("ntfyTopic") === -1 &&
+  radarExportSrc.indexOf("JSON.stringify(currentRadarPayload(), null, 2)") !== -1);
 t("index.html: rétrocompat config Telegram v5.1 lue (NOTIFY_OLD_KEY)", html.indexOf("NOTIFY_OLD_KEY") !== -1);
 t("index.html: chip macro séparée + fraîcheur mensuelle", html.indexOf('id="macroChip"') !== -1 && html.indexOf("dateMacro") !== -1 && html.indexOf("macro fraîche") !== -1);
 t("index.html: alerte référence échappée (anti-injection)", html.indexOf("esc(String(state.refAlert.from))") !== -1);
@@ -398,8 +412,8 @@ t("index.html: rendu des instruments (VEHICULES[a.id])", html.indexOf("VEHICULES
 t("index.html: encodage propre (pas de mojibake Ã)", html.indexOf("Ã") === -1);
 t("index.html: VIX lissé utilisé dans le scoring (vixEff, désormais dans logic.js)", srcLogic.indexOf("der.vixEff") !== -1 && srcLogic.indexOf("vixEff") !== -1);
 var sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-t("sw.js: cache v51", sw.indexOf('CACHE = "radar-v51"') !== -1 && sw.indexOf('CACHE = "radar-v50"') === -1 && sw.indexOf('CACHE = "radar-v49"') === -1 && sw.indexOf('CACHE = "radar-v48"') === -1 && sw.indexOf('CACHE = "radar-v47"') === -1 && sw.indexOf('CACHE = "radar-v46"') === -1 && sw.indexOf('CACHE = "radar-v45"') === -1 && sw.indexOf('CACHE = "radar-v44"') === -1 && sw.indexOf('CACHE = "radar-v43"') === -1 && sw.indexOf('CACHE = "radar-v42"') === -1 && sw.indexOf('CACHE = "radar-v41"') === -1 && sw.indexOf('CACHE = "radar-v40"') === -1 && sw.indexOf('CACHE = "radar-v39"') === -1 && sw.indexOf('CACHE = "radar-v38"') === -1 && sw.indexOf('CACHE = "radar-v35"') === -1);
-t("sw.js: anciens caches v46/v44/v43/v42/v41/v40/v39/v38/v37/v36/v34/v33/v32/v31/v30/v29/v28/v27/v26/v25/v24/v23/v22/v21/v20/v16/v15/v14/v13/v12/v11/v10/v9/v8/v7/v6/v5 absents (comparaison par affectation exacte, sans faux positif de préfixe)", ["radar-v49", "radar-v48", "radar-v47", "radar-v46", "radar-v45", "radar-v44", "radar-v43", "radar-v42", "radar-v41", "radar-v40", "radar-v39", "radar-v38", "radar-v37", "radar-v36", "radar-v34", "radar-v33", "radar-v32", "radar-v31", "radar-v30", "radar-v29", "radar-v28", "radar-v27", "radar-v26", "radar-v25", "radar-v24", "radar-v23", "radar-v22", "radar-v21", "radar-v20", "radar-v16", "radar-v15", "radar-v14", "radar-v13", "radar-v12", "radar-v11", "radar-v10", "radar-v9", "radar-v8", "radar-v7", "radar-v6", "radar-v5"].every(function (c) { return sw.indexOf('CACHE = "' + c + '"') === -1; }));
+t("sw.js: cache courant v52", sw.indexOf('CACHE = "radar-v52"') !== -1 && sw.indexOf('CACHE = "radar-v51"') === -1 && sw.indexOf('CACHE = "radar-v50"') === -1 && sw.indexOf('CACHE = "radar-v49"') === -1 && sw.indexOf('CACHE = "radar-v48"') === -1 && sw.indexOf('CACHE = "radar-v47"') === -1 && sw.indexOf('CACHE = "radar-v46"') === -1 && sw.indexOf('CACHE = "radar-v45"') === -1 && sw.indexOf('CACHE = "radar-v44"') === -1 && sw.indexOf('CACHE = "radar-v43"') === -1 && sw.indexOf('CACHE = "radar-v42"') === -1 && sw.indexOf('CACHE = "radar-v41"') === -1 && sw.indexOf('CACHE = "radar-v40"') === -1 && sw.indexOf('CACHE = "radar-v39"') === -1 && sw.indexOf('CACHE = "radar-v38"') === -1 && sw.indexOf('CACHE = "radar-v35"') === -1);
+t("sw.js: anciens caches v46/v44/v43/v42/v41/v40/v39/v38/v37/v36/v34/v33/v32/v31/v30/v29/v28/v27/v26/v25/v24/v23/v22/v21/v20/v16/v15/v14/v13/v12/v11/v10/v9/v8/v7/v6/v5 absents (comparaison par affectation exacte, sans faux positif de préfixe)", ["radar-v51", "radar-v50", "radar-v49", "radar-v48", "radar-v47", "radar-v46", "radar-v45", "radar-v44", "radar-v43", "radar-v42", "radar-v41", "radar-v40", "radar-v39", "radar-v38", "radar-v37", "radar-v36", "radar-v34", "radar-v33", "radar-v32", "radar-v31", "radar-v30", "radar-v29", "radar-v28", "radar-v27", "radar-v26", "radar-v25", "radar-v24", "radar-v23", "radar-v22", "radar-v21", "radar-v20", "radar-v16", "radar-v15", "radar-v14", "radar-v13", "radar-v12", "radar-v11", "radar-v10", "radar-v9", "radar-v8", "radar-v7", "radar-v6", "radar-v5"].every(function (c) { return sw.indexOf('CACHE = "' + c + '"') === -1; }));
 t("sw.js: fundamentals.js dans le shell", sw.indexOf('"./fundamentals.js"') !== -1);
 t("sw.js: logic.js dans le shell", sw.indexOf('"./logic.js"') !== -1);
 t("sw.js: vehicles.js dans le shell", sw.indexOf('"./vehicles.js"') !== -1);
@@ -436,9 +450,18 @@ t("auto.js: mini-API notifications exposée à la page (carte Suivi)",
 
 // ---------- workflows GitHub livrés ----------
 var pages = fs.readFileSync(path.join(ROOT, ".github", "workflows", "pages.yml"), "utf8");
-t("pages.yml: validation data avant déploiement", pages.indexOf("validate-data.js") !== -1);
-t("pages.yml: validation AVANT upload-pages-artifact",
-  pages.indexOf("validate-data.js") !== -1 && pages.indexOf("validate-data.js") < pages.indexOf("upload-pages-artifact"));
+var verifyAllSrc = fs.readFileSync(path.join(ROOT, "tools", "verify-all.js"), "utf8");
+var checksSrc = fs.readFileSync(path.join(ROOT, "tools", "checks.js"), "utf8");
+var pagesUploadAction = pages.indexOf("actions/upload-pages-artifact@");
+function inVerifyAll(tool) {
+  return verifyAllSrc.indexOf('require("./checks.js")') !== -1 && checksSrc.indexOf('command: "tools/' + tool + '"') !== -1;
+}
+t("pages.yml: suite complète avec validation data avant déploiement",
+  pages.indexOf("node tools/verify-all.js") !== -1 && inVerifyAll("validate-data.js") && pages.indexOf("node tools/verify-all.js") < pages.indexOf("upload-pages-artifact"));
+t("pages.yml: tests, build et vérification des empreintes AVANT upload-pages-artifact",
+  pages.indexOf("node tools/verify-all.js") < pages.indexOf("node tools/build-dist.js") &&
+  pages.indexOf("node tools/build-dist.js") < pages.indexOf("node tools/verify-dist.js") &&
+  pages.indexOf("node tools/verify-dist.js") < pages.indexOf("upload-pages-artifact"));
 var dailyWf = fs.readFileSync(path.join(ROOT, ".github", "workflows", "daily-data.yml"), "utf8");
 t("daily-data.yml: cron jours ouvrés (1-5)", dailyWf.indexOf('"45 21 * * 1-5"') !== -1);
 t("daily-data.yml: lance tools/fetch-daily.js", dailyWf.indexOf("tools/fetch-daily.js") !== -1);
@@ -449,7 +472,8 @@ t("daily-data.yml: sortie changed (GITHUB_OUTPUT)", dailyWf.indexOf("steps.commi
 t("daily-data.yml: redéploie Pages après commit (gh workflow run pages.yml)", dailyWf.indexOf("gh workflow run pages.yml") !== -1);
 var ciWf = fs.readFileSync(path.join(ROOT, ".github", "workflows", "ci.yml"), "utf8");
 t("ci.yml: présent et câblé sur push/PR", ciWf.indexOf("on:") !== -1 && ciWf.indexOf("push") !== -1 && ciWf.indexOf("pull_request") !== -1);
-t("ci.yml: lance le harnais (0 échec) + la validation des données", ciWf.indexOf("tools/test-auto.js") !== -1 && ciWf.indexOf("tools/validate-data.js") !== -1);
+t("ci.yml: lance la suite unique contenant le harnais et tous les validateurs",
+  ciWf.indexOf("node tools/verify-all.js") !== -1 && inVerifyAll("test-auto.js") && inVerifyAll("validate-data.js") && inVerifyAll("validate-quotes.js"));
 
 // ---------- v5.4 : conseil d'allocation (adviceOf / allocOf) ----------
 t("logic.js: exports adviceOf/allocOf/stanceOf", typeof L.adviceOf === "function" && typeof L.allocOf === "function" && typeof L.stanceOf === "function");
@@ -498,8 +522,8 @@ t("allocOf: actions bon marché + corrigées → « une fois » recommandé", (f
 t("index.html: carte conseil du jour (v5.4) rendue depuis adviceOf", html.indexOf('id="adviceCard"') !== -1 && html.indexOf('id="advicePosture"') !== -1 && html.indexOf("adviceOf(d, radar, state.postureOverride)") !== -1);
 t("index.html: simulateur d'apport complet (montant, mode, mois, bouton, allocOf)", html.indexOf('id="allocMontant"') !== -1 && html.indexOf('id="allocMode"') !== -1 && html.indexOf('id="allocMonths"') !== -1 && html.indexOf('id="btnAlloc"') !== -1 && html.indexOf("allocOf(") !== -1);
 t("index.html: méthode d'allocation documentée (transparence)", srcLogic.indexOf("pondération de référence") !== -1);
-t("index.html: footnote stratégie 1 475 €/mois tout compris en versements automatiques + supplément possible (v9.2)", html.indexOf("1 475 €/mois tout compris en versements automatiques") !== -1 && html.indexOf("supplément quand tu veux reste possible") !== -1);
-t("index.html: simulateur = supplément en plus des 1 475 €/mois de versements automatiques", html.indexOf("en plus de tes 1 475 €/mois de versements automatiques") !== -1);
+t("index.html: footnote stratégie 1 575 €/mois tout compris en versements automatiques + supplément possible", html.indexOf("1 575 €/mois tout compris en versements automatiques") !== -1 && html.indexOf("supplément quand tu veux reste possible") !== -1);
+t("index.html: simulateur = supplément en plus des 1 575 €/mois de versements automatiques", html.indexOf("en plus de tes 1 575 €/mois de versements automatiques") !== -1);
 t("index.html: échappement des textes du conseil (esc sur stance, synthèse, arbitrages)", html.indexOf("esc(a.stance)") !== -1 && html.indexOf("esc(adv.synthese)") !== -1 && html.indexOf("esc(x)") !== -1);
 
 // ---------- vehicles.js (v5.11 : univers réel de Jade) ----------
@@ -1041,8 +1065,8 @@ t("v5.11 index.html: bloc « Concrètement chez toi » + private equity affiché
   html.indexOf("Concrètement chez toi") !== -1 && html.indexOf("PATRIMOINE_HORS_RADAR") !== -1 && html.indexOf("jamais alloué") !== -1);
 t("v5.11 index.html: intro du simulateur = univers réel (le supplément se lit sur ce que Jade détient)",
   html.indexOf("ton univers réel") !== -1 && html.indexOf("où l'argent part concrètement") !== -1);
-t("v5.11/v9.2: stratégie maîtresse — le socle des versements automatiques (1 475 €/mois) remplace l'ancien « 1 000 €/mois PEA seul »",
-  html.indexOf("1 475 €/mois") !== -1 && html.indexOf("1 000 €/mois tout compris") === -1 && html.indexOf("800 € DCAM + 200 € réserve tactique") === -1);
+t("v5.11/v9.2: stratégie maîtresse — le socle des versements automatiques (1 575 €/mois) remplace l'ancien « 1 000 €/mois PEA seul »",
+  html.indexOf("1 575 €/mois") !== -1 && html.indexOf("1 000 €/mois tout compris") === -1 && html.indexOf("800 € DCAM + 200 € réserve tactique") === -1);
 
 // ---------- v5.12 : carte « Ton patrimoine réel » — les 7 actifs de Jade, toujours visibles ----------
 t("v5.12 PATRIMOINE_ACTIFS: exactement 7 actifs réels (actions, fonds euro, SCPI, livret, or, Bitcoin, private equity)",
@@ -1084,8 +1108,8 @@ t("v5.12/v5.13 index.html: renderPatrimoine appelé depuis renderRadar, lignes =
   html.indexOf("PATRIMOINE_ACTIFS.map") !== -1 && html.indexOf("renderPatrimoine(radar);") !== -1 &&
   html.indexOf("hors radar — jamais alloué") !== -1 && html.indexOf("lecture marché ' + esc(a.name)") !== -1 &&
   html.indexOf("lecture indisponible (donnée manquante)") !== -1);
-t("v5.12/v9.2 index.html: la carte cite le socle automatique réel (1 475 €/mois, plan par plan) et le livret hors capacité paliers",
-  html.indexOf("Le socle automatique (1 475 €/mois : PEA Bourse Direct 1 000 € DCAM + 200 € TTE le 07, Trade Republic 125 € de Sparpläne, Louve Infinity 150 €) reste plan par plan ; le livret (épargne de précaution) n'entre jamais dans la capacité paliers") !== -1);
+t("v5.12/v9.2 index.html: la carte cite le socle automatique réel (1 575 €/mois, plan par plan) et le livret hors capacité paliers",
+  html.indexOf("Le socle automatique (1 575 €/mois : PEA Bourse Direct 1 000 € DCAM + 200 € TTE le 07, Trade Republic 125 € de Sparpläne, Louve Infinity 150 € + Ramify Vie 100 €) reste plan par plan ; le livret (épargne de précaution) n'entre jamais dans la capacité paliers") !== -1);
 
 // ---------- v5.12.1 : gardes anti-skew — un logic.js périmé (cache SW/CDN) ne doit JAMAIS faire de page blanche ----------
 t("v5.12.1: renderPatrimoine garde sur PATRIMOINE_ACTIFS absent (skew logic.js v5.11) — la page ne plante pas au chargement",
@@ -1203,9 +1227,14 @@ t("v6.0 : garde anti-skew sur decisionOf (logic.js périmé → carte omise, jam
   html.indexOf("typeof decisionOf") !== -1 && html.indexOf("typeof PATRIMOINE_ACTIFS") !== -1);
 t("v6.0 : tout le texte dynamique de la carte est échappé (esc sur lignes/warns/stances/notes)",
   (function () { var m = html.match(/function renderDecision[\s\S]*?\n}\n/); return m && (m[0].match(/esc\(/g) || []).length >= 8; })());
-t("v6.0/v6.1 : montants réels en localStorage SÉPARÉ (jamais dans state ni l'export)",
+t("v6.0/v6.1 : montants manuels REELS en localStorage SÉPARÉ, absents de state et des deux exports",
   html.indexOf('"radar-reels"') !== -1 && html.indexOf("REELS_KEY") !== -1 &&
-  html.indexOf("data: state.data, history: state.history, refAlert: state.refAlert, episodes: state.episodes, postureOverride: state.postureOverride, postureOverrideDate: state.postureOverrideDate }, null, 2") !== -1);
+  radarPayloadSrc.indexOf("REELS_KEY") === -1 && radarPayloadSrc.indexOf("localStorage") === -1 &&
+  patPayloadSrc.indexOf("REELS_KEY") === -1 && patPayloadSrc.indexOf("radar-reels") === -1 &&
+  patPayloadSrc.indexOf("NOTIFY_KEY") === -1 && patPayloadSrc.indexOf("radar-notify") === -1);
+t("v11.4 : la copie Patrimoine emporte les versements, pas l'export Radar",
+  patPayloadSrc.indexOf("VERSEMENTS_KEY") !== -1 && patPayloadSrc.indexOf("payload.versements = versements") !== -1 &&
+  radarPayloadSrc.indexOf("versements") === -1 && radarPayloadSrc.indexOf("VERSEMENTS_KEY") === -1);
 t("v6.0 : éditeur ✏️ dans la carte patrimoine (reelsEdit/reelsInputs/btnReelsSave) + montant affiché dans la ligne",
   html.indexOf('id="btnReelsEdit"') !== -1 && html.indexOf('id="reelsEdit"') !== -1 &&
   html.indexOf('id="reelsInputs"') !== -1 && html.indexOf('id="btnReelsSave"') !== -1 &&
@@ -1679,8 +1708,8 @@ t("v8.0: index.html — renderCascade défini (garde typeof anti-skew, esc() sur
   html.split("renderCascade(d, radar);").length - 1 === 1 &&
   html.indexOf("renderCascade(d, radar);") > html.indexOf("function renderRadar") &&
   html.indexOf("renderCascade(d, radar);") > html.indexOf("renderDecision(d, radar);"));
-t("v8.0: index.html — module 💼 passé en v12 (les données restent sur le téléphone, hors dépôt ; APP_VERSION v12)",
-  html.indexOf('var APP_VERSION = "v12";') !== -1 && html.indexOf('var APP_VERSION = "v11"') === -1);
+t("index.html — module 💼 courant v12.2, données sur le téléphone et hors dépôt",
+  html.indexOf('var APP_VERSION = "v12.2";') !== -1 && html.indexOf('var APP_VERSION = "v12.1";') === -1 && html.indexOf('var APP_VERSION = "v11"') === -1);
 
 // ---------- v8.1 : 📍 Aujourd'hui — écran simple + mode simple + import 1 geste (retour de Jade « app trop compliquée ») ----------
 t("v8.1: carte 📍 Aujourd'hui en 1re position de l'onglet Radar (avant regimeCard), 4 zones + import fichier caché",
@@ -1711,12 +1740,15 @@ t("v8.1: action du jour = MÊME décision que la carte 🎯 (decisionOf flux) �
   html.indexOf('id="aujDeploy"') !== -1 &&
   html.indexOf('state.data.paliersDone["p" + pal[i].p] = true') !== -1 &&
   html.indexOf("save(); renderRadar(); toast(\"✅ Palier marqué déployé") !== -1);
-t("v8.1: import en 1 geste — mêmes règles que l'onglet 💼 (enveloppes obligatoires, snapshots conservés, savedAt transmis), rafraîchit tout, rien ne sort du téléphone",
-  html.indexOf("if (!p || !Array.isArray(p.envelopes) || !p.envelopes.length) throw new Error") !== -1 &&
-  html.indexOf('localStorage.setItem("suivi-patrimoine-v4"') !== -1 &&
-  html.indexOf("Array.isArray(p.snapshots) ? p.snapshots : []") !== -1 &&
-  html.indexOf("typeof p.savedAt === \"number\"") !== -1 &&
-  html.indexOf("window.PatrimoineRender()") !== -1);
+t("v11.4: les deux imports utilisent le même chemin strict avec aperçu, copie et rafraîchissement",
+  html.indexOf("function preparePatrimoineImport(text)") !== -1 &&
+  html.indexOf("return sanitizePatrimoineImport(raw") !== -1 &&
+  html.indexOf("function applyPatrimoineImport(sanitized, options)") !== -1 &&
+  html.indexOf("var backup = makePatrimoineBackup();") !== -1 &&
+  html.indexOf("localStorage.setItem(KEY, nextRaw)") !== -1 &&
+  html.indexOf("if (window.renderRadar) window.renderRadar()") !== -1 &&
+  html.indexOf("function aujImportFilePicked(inp)") !== -1 &&
+  html.indexOf("readPatrimoineImportFile(file") !== -1);
 t("v8.1: la carte répond à l'ouverture — 1 ligne pourquoi par état de cascade (aujWhyOf : livret/palier/securise/moteur)",
   ["livret:", "palier:", "securise:", "moteur:"].every(function (k) { return html.indexOf(k) !== -1; }));
 t("v8.1→v9.9: la vue complète reste LISIBLE derrière 🧭 — aucune fonctionnalité perdue (regime/🎯+💧/classement/🏆/paliers/conseil/🧮 tous présents, 💧 fusionnée)",
@@ -1724,8 +1756,8 @@ t("v8.1→v9.9: la vue complète reste LISIBLE derrière 🧭 — aucune fonctio
   html.indexOf("<h2>Classement des actifs</h2>") !== -1 &&
   html.indexOf("Ta stratégie PEA — paliers tactiques") !== -1 &&
   html.indexOf("🧮 Simulateur d'apport") !== -1);
-t("v8.1: module 💼 toujours v12 (aucun changement côté données), renvois ✏️ vers la carte 👤 toujours visibles",
-  html.indexOf('var APP_VERSION = "v12";') !== -1);
+t("v11.4: module 💼 v12.2, renvois ✏️ vers la carte 👤 toujours visibles",
+  html.indexOf('var APP_VERSION = "v12.2";') !== -1);
 
 // ---------- v8.2 : 📍 affiche le patrimoine COMPLET (retour de Jade « il me manque patrimoine ») ----------
 t("v8.2: la carte 📍 affiche « Patrimoine total » (l'inventaire 💼 complet, plus seulement les pilotables)",
@@ -1831,10 +1863,11 @@ t("v9.1: quotes.yml — lance fetch-quotes (objectifs 1x/12 h) + validate-quotes
 t("v9.1: sbf120.yml livré — recomposition mensuelle (cron 3 du mois) + déclencheur push .github/ping-compo (tâche planifiée Vibe) + garde 40/20/60 (build-sbf120 exit 1 sans écraser)",
   sbfWf.indexOf('"37 4 3 * *"') !== -1 && sbfWf.indexOf(".github/ping-compo") !== -1 &&
   sbfWf.indexOf("tools/build-sbf120.js") !== -1 && sbfWf.indexOf("tools/validate-quotes.js") !== -1);
-t("v9.1: pages.yml — secours cotations à chaque déploiement : fetch-quotes --max-age-min=20 + validate + commit quotes/ops si frais, contents: write",
-  pages.indexOf("tools/fetch-quotes.js --max-age-min=20") !== -1 &&
-  pages.indexOf("git config user.name \"radar-bot\"") !== -1 &&
-  pages.indexOf("contents: write") !== -1);
+t("v11.4: cotations collectées et commitées par quotes.yml, Pages déploie le SHA testé sans écriture",
+  quotesWf.indexOf("tools/fetch-quotes.js --max-age-targets-min=720") !== -1 &&
+  quotesWf.indexOf("tools/validate-quotes.js") !== -1 && quotesWf.indexOf("git add quotes.json") !== -1 &&
+  pages.indexOf("node tools/fetch-") === -1 && pages.indexOf("git push") === -1 &&
+  pages.indexOf("contents: read") !== -1 && pages.indexOf("node tools/verify-dist.js") !== -1);
 t("v9.1: sbf120.json livré — 120 valeurs uniques, composition exacte 40/20/60 (semence copiée du dernier état vérifié de l'ancien pipeline)",
   (function () { var sb = null, groups = {}, seenY = {};
     try { sb = JSON.parse(fs.readFileSync(path.join(ROOT, "sbf120.json"), "utf8")); } catch (e) {}
@@ -1861,11 +1894,12 @@ var V9_PLANS = [
   { label: "PEA Bourse Direct — DCAM (Amundi PEA Monde MSCI World)", montant: 1000, jour: "le 07 de chaque mois (prochaine : 07/12/2026)", detail: "FR001400U5Q4 · plan programmé · paliers déployés sur ce support" },
   { label: "PEA Bourse Direct — TotalEnergies (TTE)", montant: 200, jour: "le 07 de chaque mois (prochaine : 07/12/2026)", detail: "concentration assumée (~35 % du PEA) · plan maintenu le 22/11/2026" },
   { label: "CTO Trade Republic — Sparpläne (5 plans × 25 €)", montant: 125, jour: "mensuel", detail: "ESG Multi-Asset Growth · World Equity High Income USD · Managed Futures EUR · Global Efficient Core USD · S&P 500 Top 20" },
-  { label: "AV Louve Infinity — versement programmé", montant: 150, jour: "mensuel", detail: "profil auto Sofidynamic 55 % / MSCI World 20 % / or physique 25 %" }
+  { label: "AV Louve Infinity — versement programmé", montant: 150, jour: "mensuel", detail: "profil auto Sofidynamic 55 % / MSCI World 20 % / or physique 25 %" },
+  { label: "AV Ramify Vie — versement programmé", montant: 100, jour: "mensuel", detail: "gestion pilotée Elite, confirme le 27/11/2026" }
 ];
-t("v9.2: sanitizeVersements — les 4 plans réels passent intacts (label, montant, jour, detail)",
+t("v9.2: sanitizeVersements — les 5 plans réels passent intacts (label, montant, jour, detail)",
   (function () { var v = L.sanitizeVersements(V9_PLANS);
-    return v.length === 4 && v[0].label.indexOf("DCAM") !== -1 && v[0].montant === 1000 && v[1].montant === 200 && v[2].montant === 125 && v[3].montant === 150 && v[3].detail.indexOf("Sofidynamic") !== -1; })());
+    return v.length === 5 && v[0].label.indexOf("DCAM") !== -1 && v[0].montant === 1000 && v[1].montant === 200 && v[2].montant === 125 && v[3].montant === 150 && v[3].detail.indexOf("Sofidynamic") !== -1 && v[4].montant === 100 && v[4].detail.indexOf("Elite") !== -1; })());
 t("v9.2: sanitizeVersements — rejets : montant nul/négatif/invalide/énorme, sans label, entrée non objet ; non-array → []",
   L.sanitizeVersements([{ label: "A", montant: 0 }, { label: "B", montant: -5 }, { label: "C", montant: "x" }, { label: "D", montant: 1e7 }, { montant: 30 }, { label: "", montant: 10 }, 42, "str", null, { label: "OK", montant: 25 }]).length === 1 &&
   L.sanitizeVersements(null).length === 0 && L.sanitizeVersements("pas un tableau").length === 0 && L.sanitizeVersements({ 0: { label: "x", montant: 5 } }).length === 0);
@@ -1874,10 +1908,12 @@ t("v9.2: sanitizeVersements — bornes : plus de 20 entrées limité à 20 ; cha
     var big = []; for (var i = 0; i < 30; i++) big.push({ label: "P " + i, montant: 10 });
     var cut = L.sanitizeVersements([{ label: new Array(400).join("x"), montant: 12.5, jour: new Array(200).join("j"), detail: new Array(500).join("d") }, { label: "Str", montant: "300" }]);
     return L.sanitizeVersements(big).length === 20 && cut.length === 2 && cut[0].label.length === 120 && cut[0].jour.length === 80 && cut[0].detail.length === 200 && cut[1].montant === 300; })());
-t("v9.2: versementsTotal — 1 475 €/mois pour les 4 plans réels, null si vide/null",
-  L.versementsTotal(L.sanitizeVersements(V9_PLANS)) === 1475 && L.versementsTotal([]) === null && L.versementsTotal(null) === null && L.versementsTotal(L.sanitizeVersements([{ label: "X", montant: 10 }])) === 10);
-t("v9.2: index.html — l'import 📥 persiste AUSSI les versements (clé radar-versements, remplacés seulement si le fichier les transporte) et les annonce dans le toast",
-  html.indexOf('localStorage.setItem("radar-versements"') !== -1 && html.indexOf("versement(s) auto") !== -1 && html.indexOf("sanitizeVersements(p.versements)") !== -1 && html.indexOf("Array.isArray(p.versements)") !== -1);
+t("v9.2: versementsTotal — 1 575 €/mois pour les 5 plans réels, null si vide/null",
+  L.versementsTotal(L.sanitizeVersements(V9_PLANS)) === 1575 && L.versementsTotal([]) === null && L.versementsTotal(null) === null && L.versementsTotal(L.sanitizeVersements([{ label: "X", montant: 10 }])) === 10);
+t("v11.4: l'import commun persiste les versements seulement s'ils sont transportés et les annonce dans l'aperçu",
+  html.indexOf("if (sanitized.versements !== null) localStorage.setItem(VERSEMENTS_KEY") !== -1 &&
+  html.indexOf("versement(s) auto") !== -1 && srcLogic.indexOf("versements = typeof sanitizeVersements === \"function\" ? sanitizeVersements(raw.versements) : [];") !== -1 &&
+  srcLogic.indexOf("if (inc.versements) lines.push") !== -1);
 t("v9.2: index.html — carte 📍 affiche les versements automatiques (🔄 Mes versements automatiques, total/mois tout compris, détail repliable)",
   html.indexOf("Mes versements automatiques") !== -1 && html.indexOf("vsStored.length") !== -1 && html.indexOf("/mois</b> tout compris") !== -1 && html.indexOf("fmtEUR(Math.round(vsTot))") !== -1);
 t("v9.2: index.html — les versements restent sur le téléphone : jamais dans l'export (exportValue) ni dans aucune URL",
@@ -1888,8 +1924,8 @@ t("v9.2: flux 🎯 — « Socle normal : 1 000 €/mois DCAM + 200 €/mois Tota
   srcLogic.indexOf("Socle normal : 1 000 €/mois DCAM + 200 €/mois TotalEnergies") !== -1 && srcLogic.indexOf("1 000 €/mois DCAM + 200 €/mois TTE") !== -1);
 t("v9.2: interdits TTE corrigés — plan 200 €/mois MAINTENU (plus de « basculés sur DCAM »), premier à réduire si un mois est difficile, plafond de vigilance 30–32 % conservé",
   srcLogic.indexOf("plan 200 €/mois MAINTENU") !== -1 && srcLogic.indexOf("basculés sur DCAM") === -1 && srcLogic.indexOf("30–32 %") !== -1 && srcLogic.indexOf("jamais le socle DCAM") !== -1);
-t("v9.2: index.html — carte 📍 « Rien de spécial » cite les versements automatiques (1 475 €/mois, PEA le 07) ; plus aucun reste de l'ancien socle",
-  html.indexOf("tes versements automatiques coulent — 1 475 €/mois") !== -1 && html.indexOf("800 € DCAM") === -1 && html.indexOf("1 000 €/mois tout compris") === -1);
+t("v9.2: index.html — carte 📍 « Rien de spécial » cite les versements automatiques (1 575 €/mois, PEA le 07) ; plus aucun reste de l'ancien socle",
+  html.indexOf("tes versements automatiques coulent — 1 575 €/mois") !== -1 && html.indexOf("800 € DCAM") === -1 && html.indexOf("1 000 €/mois tout compris") === -1);
 
 // ---------- v9.3 : screen long terme « qualité à prix raisonnable » (demande du 29/11/2026) ----------
 t("v9.3: cac.js exporte le screen long terme (ltRefs, ltScore, ltEval, ltScreen, ltWatchlist)",
@@ -2154,13 +2190,14 @@ t("v9.6/C: validate-quotes.js — tpDate contrôlé (ISO strict, jamais sans tp)
     var v = fs.readFileSync(path.join(ROOT, "tools", "validate-quotes.js"), "utf8");
     return v.indexOf("tpDate non ISO") !== -1 && v.indexOf("tpDate sans objectif") !== -1 && v.indexOf("tpCache non ISO") !== -1;
   })());
-t("v9.6/C: le cron commit le cache — quotes.yml ET pages.yml ajoutent targets-cache.json (sinon la mémoire des objectifs est perdue à chaque run)",
+t("v11.4: le cache est commité par les workflows de données et embarqué dans dist, jamais réécrit par Pages",
   (function () {
     var wq = fs.readFileSync(path.join(ROOT, ".github", "workflows", "quotes.yml"), "utf8");
-    var wp = fs.readFileSync(path.join(ROOT, ".github", "workflows", "pages.yml"), "utf8");
-    return wq.indexOf("git status --porcelain quotes.json ops.json targets-cache.json") !== -1 &&
-      wq.indexOf("git add quotes.json ops.json targets-cache.json") !== -1 &&
-      wp.indexOf("git add quotes.json ops.json targets-cache.json") !== -1;
+    var ws = fs.readFileSync(path.join(ROOT, ".github", "workflows", "sbf120.yml"), "utf8");
+    var build = fs.readFileSync(path.join(ROOT, "tools", "build-dist.js"), "utf8");
+    return wq.indexOf("git add quotes.json ops.json targets-cache.json screen-log.json") !== -1 &&
+      ws.indexOf("git add sbf120.json quotes.json ops.json targets-cache.json screen-log.json") !== -1 &&
+      build.indexOf('"targets-cache.json"') !== -1 && pages.indexOf("git add") === -1;
   })());
 
 // ---------- v9.7 : fondamentaux AUTOMATIQUES (payout + FCF dans la même requête que les objectifs) ----------
@@ -2373,12 +2410,12 @@ t("v9.8: fetch-quotes.js — require screen-log + ensure au départ + screenLogS
       fq.split("await screenLogStep(dest);").length === 3 &&   // 2 appels + la définition mentionnée 0 fois → 2 appels = 3 morceaux
       fq.indexOf("screenLogStep: screenLogStep") !== -1;
   })());
-t("v9.8: workflows — quotes.yml ET pages.yml committent screen-log.json avec le relevé",
+t("v11.4: screen-log est commité avec le relevé puis servi dans l'artifact immutable de Pages",
   (function () {
     var wq = String(fs.readFileSync(path.join(ROOT, ".github", "workflows", "quotes.yml"), "utf8"));
-    var wp = String(fs.readFileSync(path.join(ROOT, ".github", "workflows", "pages.yml"), "utf8"));
+    var build = String(fs.readFileSync(path.join(ROOT, "tools", "build-dist.js"), "utf8"));
     return wq.indexOf("git add quotes.json ops.json targets-cache.json screen-log.json") !== -1 &&
-      wp.indexOf("git add quotes.json ops.json targets-cache.json screen-log.json") !== -1;
+      build.indexOf('"screen-log.json"') !== -1 && pages.indexOf("git commit") === -1;
   })());
 t("v9.8: screen-log.json livré — parsé et SAIN, structurellement neutre (le bot le fait vivre : ne JAMAIS figer ses effectifs — piège du 05/12 : 21/0 est devenu 20/1 au premier mouvement réel)",
   (function () {
@@ -2429,15 +2466,21 @@ t("v10.0: index.html — onglet 🔎 ETF complet : bouton nav data-v=\"etf\", se
   html.indexOf('<script src="fundamentals.js"></script>') < html.indexOf('<script src="scanner.js"></script>') &&
   html.indexOf('if (b.dataset.v === "etf" && window.ScannerRender) window.ScannerRender();') !== -1);
 t("v11.0: nav — 5 onglets clairs dans l'ordre de Jade (radar, patrimoine, cac→Actions, etf, reglages), plus AUCUN onglet donnees/suivi",
-  html.indexOf('data-v="radar"') < html.indexOf('data-v="patrimoine"') &&
-  html.indexOf('data-v="patrimoine"') < html.indexOf('data-v="cac"') &&
-  html.indexOf('data-v="cac"') < html.indexOf('data-v="etf"') &&
-  html.indexOf('data-v="etf"') < html.indexOf('data-v="reglages"') &&
-  html.indexOf('data-v="donnees"') === -1 && html.indexOf('data-v="suivi"') === -1 &&
-  html.indexOf('id="view-donnees"') === -1 && html.indexOf('id="view-suivi"') === -1 &&
-  html.indexOf('id="view-reglages"') !== -1 &&
-  (html.match(/<nav>\n  <button/g) || []).length === 1 &&
-  (html.match(/data-v="/g) || []).length === 5);
+  (function () {
+    var match = html.match(/<nav aria-label="Navigation principale">([\s\S]*?)<\/nav>/);
+    if (!match) return false;
+    var nav = match[1];
+    return nav.indexOf('data-v="radar"') < nav.indexOf('data-v="patrimoine"') &&
+      nav.indexOf('data-v="patrimoine"') < nav.indexOf('data-v="cac"') &&
+      nav.indexOf('data-v="cac"') < nav.indexOf('data-v="etf"') &&
+      nav.indexOf('data-v="etf"') < nav.indexOf('data-v="reglages"') &&
+      html.indexOf('data-v="donnees"') === -1 && html.indexOf('data-v="suivi"') === -1 &&
+      html.indexOf('id="view-donnees"') === -1 && html.indexOf('id="view-suivi"') === -1 &&
+      html.indexOf('id="view-reglages"') !== -1 &&
+      (html.match(/<nav aria-label="Navigation principale">/g) || []).length === 1 &&
+      (nav.match(/data-v="/g) || []).length === 5 &&
+      (html.match(/data-v="/g) || []).length === 5;
+  })());
 t("v10.0: scanner.js — module aux conventions Radar (IIFE var SCANNER + export Node + window.ScannerRender), AUCUN accès DOM au chargement (sécurisé sim)",
   (function () {
     var src = fs.readFileSync(path.join(ROOT, "scanner.js"), "utf8");
@@ -2460,8 +2503,8 @@ t("v10.0: scanner.js — sources citées dans l'UI (justETF, éligibilité PEA, 
     return src.indexOf("justetf.com") !== -1 && src.indexOf("PEA") !== -1 &&
       src.indexOf("vérifie toujours l'ISIN") !== -1;
   })());
-t("v10.0→v11.3: sw.js — scanner.js et historique.js dans le SHELL (pré-cache hors ligne), cache radar-v51",
-  sw.indexOf('"./scanner.js"') !== -1 && sw.indexOf('"./historique.js"') !== -1 && sw.indexOf('CACHE = "radar-v51"') !== -1);
+t("sw.js — scanner.js et historique.js dans le SHELL, cache courant radar-v52",
+  sw.indexOf('"./scanner.js"') !== -1 && sw.indexOf('"./historique.js"') !== -1 && sw.indexOf('CACHE = "radar-v52"') !== -1 && sw.indexOf('CACHE = "radar-v51"') === -1);
 t("v10.0: données ETF livrées — seed de démarrage (jamais vide) + fallback PEA + catalogue",
   (function () {
     var seed = JSON.parse(fs.readFileSync(path.join(ROOT, "etf-catalogue-seed.json"), "utf8"));
@@ -2476,15 +2519,14 @@ t("v10.0: outils ETF — fetch catalogue (justETF screener), fetch détails (pro
   fs.existsSync(path.join(ROOT, "tools", "validate-etf.js")) &&
   fs.existsSync(path.join(ROOT, "tools", "test-scanner.js")) &&
   fs.existsSync(path.join(ROOT, "tools", "sim-scanner.js")));
-t("v10.0: workflows — pages.yml fetch ETF best-effort (artifact frais même sans commit), ci.yml lance test-scanner/validate-etf/sim-scanner, etf-data.yml cron hebdo lundi 6h30 Paris + commit + redéploiement",
+t("v11.4: ETF collectés par etf-data.yml, testés dans la suite unique, Pages sans collecte ni commit",
   (function () {
-    var pages = fs.readFileSync(path.join(ROOT, ".github", "workflows", "pages.yml"), "utf8");
     var ci = fs.readFileSync(path.join(ROOT, ".github", "workflows", "ci.yml"), "utf8");
     var etf = fs.readFileSync(path.join(ROOT, ".github", "workflows", "etf-data.yml"), "utf8");
-    return pages.indexOf("fetch-etf-catalog.js") !== -1 && pages.indexOf("fetch-etf-details.js") !== -1 &&
-      ci.indexOf("test-scanner.js") !== -1 && ci.indexOf("validate-etf.js") !== -1 && ci.indexOf("sim-scanner.js") !== -1 &&
+    return pages.indexOf("node tools/fetch-") === -1 && ci.indexOf("node tools/verify-all.js") !== -1 &&
+      inVerifyAll("test-scanner.js") && inVerifyAll("validate-etf.js") && inVerifyAll("sim-scanner.js") &&
       etf.indexOf("30 5 * * 1") !== -1 && etf.indexOf("gh workflow run pages.yml") !== -1 &&
-      etf.indexOf("fetch-etf-catalog.js") !== -1;
+      etf.indexOf("fetch-etf-catalog.js") !== -1 && etf.indexOf("fetch-etf-details.js") !== -1;
   })());
 
 // ---------- v11.0 : simplification — 3 onglets clairs (retour de Jade « répétitions et pas clair ») ----------
@@ -2499,7 +2541,7 @@ t("v11.0: le suivi se rend au chargement — renderSuivi() appelé par renderRad
   (function () { var i = html.indexOf("function renderRadar"), j = html.indexOf("// ---- Rendu Suivi ----");
     var b = html.slice(i, j > i ? j : i + 30000);
     return b.indexOf("renderSuivi();") !== -1 && b.indexOf("v11.0") !== -1; })() &&
-  html.indexOf('b.dataset.v === "reglages") renderSuivi();') !== -1 &&
+  html.indexOf('if (b.dataset.v === "reglages") { renderSuivi();') !== -1 &&
   html.indexOf('b.dataset.v === "suivi"') === -1);
 t("v11.0: onglet 📈 Actions (view-cac) — 🏆 oppCard EN TÊTE (sans oppDD, sans expert), puis 🎯 ltCard, puis le classement 🇫🇷 CAC 40, puis 🧮 Méthode",
   (function () {
@@ -2526,7 +2568,7 @@ t("v11.0: libellé de l'onglet cac = « Actions » (l'identifiant technique data
 
 // ---------- v11.1 : correctif Exporter/Importer (labels natifs + URL data:) ----------
 t("v11.1: Historique 💼 — les imports sont des <label for=...> natifs (plus aucun data-action d'import)",
-  html.indexOf('<label class="btn-line" for="import-file">⤒ Importer JSON</label>') !== -1 &&
+  html.indexOf('<label class="btn-line" for="import-file">⤒ Importer JSON avec aperçu</label>') !== -1 &&
   html.indexOf('<label class="btn-line" for="import-csv-file">⤒ Importer CSV (Excel / Sheets)</label>') !== -1 &&
   html.indexOf('data-action="import-data"') === -1 && html.indexOf('data-action="import-csv"') === -1);
 t("v11.1: délégation change sur patrimoineRoot — importDataFile/importCSVFile appelés depuis l'événement (survit aux re-rendus innerHTML)",
@@ -2550,9 +2592,18 @@ t("v11.1: carte 📍 — aujImportBtn devient <label for=\"aujImportFile\"> nati
   html.indexOf('$("aujImportFile").addEventListener("change"') !== -1 &&
   html.indexOf('bi.addEventListener("click", aujImportGo)') === -1);
 t("v11.1: export Radar (btnExport) en URL data: + toast de confirmation",
-  (function () { var i = html.indexOf('$("btnExport").addEventListener'); var s = html.slice(i, i + 700); return s.indexOf("data:application/json;charset=utf-8,") !== -1 && s.indexOf("Copie exportée") !== -1; })());
-t("v11.1: importDataFile enrichit les versements si le fichier les transporte (clé versements → sanitizeVersements → radar-versements)",
-  (function () { var i = html.indexOf("function importDataFile"); var s = html.slice(i, i + 2000); return s.indexOf("p.versements") !== -1 && s.indexOf("sanitizeVersements") !== -1 && s.indexOf("radar-versements") !== -1; })());
+  html.indexOf('$("btnExport").addEventListener("click", exportRadarData)') !== -1 &&
+  radarExportSrc.indexOf("data:application/json;charset=utf-8,") !== -1 &&
+  radarExportSrc.indexOf("Copie exportée") !== -1 &&
+  radarExportSrc.indexOf("JSON.stringify(currentRadarPayload(), null, 2)") !== -1);
+t("v11.4: importDataFile délègue au chemin commun qui valide puis applique patrimoine et versements",
+  (function () {
+    var i = html.indexOf("function importDataFile"); var s = html.slice(i, i + 900);
+    return s.indexOf("readPatrimoineImportFile(file") !== -1 &&
+      html.indexOf("return applyPatrimoineImport(preparePatrimoineImport(text), options);") !== -1 &&
+      html.indexOf("importPatrimoineText(reader.result)") !== -1 &&
+      html.indexOf("if (sanitized.versements !== null)") !== -1;
+  })());
 t("v11.1: CSS des labels cliquables (label.btn-line centré + label.btn global)",
   html.indexOf("label.btn-line") !== -1 && /label\.btn \{ text-align: center; \}/.test(html));
 
@@ -2578,48 +2629,47 @@ t("v11.2: méthode 36/60/96 + seuils 33/67 + périodes du backtest et limite DCA
   html.indexOf("exécution théorique à la clôture") !== -1);
 t("v11.2: sw.js — data-historique.json en réseau d'abord et historique.js dans le shell",
   sw.indexOf('"data-historique.json"') !== -1 && sw.indexOf("if (isData)") !== -1 &&
-  sw.indexOf('"./historique.js"') !== -1 && sw.indexOf('CACHE = "radar-v51"') !== -1);
-t("v11.2: workflows — génération best effort puis validation Pages obligatoire",
-  (function () {
-    var pages = fs.readFileSync(path.join(ROOT, ".github", "workflows", "pages.yml"), "utf8");
-    return pages.indexOf("node tools/fetch-historique.js ||") !== -1 && pages.indexOf("node tools/validate-historique.js") !== -1 &&
-      pages.indexOf("Actualiser les repères historiques (best effort)") < pages.indexOf("Valider les repères historiques avant upload") &&
-      pages.indexOf("Valider les repères historiques avant upload") < pages.indexOf("actions/upload-pages-artifact@v3");
-  })());
-t("v11.2: cron quotidien — génération + validation + commit séparé, ligne data existante préservée",
+  sw.indexOf('"./historique.js"') !== -1 && sw.indexOf('CACHE = "radar-v52"') !== -1 && sw.indexOf('CACHE = "radar-v51"') === -1);
+t("v11.4: historique généré par le workflow quotidien, validé dans la suite Pages avant upload",
   (function () {
     var daily = fs.readFileSync(path.join(ROOT, ".github", "workflows", "daily-data.yml"), "utf8");
-    return daily.indexOf("node tools/fetch-historique.js ||") !== -1 && daily.indexOf("node tools/validate-historique.js") !== -1 &&
-      daily.indexOf("git add data-daily.json data-serie.json") !== -1 && daily.indexOf("git add data-historique.json") !== -1;
+    return daily.indexOf("node tools/fetch-historique.js ||") !== -1 && inVerifyAll("validate-historique.js") &&
+      pages.indexOf("node tools/verify-all.js") !== -1 && pages.indexOf("node tools/fetch-historique.js") === -1 &&
+      pages.indexOf("node tools/verify-all.js") < pagesUploadAction;
   })());
-t("v11.2: secours Pages et cron — dernier fichier valide restauré si génération ou validation échoue, sans affaiblir le contrôle final",
+t("v11.4: cron quotidien — fetch-daily avant historique, validation puis commit groupé des trois fichiers",
   (function () {
-    var pages = fs.readFileSync(path.join(ROOT, ".github", "workflows", "pages.yml"), "utf8");
     var daily = fs.readFileSync(path.join(ROOT, ".github", "workflows", "daily-data.yml"), "utf8");
-    function guarded(s) {
-      return s.indexOf("cp data-historique.json /tmp/radar-data-historique.last-valid.json") !== -1 &&
-        s.indexOf("if ! node tools/validate-historique.js; then") !== -1 &&
-        s.indexOf("cp /tmp/radar-data-historique.last-valid.json data-historique.json") !== -1;
-    }
-    return guarded(pages) && guarded(daily) &&
-      pages.indexOf("cp /tmp/radar-data-historique.last-valid.json data-historique.json") < pages.indexOf("Valider les repères historiques avant upload") &&
-      pages.indexOf("Valider les repères historiques avant upload") < pages.indexOf("actions/upload-pages-artifact@v3");
+    return daily.indexOf("node tools/fetch-daily.js") < daily.indexOf("node tools/fetch-historique.js") &&
+      daily.indexOf("node tools/fetch-historique.js ||") !== -1 && daily.indexOf("node tools/validate-historique.js") !== -1 &&
+      daily.indexOf("git add data-daily.json data-serie.json data-historique.json") !== -1;
+  })());
+t("v11.4: secours quotidien avec dernier fichier valide restauré, Pages servi sans régénération",
+  (function () {
+    var daily = fs.readFileSync(path.join(ROOT, ".github", "workflows", "daily-data.yml"), "utf8");
+    var guarded = daily.indexOf("cp data-historique.json /tmp/radar-data-historique.last-valid.json") !== -1 &&
+      daily.indexOf("if ! node tools/validate-historique.js; then") !== -1 &&
+      daily.indexOf("cp /tmp/radar-data-historique.last-valid.json data-historique.json") !== -1 &&
+      daily.indexOf("node tools/validate-historique.js --neutralize-actions") !== -1;
+    return guarded && pages.indexOf("node tools/fetch-historique.js") === -1 &&
+      pages.indexOf("node tools/verify-dist.js") < pagesUploadAction;
   })());
 t("v11.2: générateur — chaque proxy est validé isolément puis le payload final reste strictement validé et les erreurs sont annotées",
   (function () {
     var fetch = fs.readFileSync(path.join(ROOT, "tools", "fetch-historique.js"), "utf8");
     var validator = fs.readFileSync(path.join(ROOT, "tools", "validate-historique.js"), "utf8");
     return fetch.indexOf("assets[id] = validateCandidate(id, candidate, generatedAt)") !== -1 &&
-      fetch.indexOf("V.validate(payload, true)") !== -1 &&
-      validator.indexOf("function validate(rawInput, quiet)") !== -1 &&
+      fetch.indexOf("V.validate(single, true, { candidate: true })") !== -1 &&
+      fetch.indexOf("V.validate(payload, true)") !== -1 && fetch.indexOf("delete assets.actions") !== -1 &&
+      validator.indexOf("function validate(rawInput, quiet, options)") !== -1 &&
+      validator.indexOf("function neutralizeActions") !== -1 &&
       validator.indexOf("::error::data-historique.json") !== -1;
   })());
-t("v11.2: CI — harnais historique et validateur ajoutés sans retirer les tests existants",
+t("v11.4: CI — la suite unique conserve tous les harnais et validateurs existants",
   (function () {
     var ci = fs.readFileSync(path.join(ROOT, ".github", "workflows", "ci.yml"), "utf8");
-    return ci.indexOf("node tools/test-auto.js") !== -1 && ci.indexOf("node tools/test-historique.js") !== -1 &&
-      ci.indexOf("node tools/validate-data.js") !== -1 && ci.indexOf("node tools/validate-historique.js") !== -1 &&
-      ci.indexOf("node tools/test-pat-chain.js") !== -1 && ci.indexOf("node tools/test-scanner.js") !== -1;
+    return ci.indexOf("node tools/verify-all.js") !== -1 && ["test-auto.js", "test-historique.js", "validate-data.js",
+      "validate-historique.js", "test-pat-chain.js", "test-scanner.js", "sim-dom.js", "validate-quotes.js"].every(inVerifyAll);
   })());
 
 // ---------- v11.3 : screener PEA long terme — résultats, horizon, zones et macro en contexte ----------
@@ -2751,6 +2801,35 @@ t("v11.3: sources PEA embarquées — AMF, BOFiP et statut SIIC Klépierre, sans
   html.indexOf("https://www.amf-france.org/") !== -1 && html.indexOf("https://bofip.impots.gouv.fr/") !== -1 &&
   html.indexOf("https://www.klepierre.com/") !== -1 && html.indexOf("BOI-RPPM-RCM-40-50-20-20-20261026") !== -1 &&
   html.indexOf("éligibilité unitaire à confirmer chez Bourse Direct") !== -1);
+
+// ---------- v11.4 : accessibilité clavier et lectures écran ----------
+t("v11.4: modales Patrimoine avec rôle dialog, nom, focus initial, piège Tab et Échap",
+  html.indexOf('role="dialog" aria-modal="true" aria-labelledby="modal-title"') !== -1 &&
+  html.indexOf('aria-label="Fermer la fenêtre"') !== -1 && html.indexOf("function rememberModalFocus") !== -1 &&
+  html.indexOf("function activateModal") !== -1 && html.indexOf('if (e.key === "Escape")') !== -1 &&
+  html.indexOf('if (e.key !== "Tab") return;') !== -1);
+t("v11.4: champs des formulaires Patrimoine associés à leurs labels et erreur en alerte",
+  ["ef-name", "ef-type", "af-name", "af-cat", "af-env", "af-qty", "af-buy", "af-cur"].every(function (id) {
+    return html.indexOf('<label for="' + id + '">') !== -1;
+  }) && html.indexOf('id="af-err" role="alert" aria-live="assertive"') !== -1);
+t("v11.4: navigation principale et onglets Patrimoine exposent aria-current",
+  html.indexOf('<nav aria-label="Navigation principale">') !== -1 && html.indexOf('aria-current="page"') !== -1 &&
+  html.indexOf('x.removeAttribute("aria-current")') !== -1 && html.indexOf('b.setAttribute("aria-current", "page")') !== -1);
+t("v11.4: recherche CAC, notifications toast et SVG décoratifs ont une alternative accessible",
+  html.indexOf('id="cacQ" class="cacSearch" type="search" aria-label=') !== -1 &&
+  html.indexOf('id="toast" role="status" aria-live="polite"') !== -1 &&
+  (html.match(/<svg(?![^>]*aria-hidden="true")/g) || []).length === 0);
+t("v11.4: cibles tactiles et sélecteurs de couleur accessibles",
+  html.indexOf("nav button { min-height:44px;") !== -1 && html.indexOf("width:44px;min-width:44px;min-height:44px") !== -1 &&
+  html.indexOf('aria-label="Couleur ') !== -1 && html.indexOf('dots[i].setAttribute("aria-pressed"') !== -1);
+t("v11.4: scanner ETF utilisable au clavier avec libellés et état PEA",
+  (function () {
+    var sc = fs.readFileSync(path.join(ROOT, "scanner.js"), "utf8");
+    return sc.indexOf('role="button" tabindex="0"') !== -1 && sc.indexOf('e.key === "Enter"') !== -1 &&
+      sc.indexOf('e.key === " "') !== -1 && sc.indexOf('e.key === "Escape"') !== -1 &&
+      sc.indexOf('aria-label="Rechercher un ETF') !== -1 && sc.indexOf('id="sc-peachip" aria-pressed="false"') !== -1 &&
+      sc.indexOf('c.setAttribute("aria-pressed"') !== -1;
+  })());
 
 // ---------- Bilan ----------
 var fail = results.filter(function (r) { return !r.ok; });
