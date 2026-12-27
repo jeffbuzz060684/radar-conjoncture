@@ -86,6 +86,9 @@ setTimeout(() => {
   ok(els["sc-results"].innerHTML.indexOf("FR001400U5Q4") >= 0, "liste : DCAM présent");
   ok(els["sc-results"].innerHTML.indexOf("GB00BLD4ZL17") >= 0, "liste : BITC (ETC) présent");
   ok(els["sc-count"].textContent.indexOf("12") >= 0, "compteur = 12 fonds");
+  has(els["sc-trust"], "Mode secours", "trust : catalogue seed signalé comme limité");
+  has(els["sc-trust"], "12 fonds", "trust : perimeter du catalogue affiché");
+  ok(els["sc-results"].innerHTML.indexOf('role="button" tabindex="0"') >= 0, "lignes ETF focusables et exposées comme boutons");
 
   /* 2) Recherche */
   els["sc-q"].value = "msci world";
@@ -159,10 +162,13 @@ setTimeout(() => {
   ok(els["sc-fiche"].style.display === "none", "fiche fermée");
   ok(els["sc-results"].style.display === "block", "liste restaurée");
 
-  /* 8) Détails async : message d'attente (etf-details.json absent) */
+  /* 8) Détails async : échec explicite (etf-details.json absent) */
   ctx.SCANNER.openFiche("IE00B4L5Y983");
   setTimeout(() => {
     has(els["sc-fiche-extra"], "pas encore synchronisée", "extra : message détails non synchronisés");
+    has(els["sc-fiche-extra"], "Collecte des fiches en échec", "extra : échec de collecte explicite, aucune composition inventée");
+    has(els["sc-trust"], "Fiches détaillées indisponibles", "trust : échec des fiches visible hors de la fiche");
+    has(els["sc-trust"], "Couverture 0/12", "trust : couverture réelle 0/12 après échec");
     console.log("\n" + pass + " verts, " + fail + " échecs");
     if (fail > 0) process.exit(1);
     console.log("✅ Simulation DOM scanner OK");
