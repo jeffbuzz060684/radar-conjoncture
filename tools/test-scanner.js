@@ -1,4 +1,4 @@
-/* Radar v11.3 — tests du moteur 🔎 Scanner ETF (scanner.js) + gardes d'intégration.
+/* Radar v11.4 — tests du moteur 🔎 Scanner ETF (scanner.js) + gardes d'intégration.
  * Usage : node tools/test-scanner.js  (0 échec obligatoire en CI) */
 "use strict";
 const fs = require("fs");
@@ -53,12 +53,12 @@ const S = require(path.join(ROOT, "scanner.js"));
   ok(html.indexOf('data-v="etf"') >= 0, "index.html : bouton nav data-v=etf");
   ok(html.indexOf('ScannerRender') >= 0, "index.html : handler nav ScannerRender");
   ok(html.indexOf('id="scannerRoot"') >= 0, "index.html : scannerRoot présent");
-  ok(html.indexOf("<b>v11.3</b>") >= 0, "index.html : badge v11.3");
+  ok(html.indexOf("<b>v11.4</b>") >= 0 && html.indexOf("<b>v11.3</b>") === -1, "index.html : badge courant v11.4, ancien badge v11.3 absent");
 
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
   ok(sw.indexOf("./scanner.js") >= 0, "sw.js : scanner.js dans SHELL");
   ok(sw.indexOf("./historique.js") >= 0, "sw.js : historique.js dans SHELL");
-  ok(sw.indexOf('radar-v51') >= 0, "sw.js : cache radar-v51");
+  ok(sw.indexOf('CACHE = "radar-v52"') >= 0 && sw.indexOf('CACHE = "radar-v51"') === -1, "sw.js : cache courant radar-v52, ancien cache radar-v51 absent");
   ok(sw.indexOf("etf-catalogue.json") >= 0, "sw.js : etf-catalogue.json géré");
   ok(sw.indexOf("./etf-catalogue-seed.json") >= 0, "sw.js : seed ETF disponible hors ligne dès l'installation");
   ok(sw.indexOf("data-historique.json") >= 0, "sw.js : data-historique.json géré");
@@ -67,12 +67,17 @@ const S = require(path.join(ROOT, "scanner.js"));
     "scanner.js : pas de paramètre anti-cache qui empêcherait le repli hors ligne");
 
   const pages = fs.readFileSync(path.join(ROOT, ".github", "workflows", "pages.yml"), "utf8");
-  ok(pages.indexOf("fetch-etf-catalog.js") >= 0, "pages.yml : fetch catalogue best-effort");
-  ok(pages.indexOf("fetch-etf-details.js") >= 0, "pages.yml : fetch details best-effort");
+  const etfWorkflow = fs.readFileSync(path.join(ROOT, ".github", "workflows", "etf-data.yml"), "utf8");
+  ok(etfWorkflow.indexOf("fetch-etf-catalog.js") >= 0, "etf-data.yml : fetch catalogue avant commit");
+  ok(etfWorkflow.indexOf("fetch-etf-details.js") >= 0, "etf-data.yml : fetch details avant commit");
+  ok(pages.indexOf("node tools/fetch-") === -1 && pages.indexOf("git commit") === -1, "pages.yml : aucune collecte ETF et aucun commit pendant le déploiement");
   const ci = fs.readFileSync(path.join(ROOT, ".github", "workflows", "ci.yml"), "utf8");
-  ok(ci.indexOf("test-scanner.js") >= 0, "ci.yml : test-scanner.js");
-  ok(ci.indexOf("validate-etf.js") >= 0, "ci.yml : validate-etf.js");
-  ok(ci.indexOf("sim-scanner.js") >= 0, "ci.yml : sim-scanner.js");
+  const suiteEntry = fs.readFileSync(path.join(ROOT, "tools", "verify-all.js"), "utf8");
+  const suite = fs.readFileSync(path.join(ROOT, "tools", "checks.js"), "utf8");
+  ok(ci.indexOf("node tools/verify-all.js") >= 0 && suiteEntry.indexOf('require("./checks.js")') >= 0, "ci.yml : suite unique obligatoire et liste de contrôles partagée");
+  ok(suite.indexOf('command: "tools/test-scanner.js"') >= 0, "suite unique : test-scanner.js");
+  ok(suite.indexOf('command: "tools/validate-etf.js"') >= 0, "suite unique : validate-etf.js");
+  ok(suite.indexOf('command: "tools/sim-scanner.js"') >= 0, "suite unique : sim-scanner.js");
   if (fs.existsSync(path.join(ROOT, ".github", "workflows", "etf-data.yml"))) {
     ok(true, "workflow etf-data.yml présent");
     const etfwf = fs.readFileSync(path.join(ROOT, ".github", "workflows", "etf-data.yml"), "utf8");
@@ -185,6 +190,23 @@ eq(S.searchFunds(funds, "", { hedged: "oui" }, "score").length, 0, "aucun couver
   const byScore = S.searchFunds(funds, "", null, "-score");
   const s0 = S.scoreFund(byScore[0]).total, s1 = S.scoreFund(byScore[byScore.length - 1]).total;
   ok(s0 >= s1, "tri score décroissant");
+}
+
+/* ---- couverture réelle des fiches détaillées ---- */
+{
+  const list = [{ isin: "A" }, { isin: "B" }, { isin: "A" }, { isin: null }];
+  eq(S.detailCoverage(list, { funds: { A: { top10: [] }, B: { top10: [] } } }),
+    { total: 2, covered: 2, missing: 0, pct: 100 }, "couverture complète et ISIN dupliqués dédupliqués");
+  eq(S.detailCoverage(list, { funds: { A: { top10: [] } } }),
+    { total: 2, covered: 1, missing: 1, pct: 50 }, "couverture partielle explicite");
+  eq(S.detailCoverage(list, { funds: {} }),
+    { total: 2, covered: 0, missing: 2, pct: 0 }, "échec total des fiches : zéro couvert, jamais estimé");
+  eq(S.detailCoverage([], null), { total: 0, covered: 0, missing: 0, pct: null }, "catalogue vide sans pourcentage trompeur");
+  const scannerSrc = fs.readFileSync(path.join(ROOT, "scanner.js"), "utf8");
+  ok(scannerSrc.includes("Mode secours") && scannerSrc.includes("detailCoverage"), "scanner : mode secours et couverture visibles");
+  ok(scannerSrc.includes('role=\"button\" tabindex=\"0\"'), "scanner : lignes ouvrables au clavier");
+  ok(scannerSrc.includes('e.key === "Enter"') && scannerSrc.includes('e.key === "Escape"'), "scanner : Entrée et Échap gérées");
+  ok(scannerSrc.includes('aria-label="Rechercher un ETF') && scannerSrc.includes('aria-pressed'), "scanner : libellés et état PEA accessibles");
 }
 
 /* ---- formats ---- */

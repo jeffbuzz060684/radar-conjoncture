@@ -8,6 +8,8 @@ const H = require('../historique.js');
 
 const ROOT = path.join(__dirname, '..');
 const FILE = path.join(ROOT, 'data-historique.json');
+const SERIE_FILE = path.join(ROOT, 'data-serie.json');
+const DAILY_FILE = path.join(ROOT, 'data-daily.json');
 
 const PAYLOAD_KEYS = ['version', 'generatedAt', 'assets', 'warnings'];
 const ASSET_KEYS = ['kind', 'symbol', 'name', 'isin', 'currency', 'market', 'note', 'source', 'updatedAt', 'monthly', 'latest'];
@@ -26,7 +28,60 @@ function walkKeys(value) {
   });
 }
 
-function validate(rawInput, quiet) {
+function clone(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+function readOptional(file) {
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
+}
+
+function hasExplicitIwdaWarning(warnings) {
+  return Array.isArray(warnings) && warnings.some(w => /IWDA\.AS/i.test(String(w)) && /(neutralis|absent|non publié|indisponible|non recoup)/i.test(String(w)));
+}
+
+// Les deux recoupements sont des fonctions pures : un signal actions n'est publiable
+// que si sa série mensuelle et son cours courant concordent avec les fichiers indépendants.
+function serieRecoupementError(asset, serie) {
+  if (!serie) return 'data-serie.json absent, recoupement mensuel IWDA impossible';
+  if (serie.actif !== 'IWDA.AS' || serie.devise !== 'EUR' || !Array.isArray(serie.serie)) {
+    return 'data-serie.json : référence IWDA EUR absente ou invalide';
+  }
+  if (!asset || !Array.isArray(asset.monthly)) return 'IWDA : série mensuelle absente';
+  const reference = new Map(serie.serie.map(r => [r.ym, r.close]));
+  let overlap = 0;
+  for (const r of asset.monthly) {
+    if (!reference.has(r.ym)) continue;
+    overlap++;
+    const other = reference.get(r.ym);
+    if (typeof other !== 'number' || !isFinite(other) || other <= 0) return 'IWDA : référence mensuelle invalide sur ' + r.ym;
+    const relative = Math.abs(r.close / other - 1);
+    if (relative > 0.005) return 'IWDA contradictoire sur ' + r.ym + ' : ' + r.close + ' contre ' + other;
+  }
+  if (overlap < 36) return 'IWDA : chevauchement insuffisant avec data-serie.json (' + overlap + ' mois)';
+  return '';
+}
+
+function dailyRecoupementError(asset, daily) {
+  if (!daily || !H.isRealDate(daily.dateData) || !daily.data || typeof daily.data.msci !== 'number' || !isFinite(daily.data.msci)) {
+    return 'data-daily.json : référence IWDA absente ou invalide';
+  }
+  if (!asset || !asset.latest) return 'IWDA : cours courant absent';
+  // Ne jamais sauter silencieusement le recoupement parce que les dates diffèrent.
+  if (asset.latest.date !== daily.dateData) {
+    return 'IWDA : date du cours courant différente de data-daily.json (' + asset.latest.date + ' contre ' + daily.dateData + ')';
+  }
+  // La comparaison est stricte, y compris sur la précision : pas d'arrondi silencieux.
+  if (asset.latest.close !== daily.data.msci) return 'IWDA : cours différent de data-daily.json à date égale';
+  return '';
+}
+
+function recoupementErrors(asset, serie, daily) {
+  return [serieRecoupementError(asset, serie), dailyRecoupementError(asset, daily)].filter(Boolean);
+}
+
+function validate(rawInput, quiet, options) {
+  const opts = options || {};
   const raw = rawInput || JSON.parse(fs.readFileSync(FILE, 'utf8'));
   exactKeys(raw, PAYLOAD_KEYS, 'payload');
   walkKeys(raw);
@@ -46,30 +101,15 @@ function validate(rawInput, quiet) {
     assert(asset.source.indexOf('Yahoo Finance, API chart ') === 0, id + ' : source non reconnue');
   });
 
-  // Recoupement IWDA avec la série mensuelle déjà utilisée par le backbone.
-  // Une divergence de plus de 0,5 % sur un mois commun bloque le signal actions.
-  const seriePath = path.join(ROOT, 'data-serie.json');
-  const dailyPath = path.join(ROOT, 'data-daily.json');
-  if (raw.assets.actions && fs.existsSync(seriePath)) {
-    const serie = JSON.parse(fs.readFileSync(seriePath, 'utf8'));
-    assert.strictEqual(serie.actif, 'IWDA.AS', 'data-serie.json : actif inattendu');
-    assert.strictEqual(serie.devise, 'EUR', 'data-serie.json : devise inattendue');
-    const reference = new Map(serie.serie.map(r => [r.ym, r.close]));
-    let overlap = 0;
-    raw.assets.actions.monthly.forEach(r => {
-      if (!reference.has(r.ym)) return;
-      overlap++;
-      const other = reference.get(r.ym);
-      const relative = Math.abs(r.close / other - 1);
-      assert(relative <= 0.005, 'IWDA contradictoire sur ' + r.ym + ' : ' + r.close + ' contre ' + other);
-    });
-    assert(overlap >= 36, 'IWDA : chevauchement insuffisant avec data-serie.json (' + overlap + ' mois)');
-  }
-  if (raw.assets.actions && fs.existsSync(dailyPath)) {
-    const daily = JSON.parse(fs.readFileSync(dailyPath, 'utf8'));
-    if (daily.dateData === raw.assets.actions.latest.date) {
-      assert.strictEqual(raw.assets.actions.latest.close, daily.data.msci, 'IWDA : cours différent de data-daily.json à date égale');
-    }
+  const serie = opts.serie !== undefined ? opts.serie : readOptional(SERIE_FILE);
+  const daily = opts.daily !== undefined ? opts.daily : readOptional(DAILY_FILE);
+  if (raw.assets.actions) {
+    const errors = recoupementErrors(raw.assets.actions, serie, daily);
+    assert.strictEqual(errors.length, 0, errors.join(' ; '));
+  } else if (!opts.candidate) {
+    // Un fichier complet peut volontairement ne plus publier IWDA, mais seulement
+    // avec un warning explicite. Un proxy isolé en cours de génération n'a pas cette obligation.
+    assert(hasExplicitIwdaWarning(raw.warnings), 'IWDA absent sans warning explicite de neutralisation ou d’indisponibilité');
   }
 
   const summary = Object.keys(raw.assets).map(id => ({
@@ -86,8 +126,49 @@ function validate(rawInput, quiet) {
   return summary;
 }
 
-if (require.main === module) {
-  try { validate(); } catch (e) { console.error('::error::data-historique.json : ' + e.message); process.exit(1); }
+function addIwdaWarning(raw, reason) {
+  const text = 'IWDA.AS : signal actions neutralisé ou absent ; ' + reason + ' ; aucune valeur de remplacement inventée.';
+  const previous = Array.isArray(raw.warnings) ? raw.warnings.filter(w => String(w).indexOf(text) === -1) : [];
+  raw.warnings = [text].concat(previous).slice(0, 8);
 }
 
-module.exports = { validate, exactKeys, walkKeys };
+// Transformation pure utilisée par le workflow de secours et par les tests.
+// Elle ne fabrique aucun cours : elle retire le bloc actions si l'un des recoupements échoue.
+function neutralizeActions(rawInput, dailyInput, serieInput) {
+  const raw = clone(rawInput || JSON.parse(fs.readFileSync(FILE, 'utf8')));
+  const daily = dailyInput !== undefined ? dailyInput : readOptional(DAILY_FILE);
+  const serie = serieInput !== undefined ? serieInput : readOptional(SERIE_FILE);
+  if (raw.assets && raw.assets.actions) {
+    const errors = recoupementErrors(raw.assets.actions, serie, daily);
+    if (!H.sanitizeAsset('actions', raw.assets.actions)) errors.unshift('bloc actions non canonique');
+    if (errors.length) {
+      delete raw.assets.actions;
+      // Les anciens warnings IWDA décrivent un bloc qui n'est plus publié ; les
+      // conserver pourrait laisser croire qu'une contradiction est encore active.
+      raw.warnings = (Array.isArray(raw.warnings) ? raw.warnings : []).filter(w => !/IWDA\.AS/i.test(String(w)));
+      addIwdaWarning(raw, errors.join(' ; ').slice(0, 150));
+    }
+  } else if (!hasExplicitIwdaWarning(raw.warnings)) {
+    addIwdaWarning(raw, 'cours courant non publié faute de recoupement valide');
+  }
+  const clean = H.sanitizePayload(raw);
+  assert(clean, 'neutralisation impossible : le payload restant est invalide ou ne contient aucun actif');
+  return clean;
+}
+
+if (require.main === module) {
+  try {
+    if (process.argv.slice(2).includes('--neutralize-actions')) {
+      const before = fs.readFileSync(FILE, 'utf8');
+      const cleaned = neutralizeActions(JSON.parse(before));
+      const after = JSON.stringify(cleaned, null, 1) + '\n';
+      if (after !== before) fs.writeFileSync(FILE, after);
+    }
+    validate();
+  } catch (e) { console.error('::error::data-historique.json : ' + e.message); process.exit(1); }
+}
+
+module.exports = {
+  validate, neutralizeActions, recoupementErrors, serieRecoupementError, dailyRecoupementError,
+  hasExplicitIwdaWarning, exactKeys, walkKeys
+};
