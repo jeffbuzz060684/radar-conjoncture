@@ -1,47 +1,57 @@
 name: Relevé quotidien data-daily.json
 on:
   schedule:
-    - cron: "45 21 * * 1-5" # 21:45 UTC ≈ 23:45 Paris (été) — après la clôture US
+    - cron: "45 21 * * 1-5" # 21:45 UTC, après la clôture US
   workflow_dispatch:
 permissions:
   contents: write
-  actions: write   # redéclencher pages.yml : un push au GITHUB_TOKEN ne déclenche AUCUN workflow
+  actions: write
+concurrency:
+  group: "daily-data"
+  cancel-in-progress: false
 jobs:
   daily:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 20
-      - name: Relever les marchés (IWDA EUR + VIX lissé + macro BCE/Eurostat) et valider
+      # Ordre obligatoire : le recoupement IWDA strict de fetch-historique lit data-daily.json.
+      - name: Relever les marchés et valider le relevé quotidien
         env:
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}   # v5.6 : notification palier app fermée — sujet long et aléatoire, jamais en dur (dépôt public)
-        run: node tools/fetch-daily.js
-      - name: Régénérer la série mensuelle IWDA (data-serie.json, --if-stale)
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          node tools/fetch-daily.js
+          node tools/validate-data.js
+      - name: Régénérer la série mensuelle IWDA si périmée
         run: node tools/gen-serie-mensuelle.js --if-stale
-      - name: Actualiser et valider les repères historiques
+      - name: Actualiser les repères historiques après data-daily
         timeout-minutes: 10
         run: |
           cp data-historique.json /tmp/radar-data-historique.last-valid.json
           node tools/fetch-historique.js || echo "::warning::Génération historique en échec"
           if ! node tools/validate-historique.js; then
             cp /tmp/radar-data-historique.last-valid.json data-historique.json
-            echo "::warning::Actualisation historique refusée, dernier fichier validé restauré"
+            # Le relevé quotidien a pu changer pendant la génération : ne jamais
+            # republier un ancien cours IWDA comme s'il était recoupé.
+            node tools/validate-historique.js --neutralize-actions
+            echo "::warning::Actualisation historique refusée, dernier fichier restauré et IWDA non recoupé neutralisé"
           fi
           node tools/validate-historique.js
+          node tools/validate-quotes.js
       - name: Commiter si changé
         id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data-daily.json data-serie.json
-          git add data-historique.json
+          git add data-daily.json data-serie.json data-historique.json
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "data-daily.json inchangé — pas de commit."
+            echo "Relevé quotidien inchangé, pas de commit."
           else
-            git commit -m "Relevé quotidien $(date -u +%F) — IWDA EUR/VIX/macro (Yahoo+ECB+Eurostat)"
+            git commit -m "Relevé quotidien $(date -u +%F) — IWDA EUR/VIX/macro"
+            git pull --rebase origin main
             git push
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi

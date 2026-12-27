@@ -34,8 +34,10 @@ jobs:
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           HEALTHCHECKS_URL: ${{ secrets.HEALTHCHECKS_URL }}
-      - name: Validation
-        run: node tools/validate-quotes.js
+      - name: Validation croisée de la couverture
+        run: |
+          node tools/validate-quotes.js
+          node tools/test-quotes.js
       - name: Commit si changé
         id: changed
         run: |
@@ -43,7 +45,7 @@ jobs:
           # premier run, un simple diff l'ignorerait silencieusement.
           # v4.2.0 : targets-cache.json part du commit — c'est la mémoire des objectifs
           # (le cron la maintient, un 429 Yahoo ne vide plus jamais la colonne objectif).
-          if [ -n "$(git status --porcelain quotes.json ops.json targets-cache.json)" ]; then
+          if [ -n "$(git status --porcelain quotes.json ops.json targets-cache.json screen-log.json)" ]; then
             git config user.name "radar-bot"
             git config user.email "actions@github.com"
             git add quotes.json ops.json targets-cache.json screen-log.json
