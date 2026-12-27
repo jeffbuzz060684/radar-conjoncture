@@ -19,35 +19,49 @@ function clone(v) { return JSON.parse(JSON.stringify(v)); }
 function throws(fn, label) { try { fn(); t(label, false); } catch (e) { t(label, true); } }
 
 const payload = JSON.parse(fs.readFileSync(path.join(ROOT, 'data-historique.json'), 'utf8'));
-// Référence Python indépendante figée dans le dépôt : le test ne dépend d'aucun poste local.
-const expected = {
-  date: '2026-12-23',
-  price: 131.27,
-  ma12: 120.66708333333334,
-  ma36: 105.74319444444444,
-  ratio_ma36: 1.2414037677759668,
-  percentile_ratio: 71.66666666666667,
-  history_last: '2026-11',
-  ratio_count: 60
-};
-const seed = payload.assets.actions;
-const now = Date.parse('2026-12-25T11:00:00+01:00');
+// Fixture public figé au SHA audité 1aae33b. Il sert aux calculs et aux tests hostiles,
+// jamais de source de publication : le fichier vivant peut légitimement ne plus contenir IWDA.
+const fixturePayload = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/fixtures/data-historique-head-1aae33b.json'), 'utf8'));
+const seed = fixturePayload.assets.actions;
+const daily = JSON.parse(fs.readFileSync(path.join(ROOT, 'data-daily.json'), 'utf8'));
+function independentMetrics(asset) {
+  const values = asset.monthly.map(r => r.close);
+  const average = xs => xs.reduce((sum, x) => sum + x, 0) / xs.length;
+  const ma12 = average(values.slice(-12));
+  const ma36 = average(values.slice(-36));
+  const ratio = asset.latest.close / ma36;
+  const previous = [];
+  for (let i = values.length - 60; i < values.length; i++) {
+    previous.push(asset.monthly[i].close / average(values.slice(i - 36, i)));
+  }
+  return {
+    date: asset.latest.date, price: asset.latest.close, ma12, ma36,
+    ratio_ma36: ratio,
+    percentile_ratio: 100 * previous.filter(x => x <= ratio).length / previous.length,
+    history_last: asset.monthly[asset.monthly.length - 1].ym,
+    ratio_count: previous.length, monthlyCount: values.length
+  };
+}
+const expected = independentMetrics(seed);
+const now = Date.parse(seed.latest.date + 'T12:00:00Z');
 
 // ---------- Référence Python / JS et méthode ----------
 t('méthode : 36 mois, 12 mois, 60 ratios, minimum 96, seuils 33/67',
   H.METHOD.maLong === 36 && H.METHOD.maShort === 12 && H.METHOD.ratioWindow === 60 &&
   H.METHOD.minMonthly === 96 && H.METHOD.lowPercentile === 33 && H.METHOD.highPercentile === 67);
 const evaluation = H.evaluateAsset('actions', seed, now);
-t('évaluation IWDA valide au 25/12/2026', evaluation.status === 'ok' && evaluation.ageDays === 2);
+t('évaluation IWDA valide à la date du fixture', evaluation.status === 'ok' && evaluation.ageDays === 0);
 const m = evaluation.metrics;
 t('cours et date IWDA concordent avec la référence', m.date === expected.date && m.price === expected.price);
 t('moyenne 12 mois IWDA concordante', near(m.ma12, expected.ma12));
 t('moyenne 36 mois IWDA concordante', near(m.ma36, expected.ma36));
 t('ratio cours / moyenne 36 mois concordant', near(m.ratio, expected.ratio_ma36));
 t('percentile des 60 ratios concordant', near(m.percentile, expected.percentile_ratio));
-t('signal IWDA haut de fourchette, sans confirmation inventée', m.signal === 'haut' && m.confirmation === null);
-t('historique jusqu\'à 2026-11 et 60 ratios', m.historyLast === expected.history_last && m.ratioCount === expected.ratio_count);
-t('120 clôtures mensuelles dans le seed', m.monthlyCount === 120);
+t('signal IWDA recalculé sans confirmation inventée',
+  m.signal === (expected.percentile_ratio <= 33 ? 'bas' : expected.percentile_ratio >= 67 ? 'haut' : 'norme') &&
+  m.confirmation === (m.signal === 'bas' ? (m.price >= m.ma12 ? 'stabilisation' : 'sans_confirmation') : null));
+t('historique et nombre de ratios recalculés indépendamment', m.historyLast === expected.history_last && m.ratioCount === expected.ratio_count);
+t('profondeur mensuelle du fixture recalculée', m.monthlyCount === expected.monthlyCount && m.monthlyCount === seed.monthly.length);
 
 // ---------- Seuils, causalité et confirmation ----------
 t('seuil bas inclusif à 33', H.signalOf(33) === 'bas');
@@ -88,7 +102,15 @@ t('95 mois sont refusés par le calcul', H.calculateFromSeries(seed.monthly.slic
 t('95 mois sont refusés par la sanitisation', H.sanitizeMonthly(seed.monthly.slice(-95)) === null);
 t('121 mois sont refusés par la sanitisation', H.sanitizeMonthly(seed.monthly.concat([{ ym: '2026-12', close: 130 }])) === null);
 
-function altered(fn) { const x = clone(seed); fn(x); return x; }
+function altered(fn, base) { const x = clone(base || seed); fn(x); return x; }
+// Combinaison synthétique réservée aux tests : historique authentique du fixture +
+// cours quotidien réel. Elle n'est jamais écrite dans data-historique.json.
+const matchedSeed = altered(x => {
+  x.latest = { date: daily.dateData, close: daily.data.msci };
+  x.updatedAt = daily.dateData;
+  x.source = 'Yahoo Finance, API chart IWDA.AS interval 1d, fixture de recoupement synthétique, ne pas publier.';
+});
+const serie = JSON.parse(fs.readFileSync(path.join(ROOT, 'data-serie.json'), 'utf8'));
 t('mauvais ticker refusé', H.sanitizeAsset('actions', altered(x => { x.symbol = 'IWDA.L'; })) === null);
 t('mauvais ISIN refusé', H.sanitizeAsset('actions', altered(x => { x.isin = 'FR001400U5Q4'; })) === null);
 t('mauvaise devise refusée', H.sanitizeAsset('actions', altered(x => { x.currency = 'USD'; })) === null);
@@ -101,21 +123,41 @@ t('cours courant dans le même mois que la dernière clôture refusé', H.saniti
 t('trou de calendrier entre historique et cours refusé', H.sanitizeAsset('actions', altered(x => { x.latest.date = '2027-01-15'; })) === null);
 t('nom HTML distant ignoré au profit de l\'identité canonique', H.sanitizeAsset('actions', altered(x => { x.name = '<img src=x onerror=alert(1)>'; })).name === H.PROXIES.actions.name);
 
-const badPayload = clone(payload);
+const badPayload = clone(fixturePayload);
 badPayload.assets.actions.currency = 'USD';
 t('un actif contradictoire invalide tout le payload', H.sanitizePayload(badPayload) === null);
-const unknownPayload = clone(payload);
+const unknownPayload = clone(fixturePayload);
 unknownPayload.assets.constructor = unknownPayload.assets.actions;
 t('clé d\'actif héritée ou inconnue refusée', H.sanitizePayload(unknownPayload) === null);
 throws(() => V.exactKeys({ version: 1, generatedAt: 'x', assets: {}, warnings: [], reserve: 1000 }, ['version', 'generatedAt', 'assets', 'warnings'], 'test'), 'validateur : clé personnelle supplémentaire refusée');
 throws(() => V.walkKeys({ data: { paliersDone: { p5: true } } }), 'validateur : paliers personnels refusés récursivement');
 t('seed sans clés personnelles', (() => { try { V.walkKeys(payload); return true; } catch (e) { return false; } })());
 
+// ---------- Neutralisation IWDA : retrait explicite, jamais invention ----------
+const mismatchedFixture = clone(fixturePayload);
+const neutralized = V.neutralizeActions(mismatchedFixture, daily, serie);
+t('neutralisation : IWDA non recoupé retiré avec warning explicite et source inchangée',
+  !neutralized.assets.actions && V.hasExplicitIwdaWarning(neutralized.warnings) && !!mismatchedFixture.assets.actions);
+const matchedPayload = clone(fixturePayload);
+matchedPayload.assets.actions = clone(matchedSeed);
+matchedPayload.warnings = [];
+const kept = V.neutralizeActions(matchedPayload, daily, serie);
+t('neutralisation : un IWDA strictement recoupé est conservé', !!kept.assets.actions && kept.assets.actions.latest.close === daily.data.msci);
+throws(() => V.validate(mismatchedFixture, true, { serie, daily }), 'validateur : ancien IWDA non recoupé refusé');
+const noWarning = clone(neutralized);
+noWarning.warnings = [];
+throws(() => V.validate(noWarning, true, { serie, daily }), 'validateur : absence IWDA sans warning refusée');
+const isolated = clone(neutralized);
+isolated.assets = { obligations: isolated.assets.obligations };
+isolated.warnings = [];
+t('validateur : un proxy isolé en génération n’exige pas un warning IWDA', V.validate(isolated, true, { candidate: true, serie, daily }).length === 1);
+
 // ---------- Fraîcheur ----------
-t('fraîcheur à 10 jours acceptée', H.evaluateAsset('actions', seed, Date.parse('2027-01-02T12:00:00Z')).status === 'ok');
-const stale = H.evaluateAsset('actions', seed, Date.parse('2027-01-03T12:00:00Z'));
+const seedNoon = Date.parse(seed.latest.date + 'T12:00:00Z');
+t('fraîcheur à 10 jours acceptée', H.evaluateAsset('actions', seed, seedNoon + 10 * 86400000).status === 'ok');
+const stale = H.evaluateAsset('actions', seed, seedNoon + 11 * 86400000);
 t('fraîcheur à 11 jours = périmé, aucun signal', stale.status === 'perime' && stale.reason === 'perime');
-const future = H.evaluateAsset('actions', seed, Date.parse('2026-12-22T12:00:00Z'));
+const future = H.evaluateAsset('actions', seed, seedNoon - 86400000);
 t('date future refusée', future.status === 'insuffisant' && future.reason === 'date_future_ou_invalide');
 
 // ---------- Croisement avec la conjoncture, sans nouveau score ----------
@@ -166,10 +208,12 @@ preciseFixture.chart.result[0].indicators.quote[0].close[preciseFixture.chart.re
 const preciseGenerated = F.buildAssetFromChart('actions', preciseFixture);
 t('générateur : cours courant arrondi au centime comme data-daily.json',
   preciseGenerated.latest.close === 131.27 && preciseGenerated.latest.close === Math.round(preciseClose * 100) / 100);
-const candidateDate = '2026-12-25T12:00:00Z';
-t('validation isolée : le seed IWDA recoupé est accepté', F.validateCandidate('actions', seed, candidateDate).symbol === 'IWDA.AS');
-const preciseSeed = altered(x => { x.latest.close = preciseClose; });
+const candidateDate = '2026-12-26T12:00:00Z';
+t('validation isolée : le seed IWDA recoupé est accepté', F.validateCandidate('actions', matchedSeed, candidateDate).symbol === 'IWDA.AS');
+const preciseSeed = altered(x => { x.latest.close = daily.data.msci + 0.0000042724609; }, matchedSeed);
 throws(() => F.validateCandidate('actions', preciseSeed, candidateDate), 'validation isolée : un cours IWDA non recoupé est refusé');
+const differentDateSeed = altered(x => { x.latest = { date: seed.latest.date, close: seed.latest.close }; x.updatedAt = seed.latest.date; }, matchedSeed);
+throws(() => F.validateCandidate('actions', differentDateSeed, candidateDate), 'validation isolée : une date IWDA différente du relevé quotidien est refusée, jamais ignorée');
 throws(() => F.validateCandidate('actions', generated, candidateDate), 'validation isolée : une série IWDA synthétique contradictoire est refusée');
 const generatedBonds = F.buildAssetFromChart('obligations', yahooFixture('EUR'));
 t('validation isolée : un proxy obligataire valide ne dépend pas du recoupement IWDA',
@@ -181,7 +225,12 @@ throws(() => F.buildAssetFromChart('actions', jump), 'générateur : saut quotid
 
 // ---------- Validateur du fichier livré ----------
 const summary = V.validate();
-t('validateur : seed IWDA accepté', summary.length === 1 && summary[0].symbol === 'IWDA.AS' && summary[0].months === 120);
+t('validateur : fichier vivant structurellement valide, sans figer ses proxys ni ses cours',
+  summary.length === Object.keys(payload.assets).length && summary.length > 0 &&
+  summary.every(x => x.months >= 96 && x.months <= 120 && x.latest && x.latest.date) &&
+  (payload.assets.actions ? summary.some(x => x.id === 'actions') : V.hasExplicitIwdaWarning(payload.warnings)));
+t('validateur : le fixture IWDA recoupé synthétiquement est accepté sans être publié',
+  V.validate(matchedPayload, true, { serie, daily }).some(x => x.id === 'actions'));
 
 console.log('\nRésultat test-historique : ' + passed + '/' + (passed + failed) + ' verts, ' + failed + ' échec(s).');
 if (failed) process.exit(1);
