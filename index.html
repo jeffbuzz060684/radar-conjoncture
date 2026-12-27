@@ -104,7 +104,7 @@
   .empty { text-align: center; color: var(--mut); padding: 18px 6px; font-size: 13px; }
 
   nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: rgba(2,6,23,.96); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); backdrop-filter: blur(8px); }
-  nav button { flex: 1; background: none; border: none; color: var(--mut); font-size: 11px; padding: 9px 0 8px; cursor: pointer; }
+  nav button { min-height:44px; flex: 1; background: none; border: none; color: var(--mut); font-size: 11px; padding: 9px 0 8px; cursor: pointer; }
   nav button .ni { display: block; font-size: 19px; margin-bottom: 2px; }
   nav button.on { color: var(--acc); }
   section { display: none; } section.on { display: block; }
@@ -166,7 +166,7 @@
 #patrimoineRoot .seg button.on, #pat-modal-root .seg button.on { color:#fff;border-color:var(--acc);background:rgba(56,189,248,.12) }
 #patrimoineRoot .bottom, #pat-modal-root .bottom { position:sticky;bottom:74px;background:rgba(2,6,23,.92);backdrop-filter:blur(8px);border-top:1px solid var(--line);border-radius:14px 14px 0 0 }   /* v7.0 : sticky AU-DESSUS de la nav fixe du Radar (body padding-bottom 74px), jamais par-dessus */
 #patrimoineRoot .nav-in, #pat-modal-root .nav-in { display:flex;max-width:560px;margin:0 auto;padding:0 8px;align-items:center }
-#patrimoineRoot .tab, #pat-modal-root .tab { flex:1;background:none;border:none;color:#64748b;font-size:10px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;cursor:pointer }
+#patrimoineRoot .tab, #pat-modal-root .tab { min-height:44px;flex:1;background:none;border:none;color:#64748b;font-size:10px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;cursor:pointer }
 #patrimoineRoot .tab .ic, #pat-modal-root .tab .ic { font-size:18px;line-height:1 }
 #patrimoineRoot .tab.on, #pat-modal-root .tab.on { color:var(--acc) }
 #patrimoineRoot .fab, #pat-modal-root .fab { width:52px;height:52px;border-radius:50%;background:var(--acc);color:#041022;border:none;font-size:26px;font-weight:700;cursor:pointer;margin-top:-22px;flex:none }
@@ -174,14 +174,14 @@
 #patrimoineRoot .sheet, #pat-modal-root .sheet { background:var(--card);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:16px;width:100%;max-width:560px;max-height:86vh;overflow:auto }
 #patrimoineRoot .sheet-head, #pat-modal-root .sheet-head { display:flex;justify-content:space-between;align-items:center;margin-bottom:12px }
 #patrimoineRoot .sheet-head h2, #pat-modal-root .sheet-head h2 { font-size:17px;font-weight:800 }
-#patrimoineRoot .x-btn, #pat-modal-root .x-btn { background:none;border:none;color:var(--mut);font-size:18px;cursor:pointer }
+#patrimoineRoot .x-btn, #pat-modal-root .x-btn { width:44px;min-width:44px;min-height:44px;background:none;border:none;color:var(--mut);font-size:18px;cursor:pointer }
 #patrimoineRoot .field, #pat-modal-root .field { display:flex;flex-direction:column;gap:4px;margin-bottom:12px }
-#patrimoineRoot .field span, #pat-modal-root .field span { font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);font-weight:600 }
+#patrimoineRoot .field span, #pat-modal-root .field span, #patrimoineRoot .field label, #pat-modal-root .field label { font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);font-weight:600 }
 #patrimoineRoot .field input, #pat-modal-root .field input, #patrimoineRoot .field select, #pat-modal-root .field select { background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--txt);font-size:15px;width:100% }
 #patrimoineRoot .grid2, #pat-modal-root .grid2 { display:grid;grid-template-columns:1fr 1fr;gap:10px }
 #patrimoineRoot .grid3, #pat-modal-root .grid3 { display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px }
 #patrimoineRoot .color-dots, #pat-modal-root .color-dots { display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px }
-#patrimoineRoot .color-dot, #pat-modal-root .color-dot { width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer }
+#patrimoineRoot .color-dot, #pat-modal-root .color-dot { width:44px;height:44px;border-radius:50%;border:2px solid transparent;cursor:pointer }
 #patrimoineRoot .color-dot.sel, #pat-modal-root .color-dot.sel { border-color:#fff }
 #patrimoineRoot .err, #pat-modal-root .err { color:var(--bad);font-size:12px;font-weight:600;margin:6px 0 }
   /* ---- v7.7 : onglet 🇫🇷 CAC 40 (classement d'achat — fusion Sentinelle perso) ---- */
@@ -228,7 +228,7 @@
 <header>
   <div class="hrow">
     <h1>📡 Radar <span>Conjoncture</span></h1>
-    <span class="badge">🔄 Maj auto quotidienne · <b>v11.3</b></span>
+    <span class="badge">🔄 Maj auto quotidienne · <b>v11.4</b></span>
   </div>
   <div class="hrow" style="margin-top:6px">
     <span class="chip" id="dataChip">—</span>
@@ -240,7 +240,7 @@
 
 <main>
   <!-- ============ RADAR ============ -->
-  <section id="view-radar" class="on">
+  <section id="view-radar" class="on" aria-label="Radar">
     <div class="card" id="aujourdhuiCard">
       <h2>📍 Aujourd'hui</h2>
       <div id="aujEuro"></div>
@@ -271,7 +271,7 @@
 
     <div class="card" id="patrimoineCard">
       <h2>👤 Ton patrimoine réel — tes 7 actifs</h2>
-      <div class="mut" style="margin-bottom:10px">Tout ce que tu détiens, visible en permanence — pas seulement via le simulateur : chaque actif est relié à la ligne du radar qui le note — une LECTURE DU MARCHÉ du segment, pas une note du produit (le fonds euro reste à capital garanti, le livret à taux réglementé) ; la ligne Actions montre le timing, le pilote du conseil. Le private equity reste hors radar (illiquide, jamais alloué). Le socle automatique (1 475 €/mois : PEA Bourse Direct 1 000 € DCAM + 200 € TTE le 07, Trade Republic 125 € de Sparpläne, Louve Infinity 150 €) reste plan par plan ; le livret (épargne de précaution) n'entre jamais dans la capacité paliers. v7.0 : les montants se remplissent automatiquement depuis l'onglet 💼 Patrimoine (même stockage que ton ancienne app — zéro ressaisie) ; le bouton ✏️ force une valeur ligne par ligne (elle prime sur l'auto).</div>
+      <div class="mut" style="margin-bottom:10px">Tout ce que tu détiens, visible en permanence — pas seulement via le simulateur : chaque actif est relié à la ligne du radar qui le note — une LECTURE DU MARCHÉ du segment, pas une note du produit (le fonds euro reste à capital garanti, le livret à taux réglementé) ; la ligne Actions montre le timing, le pilote du conseil. Le private equity reste hors radar (illiquide, jamais alloué). Le socle automatique (1 575 €/mois : PEA Bourse Direct 1 000 € DCAM + 200 € TTE le 07, Trade Republic 125 € de Sparpläne, Louve Infinity 150 € + Ramify Vie 100 €) reste plan par plan ; le livret (épargne de précaution) n'entre jamais dans la capacité paliers. v7.0 : les montants se remplissent automatiquement depuis l'onglet 💼 Patrimoine (même stockage que ton ancienne app — zéro ressaisie) ; le bouton ✏️ force une valeur ligne par ligne (elle prime sur l'auto).</div>
       <div id="patrimoineList"></div>
       <div class="frow" style="margin-top:8px"><button class="toggle" id="btnReelsEdit">✏️ Saisir mes montants réels</button></div>
       <div id="reelsEdit" style="display:none;margin-top:8px">
@@ -333,7 +333,7 @@
 
     <div class="card expert">
       <h2>🧮 Simulateur d'apport — en une fois ou DCA</h2>
-      <div class="mut" style="margin-bottom:8px">Pour un supplément quand tu veux (prime, don, virement), en plus de tes 1 475 €/mois de versements automatiques : indique le montant, choisis « une fois » ou « DCA » (étalé sur plusieurs mois) — la répartition suit le scoring du jour et la posture appliquée, n'achète JAMAIS ce que le conseil dit de ne pas renforcer (seuil d'exclusion selon la posture ; le monétaire reste toujours éligible) et se lit sur <b>ton univers réel</b> (v5.11) : chaque ligne indique où l'argent part concrètement chez toi.</div>
+      <div class="mut" style="margin-bottom:8px">Pour un supplément quand tu veux (prime, don, virement), en plus de tes 1 575 €/mois de versements automatiques : indique le montant, choisis « une fois » ou « DCA » (étalé sur plusieurs mois) — la répartition suit le scoring du jour et la posture appliquée, n'achète JAMAIS ce que le conseil dit de ne pas renforcer (seuil d'exclusion selon la posture ; le monétaire reste toujours éligible) et se lit sur <b>ton univers réel</b> (v5.11) : chaque ligne indique où l'argent part concrètement chez toi.</div>
       <div class="frow"><label>Montant à répartir (€)<input id="allocMontant" type="number" inputmode="decimal" step="any" min="1" placeholder="ex. 5000"></label></div>
       <div class="frow"><label>Mode d'investissement<select id="allocMode">
         <option value="une fois">En une fois (lump sum)</option>
@@ -351,11 +351,26 @@
       <div id="allocOut"></div>
     </div>
 
-    <div class="footnote">Outil indicatif — pas un conseil en investissement. Ta stratégie reste maîtresse : 1 475 €/mois tout compris en versements automatiques (PEA le 07 : 1 000 € DCAM + 200 € TotalEnergies · Trade Republic : 125 € de Sparpläne · Louve Infinity : 150 €), paliers −5/−10/−15/−20 % (25 % de la réserve chacun, une fois par épisode), jamais vendre sur baisse. Un supplément quand tu veux reste possible (simulateur ci-dessus).</div>
+    <div class="footnote">Outil indicatif — pas un conseil en investissement. Ta stratégie reste maîtresse : 1 575 €/mois tout compris en versements automatiques (PEA le 07 : 1 000 € DCAM + 200 € TotalEnergies · Trade Republic : 125 € de Sparpläne · Louve Infinity : 150 € · Ramify Vie : 100 €), paliers −5/−10/−15/−20 % (25 % de la réserve chacun, une fois par épisode), jamais vendre sur baisse. Un supplément quand tu veux reste possible (simulateur ci-dessus).</div>
   </section>
 
   <!-- ============ ⚙️ RÉGLAGES (v11.0 : Données + Suivi fusionnés — l’essentiel du suivi vit avec les scores dans l’onglet Radar) ============ -->
-  <section id="view-reglages">
+  <section id="view-reglages" aria-label="Réglages">
+    <div class="card" id="trustCenter">
+      <h2>🛡️ Centre de confiance et sauvegardes</h2>
+      <div class="mut">Contrôle séparé du SHA déployé, des tests, de la fraîcheur et des modes secours. Les exports restent sur ton appareil. Une restauration affiche d'abord son aperçu et n'écrit qu'après « Confirmer ».</div>
+      <div class="warnbox">Les copies Patrimoine contiennent des montants et des versements personnels. Garde-les privées et ne les publie jamais.</div>
+      <div id="trustStatus" class="mut" role="status" aria-live="polite">Les contrôles se chargent à l'ouverture des Réglages.</div>
+      <div class="btnrow">
+        <button class="btn ghost" id="trustRefresh" type="button">🔄 Actualiser les contrôles</button>
+        <button class="btn ghost" id="trustExportRadar" type="button">📤 Exporter le Radar</button>
+        <button class="btn ghost" id="trustExportPat" type="button">📤 Exporter le Patrimoine</button>
+        <label class="btn ghost" for="trustRestoreFile">📥 Restaurer le Patrimoine</label>
+        <input type="file" id="trustRestoreFile" accept="application/json,.json" style="display:none">
+      </div>
+      <div id="trustDetails"></div>
+      <div id="trustPreview" aria-live="polite"></div>
+    </div>
     <div class="card">
       <h2>Mettre à jour les données</h2>
       <div class="mut" style="margin-bottom:4px">Mets à jour en ~1 minute par semaine (idéal avec le brief PEA du lundi). « Or & BTC en direct » interroge CoinGecko depuis ton téléphone (courant + plus haut/bas 52 semaines automatiques) ; le reste se trouve sur les sites des sources ci-dessous.</div>
@@ -421,12 +436,12 @@
   </section>
 
   <!-- v7.0 : app Patrimoine 💼 intégrée (fusion) — même clé localStorage « suivi-patrimoine-v4 » que l'ancienne app : les données sont là, automatiquement, zéro ressaisie -->
-  <section id="view-patrimoine">
+  <section id="view-patrimoine" aria-label="Patrimoine">
     <div id="patrimoineRoot"></div>
   </section>
 
   <!-- ============ 🇫🇷 CAC 40 (v7.7 : fusion Sentinelle perso — classement d'achat) ============ -->
-  <section id="view-cac">
+  <section id="view-cac" aria-label="Actions">
 
     <div class="card" id="oppCard">
       <h2>🏆 Meilleure opportunité</h2>
@@ -443,15 +458,15 @@
     <div class="card">
       <h2>🇫🇷 CAC 40 — classement d'achat</h2>
       <span id="cacIdxLine">CAC 40 <b id="cacPx">—</b> <span id="cacChg" class="mut">—</span></span>
-      <div class="cacMeta"><b id="cacN">—/40 cotées</b> · <span id="cacRel">relevé en attente — il arrive à l'ouverture en ligne.</span></div>
+      <div class="cacMeta"><b id="cacN">—/40 cotées</b> · <span id="cacRel" aria-live="polite">relevé en attente — il arrive à l'ouverture en ligne.</span></div>
     </div>
     <div class="card" id="cacMacroCard" style="display:none">
       <h2>🌍 Contexte macro — relevés du Radar</h2>
       <div class="cacChips" id="cacChips"></div>
       <div class="cacMNote" id="cacMNote"></div>
     </div>
-    <div class="cacWarn" id="cacBanner" style="display:none"></div>
-    <input id="cacQ" class="cacSearch" type="search" placeholder="Rechercher une valeur du classement…" autocomplete="off">
+    <div class="cacWarn" id="cacBanner" role="status" aria-live="polite" style="display:none"></div>
+    <input id="cacQ" class="cacSearch" type="search" aria-label="Rechercher une valeur du classement" placeholder="Rechercher une valeur du classement…" autocomplete="off">
     <div id="cacList"><div class="empty">Cotes pas encore récupérées — le premier relevé arrive à l'ouverture en ligne.<br><button id="btnCacRetry" style="margin-top:10px;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:8px 14px;font-size:13px;cursor:pointer">Réessayer</button></div></div>
     <div class="card">
       <h2>🧮 Méthode</h2>
@@ -461,19 +476,19 @@
     </div>
   </section>
 
-  <section id="view-etf">
+  <section id="view-etf" aria-label="Scanner ETF">
     <div id="scannerRoot"></div>
   </section>
 </main>
 
-<nav>
-  <button data-v="radar" class="on"><span class="ni">📡</span>Radar</button>
-  <button data-v="patrimoine"><span class="ni">💼</span>Patrimoine</button>
-  <button data-v="cac"><span class="ni">📈</span>Actions</button>
-  <button data-v="etf"><span class="ni">🔎</span>ETF</button>
-  <button data-v="reglages"><span class="ni">⚙️</span>Réglages</button>
+<nav aria-label="Navigation principale">
+  <button type="button" data-v="radar" class="on" aria-current="page"><span class="ni">📡</span>Radar</button>
+  <button type="button" data-v="patrimoine"><span class="ni">💼</span>Patrimoine</button>
+  <button type="button" data-v="cac"><span class="ni">📈</span>Actions</button>
+  <button type="button" data-v="etf"><span class="ni">🔎</span>ETF</button>
+  <button type="button" data-v="reglages"><span class="ni">⚙️</span>Réglages</button>
 </nav>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 <div id="pat-modal-root"></div>
 
 <script src="vehicles.js"></script>
@@ -490,11 +505,15 @@
 // (« suivi-patrimoine-v4 ») : les données saisies dans l'ancienne app 💼 sont là, automatiquement.
 // ---------- Constantes ----------
 var KEY = "suivi-patrimoine-v4";
-var APP_VERSION = "v12";
-var ENVELOPE_TYPES = ["PEA","PEA-PME","Assurance-vie","Compte-titres","Livret / Épargne","Compte courant","Immobilier","Crypto","SCPI","Crowdfunding","Autre"];
-var CATEGORIES = ["Actions","ETF","Obligations","Fonds","Crypto","Immobilier","Liquidités","Métal","SCPI","Crowdfunding","Art","Défiscalisation","Autre"];
-var PALETTE = ["#38bdf8","#34d399","#fbbf24","#f472b6","#a78bfa","#fb7185","#4ade80","#f97316","#22d3ee","#e879f9"];
-var CAT_COLORS = {"Actions":"#38bdf8","ETF":"#34d399","Obligations":"#a78bfa","Fonds":"#fbbf24","Crypto":"#f472b6","Immobilier":"#f97316","Liquidités":"#4ade80","Métal":"#e879f9","SCPI":"#f59e0b","Crowdfunding":"#60a5fa","Art":"#e11d48","Défiscalisation":"#a16207","Autre":"#94a3b8"};
+var BACKUP_KEY = "suivi-patrimoine-v4-backup";
+var VERSEMENTS_KEY = "radar-versements";
+var VERSEMENTS_BACKUP_KEY = "radar-versements-backup";
+var MAX_IMPORT_BYTES = 5 * 1024 * 1024;
+var APP_VERSION = "v12.2";
+var ENVELOPE_TYPES = typeof PAT_ENVELOPE_TYPES !== "undefined" ? PAT_ENVELOPE_TYPES : ["PEA","PEA-PME","Assurance-vie","Compte-titres","Livret / Épargne","Compte courant","Immobilier","Crypto","SCPI","Crowdfunding","Autre"];
+var CATEGORIES = typeof PAT_CATEGORIES !== "undefined" ? PAT_CATEGORIES : ["Actions","ETF","Obligations","Fonds","Crypto","Immobilier","Liquidités","Métal","SCPI","Crowdfunding","Art","Défiscalisation","Autre"];
+var PALETTE = typeof PAT_PALETTE !== "undefined" ? PAT_PALETTE : ["#38bdf8","#34d399","#fbbf24","#f472b6","#a78bfa","#fb7185","#4ade80","#f97316","#22d3ee","#e879f9"];
+var CAT_COLORS = typeof PAT_CAT_COLORS !== "undefined" ? PAT_CAT_COLORS : {"Actions":"#38bdf8","ETF":"#34d399","Obligations":"#a78bfa","Fonds":"#fbbf24","Crypto":"#f472b6","Immobilier":"#f97316","Liquidités":"#4ade80","Métal":"#e879f9","SCPI":"#f59e0b","Crowdfunding":"#60a5fa","Art":"#e11d48","Défiscalisation":"#a16207","Autre":"#94a3b8"};
 var TYPE_ICONS = {"PEA":"📈","PEA-PME":"📈","Assurance-vie":"🛡️","Compte-titres":"📊","Livret / Épargne":"🏦","Compte courant":"💳","Immobilier":"🏠","Crypto":"₿","SCPI":"🏢","Crowdfunding":"🤝","Autre":"📦"};
 var TYPE_COLORS = {};
 ENVELOPE_TYPES.forEach(function(t, i){ TYPE_COLORS[t] = PALETTE[i % PALETTE.length]; });
@@ -516,7 +535,17 @@ function parseNum(v) {
   return isFinite(n) ? n : NaN;
 }
 function esc(s) {
-  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function safeColor(value, fallback) {
+  var fallbackColor = fallback || "#94a3b8";
+  if (typeof value !== "string" || !/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(value)) return fallbackColor;
+  var hex = value.slice(1);
+  if (hex.length === 3) hex = hex.charAt(0) + hex.charAt(0) + hex.charAt(1) + hex.charAt(1) + hex.charAt(2) + hex.charAt(2);
+  return "#" + hex;
+}
+function typeIcon(type) {
+  return Object.prototype.hasOwnProperty.call(TYPE_ICONS, type) ? TYPE_ICONS[type] : "📦";
 }
 function assetValue(a) { return a.quantity * a.currentPrice; }
 function assetInvested(a) { return a.quantity * a.buyPrice; }
@@ -546,8 +575,11 @@ function load() {
   }
   return { envelopes: [], snapshots: [] };
 }
-function save() {
-  try { localStorage.setItem(KEY, JSON.stringify({ envelopes: state.envelopes, snapshots: state.snapshots, savedAt: Date.now() })); } catch (e) {}
+function save(savedAt) {
+  try {
+    var stamp = typeof savedAt === "number" && isFinite(savedAt) ? savedAt : Date.now();
+    localStorage.setItem(KEY, JSON.stringify({ envelopes: state.envelopes, snapshots: state.snapshots, savedAt: stamp }));
+  } catch (e) {}
 }
 function recordSnapshot() {
   var total = state.envelopes.reduce(function(s,e){ return s + envValue(e); }, 0);
@@ -591,8 +623,8 @@ function envelopeCard(env, noType) {
   var invested = envInvested(env);
   var value = envValue(env);
   var perf = invested > 0 ? ((value - invested) / invested) * 100 : null;
-  return '<button class="row-btn" data-action="open-env" data-id="' + env.id + '">' +
-    '<span class="env-ic" style="background:' + env.color + '26">' + (TYPE_ICONS[env.type] || "📦") + "</span>" +
+  return '<button class="row-btn" data-action="open-env" data-id="' + esc(env.id) + '">' +
+    '<span class="env-ic" style="background:' + safeColor(env.color) + '26">' + typeIcon(env.type) + "</span>" +
     '<span class="grow"><span class="big ellipsis" style="display:block">' + esc(env.name) + "</span>" +
     '<span class="sub ellipsis" style="display:block">' + (noType ? "" : esc(env.type) + " · ") + env.assets.length + " actif" + (env.assets.length > 1 ? "s" : "") + "</span></span>" +
     '<span class="right"><span class="big" style="display:block">' + fmtEur(value) + "</span>" +
@@ -603,9 +635,9 @@ function assetRow(asset, envName) {
   var v = assetValue(asset);
   var inv = assetInvested(asset);
   var gain = v - inv;
-  return '<button class="row-btn sm" data-action="open-asset" data-env-id="' + asset.__envId + '" data-id="' + asset.id + '">' +
+  return '<button class="row-btn sm" data-action="open-asset" data-env-id="' + esc(asset.__envId) + '" data-id="' + esc(asset.id) + '">' +
     '<span class="grow"><span class="big ellipsis" style="display:block">' + esc(asset.name) + "</span>" +
-    '<span class="sub ellipsis" style="display:block">' + (envName ? esc(envName) + " · " : "") + esc(asset.category) + " · " + asset.quantity + " × " + fmtEur(asset.currentPrice, 2) + "</span></span>" +
+    '<span class="sub ellipsis" style="display:block">' + (envName ? esc(envName) + " · " : "") + esc(asset.category) + " · " + esc(asset.quantity) + " × " + fmtEur(asset.currentPrice, 2) + "</span></span>" +
     '<span class="right"><span class="big" style="display:block">' + fmtEur(v) + "</span>" +
     (inv > 0 ? '<span class="' + (gain >= 0 ? "up-t" : "down-t") + '">' + (gain >= 0 ? "+" : "") + fmtEur(gain) + " · " + fmtPct(gain / inv * 100) + "</span>" : "") +
     "</span></button>";
@@ -616,7 +648,7 @@ function donutCSS(data) {
   var stops = [], acc = 0;
   data.forEach(function(d) {
     var start = acc / total * 360; acc += d.value; var end = acc / total * 360;
-    stops.push(d.color + " " + start.toFixed(2) + "deg " + end.toFixed(2) + "deg");
+    stops.push(safeColor(d.color) + " " + start.toFixed(2) + "deg " + end.toFixed(2) + "deg");
   });
   return "conic-gradient(" + stops.join(",") + ")";
 }
@@ -626,12 +658,12 @@ function pieCard(title, data) {
     return '<div class="card"><h3 class="sec" style="margin:0 0 4px">' + title + '</h3><p class="note" style="padding:16px 0;text-align:center">Aucun actif pour l\u2019instant.</p></div>';
   }
   var legend = data.map(function(d) {
-    return '<div class="legend-item"><span class="dot" style="background:' + d.color + '"></span>' +
+    return '<div class="legend-item"><span class="dot" style="background:' + safeColor(d.color) + '"></span>' +
       '<span class="nm">' + esc(d.name) + '</span><span class="val">' + fmtEur(d.value) + "</span>" +
       '<span class="pct">' + Math.round(d.value / total * 100) + "%</span></div>";
   }).join("");
   return '<div class="card"><h3 class="sec" style="margin:0 0 10px">' + title + "</h3>" +
-    '<div class="donut-wrap"><div class="donut" style="background:' + donutCSS(data) + '">' +
+    '<div class="donut-wrap"><div class="donut" style="background:' + esc(donutCSS(data)) + '">' +
     '<div class="donut-hole"><b>Total</b><span style="font-size:11px;color:#94a3b8">' + fmtEur(total) + "</span></div></div>" +
     '<div class="legend">' + legend + "</div></div></div>";
 }
@@ -649,10 +681,10 @@ function lineSVG(snaps, color) {
   var line = pts.map(function(p){ return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ");
   var area = (pad + "," + (h - pad) + " ") + line + (" " + (w - pad) + "," + (h - pad));
   var last = pts[pts.length - 1];
-  return '<svg class="chart" viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="none">' +
-    '<polygon points="' + area + '" fill="' + color + '22"/>' +
-    '<polyline points="' + line + '" fill="none" stroke="' + color + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
-    '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="4" fill="' + color + '"/></svg>';
+  return '<svg aria-hidden="true" focusable="false" class="chart" viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="none">' +
+    '<polygon points="' + area + '" fill="' + safeColor(color) + '22"/>' +
+    '<polyline points="' + line + '" fill="none" stroke="' + safeColor(color) + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+    '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="4" fill="' + safeColor(color) + '"/></svg>';
 }
 function xLabels(snaps) {
   if (snaps.length < 2) return "";
@@ -664,7 +696,7 @@ function xLabels(snaps) {
 
 // ---------- Vues ----------
 function groupedEnvelopes() {
-  var groups = {};
+  var groups = Object.create(null);
   state.envelopes.forEach(function(e){ (groups[e.type] = groups[e.type] || []).push(e); });
   var list = Object.keys(groups).map(function(t) {
     var envs = groups[t].slice().sort(function(a,b){ return envValue(b) - envValue(a); });
@@ -675,7 +707,7 @@ function groupedEnvelopes() {
   return list.map(function(g) {
     var perf = g.inv > 0 ? ((g.value - g.inv) / g.inv) * 100 : null;
     return '<div class="card"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">' +
-      '<span class="env-ic" style="width:34px;height:34px;border-radius:10px;font-size:16px;background:rgba(148,163,184,.15)">' + (TYPE_ICONS[g.type] || "📦") + "</span>" +
+      '<span class="env-ic" style="width:34px;height:34px;border-radius:10px;font-size:16px;background:rgba(148,163,184,.15)">' + typeIcon(g.type) + "</span>" +
       '<span class="grow"><b style="display:block">' + esc(g.type) + "</b>" +
       '<span class="sub">' + g.envs.length + " enveloppe" + (g.envs.length > 1 ? "s" : "") + "</span></span>" +
       '<span class="right"><span class="big" style="display:block">' + fmtEur(g.value) + "</span>" +
@@ -703,11 +735,11 @@ function viewResume() {
     return html;
   }
 
-  var typeGroups = {};
+  var typeGroups = Object.create(null);
   state.envelopes.forEach(function(e){ typeGroups[e.type] = (typeGroups[e.type] || 0) + envValue(e); });
   var envData = Object.keys(typeGroups).map(function(t){ return { name: t, value: typeGroups[t], color: TYPE_COLORS[t] || "#94a3b8" }; })
     .sort(function(a,b){ return b.value - a.value; });
-  var catMap = {};
+  var catMap = Object.create(null);
   state.envelopes.forEach(function(e) {
     e.assets.forEach(function(a) {
       catMap[a.category] = (catMap[a.category] || 0) + assetValue(a);
@@ -732,7 +764,7 @@ function viewEnvelopeDetail(env) {
   var perf = invested > 0 ? (gain / invested) * 100 : 0;
   var html = '<button class="btn-line" data-action="back" style="margin-bottom:12px">← Retour</button>' +
     '<div class="card"><div style="display:flex;align-items:center;gap:12px">' +
-    '<span class="env-ic" style="background:' + env.color + '26">' + (TYPE_ICONS[env.type] || "📦") + "</span>" +
+    '<span class="env-ic" style="background:' + safeColor(env.color) + '26">' + typeIcon(env.type) + "</span>" +
     '<span class="grow"><b style="display:block">' + esc(env.name) + '</b><span class="sub">' + esc(env.type) + "</span></span>" +
     '<span class="right"><span class="big" style="display:block">' + fmtEur(value) + "</span>" +
     (invested > 0 ? '<span class="' + (gain >= 0 ? "up-t" : "down-t") + '">' + (gain >= 0 ? "+" : "") + fmtEur(gain) + (invested > 0 ? " · " + fmtPct(perf) : "") + "</span>" : "") +
@@ -744,8 +776,8 @@ function viewEnvelopeDetail(env) {
     var copy = Object.assign({}, a, { __envId: env.id });
     html += assetRow(copy, null);
   });
-  html += '<button class="btn-primary" data-action="add-asset" data-id="' + env.id + '">＋ Ajouter un actif</button>';
-  html += '<button class="btn-line" data-action="edit-env" data-id="' + env.id + '">✏️ Modifier l\u2019enveloppe</button>';
+  html += '<button class="btn-primary" data-action="add-asset" data-id="' + esc(env.id) + '">＋ Ajouter un actif</button>';
+  html += '<button class="btn-line" data-action="edit-env" data-id="' + esc(env.id) + '">✏️ Modifier l\u2019enveloppe</button>';
   return html;
 }
 function viewEnvelopes() {
@@ -815,7 +847,8 @@ function viewHistorique() {
   html += '<div class="card"><h3 class="sec" style="margin:0 0 8px">💾 Sauvegarde des données</h3>' +
     '<p class="note">✔️ Sauvegarde automatique : tes données sont enregistrées sur ton téléphone à chaque modification et reviennent seules à l\u2019ouverture. ' + PERSIST_MSG + '</p>' +
     '<button class="btn-primary" data-action="export-data">⤓ Exporter une copie de secours (JSON)</button>' +
-    '<label class="btn-line" for="import-file">⤒ Importer JSON</label>' +
+    '<label class="btn-line" for="import-file">⤒ Importer JSON avec aperçu</label>' +
+    (hasPatrimoineBackup() ? '<button class="btn-line" data-action="restore-backup">↩ Restaurer la copie d’avant import</button>' : '') +
     '<button class="btn-line" data-action="export-csv">⤓ Exporter CSV (Excel / Sheets)</button>' +
     '<label class="btn-line" for="import-csv-file">⤒ Importer CSV (Excel / Sheets)</label>' +
     '<div class="note" id="patExportStatus"></div>' +
@@ -845,37 +878,58 @@ function render() {
 }
 function navBtn(t, ic, label) {
   var on = tab === t && !(t === "enveloppes" && openEnvId);
-  return '<button class="tab ' + (on ? "on" : "") + '" data-action="tab" data-tab="' + t + '"><span class="ic">' + ic + "</span> " + label + "</button>";
+  return '<button type="button" class="tab ' + (on ? "on" : "") + '"' + (on ? ' aria-current="page"' : "") + ' data-action="tab" data-tab="' + t + '"><span class="ic">' + ic + "</span> " + label + "</button>";
 }
 
 // ---------- Modales & formulaires ----------
 var modalRoot = document.getElementById("pat-modal-root");
 var formColor = PALETTE[0];
+var modalLastFocus = null;
 
-function closeModal() { modalRoot.innerHTML = ""; }
+function closeModal() {
+  var hadModal = !!modalRoot.innerHTML;
+  var previous = modalLastFocus;
+  modalRoot.innerHTML = "";
+  modalLastFocus = null;
+  if (hadModal && previous && previous.focus) {
+    setTimeout(function () {
+      if (typeof document.contains !== "function" || document.contains(previous)) previous.focus();
+    }, 0);
+  }
+}
+function rememberModalFocus() {
+  if (!modalRoot.innerHTML) modalLastFocus = document.activeElement;
+}
+function activateModal(firstId) {
+  if (!modalRoot.innerHTML) return;
+  if (!modalLastFocus) modalLastFocus = document.activeElement;
+  var first = document.getElementById(firstId) || modalRoot.querySelector("button, input, select");
+  if (first && first.focus) first.focus();
+}
 
 function openEnvForm(env) {
+  rememberModalFocus();
   formColor = env ? env.color : PALETTE[0];
   var type = env ? env.type : ENVELOPE_TYPES[0];
   var typeList = ENVELOPE_TYPES.slice();
   if (type && typeList.indexOf(type) < 0) typeList.unshift(type);
   var typeOpts = typeList.map(function(t) {
-    return '<option value="' + esc(t) + '"' + (t === type ? " selected" : "") + ">" + (TYPE_ICONS[t] || "") + " " + t + "</option>";
+    return '<option value="' + esc(t) + '"' + (t === type ? " selected" : "") + ">" + esc(typeIcon(t)) + " " + esc(t) + "</option>";
   }).join("");
   var colorDots = PALETTE.map(function(c) {
-    return '<button type="button" class="color-dot' + (c === formColor ? " sel" : "") + '" data-action="pick-color" data-color="' + c + '" style="background:' + c + '"></button>';
+    return '<button type="button" class="color-dot' + (c === formColor ? " sel" : "") + '" data-action="pick-color" data-color="' + c + '" aria-label="Couleur ' + c + '" aria-pressed="' + (c === formColor ? "true" : "false") + '" style="background:' + c + '"></button>';
   }).join("");
   modalRoot.innerHTML =
-    '<div class="overlay" data-overlay="1"><div class="sheet">' +
-    '<div class="sheet-head"><h2>' + (env ? "Modifier l\u2019enveloppe" : "Nouvelle enveloppe") + '</h2>' +
-    '<button class="x-btn" data-action="close-modal">✕</button></div>' +
+    '<div class="overlay" data-overlay="1"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">' +
+    '<div class="sheet-head"><h2 id="modal-title">' + (env ? "Modifier l\u2019enveloppe" : "Nouvelle enveloppe") + '</h2>' +
+    '<button type="button" class="x-btn" data-action="close-modal" aria-label="Fermer la fenêtre">✕</button></div>' +
     '<form id="env-form">' +
-    '<div class="field"><span>Nom</span><input id="ef-name" placeholder="Ex. PEA Bourse Direct…" value="' + (env ? esc(env.name) : "") + '"></div>' +
-    '<div class="field"><span>Type</span><select id="ef-type">' + typeOpts + "</select></div>" +
+    '<div class="field"><label for="ef-name">Nom</label><input id="ef-name" placeholder="Ex. PEA Bourse Direct…" value="' + (env ? esc(env.name) : "") + '"></div>' +
+    '<div class="field"><label for="ef-type">Type</label><select id="ef-type">' + typeOpts + "</select></div>" +
     '<div class="field"><span>Couleur</span><div class="color-dots">' + colorDots + "</div></div>" +
     '<button class="btn-primary" type="submit">Valider</button>' +
     "</form>" +
-    (env ? '<button class="btn-del" data-action="del-env" data-id="' + env.id + '">🗑 Supprimer l\u2019enveloppe</button>' : "") +
+    (env ? '<button class="btn-del" data-action="del-env" data-id="' + esc(env.id) + '">🗑 Supprimer l\u2019enveloppe</button>' : "") +
     "</div></div>";
   document.getElementById("env-form").addEventListener("submit", function(e) {
     e.preventDefault();
@@ -891,35 +945,37 @@ function openEnvForm(env) {
     }
     save(); recordSnapshot(); closeModal(); render();
   });
+  activateModal("ef-name");
 }
 
 function openAssetForm(envId, asset) {
+  rememberModalFocus();
   var envList = state.envelopes.map(function(e) {
-    return '<option value="' + e.id + '"' + (e.id === envId ? " selected" : "") + ">" + esc(e.name) + "</option>";
+    return '<option value="' + esc(e.id) + '"' + (e.id === envId ? " selected" : "") + ">" + esc(e.name) + "</option>";
   }).join("");
   if (!envList) { alert("Créez d\u2019abord une enveloppe."); return; }
   var cat = asset ? asset.category : CATEGORIES[0];
   var catList = CATEGORIES.slice();
   if (cat && catList.indexOf(cat) < 0) catList.unshift(cat);
   var catOpts = catList.map(function(c) {
-    return '<option value="' + esc(c) + '"' + (c === cat ? " selected" : "") + ">" + c + "</option>";
+    return '<option value="' + esc(c) + '"' + (c === cat ? " selected" : "") + ">" + esc(c) + "</option>";
   }).join("");
   modalRoot.innerHTML =
-    '<div class="overlay" data-overlay="1"><div class="sheet">' +
-    '<div class="sheet-head"><h2>' + (asset ? "Modifier l\u2019actif" : "Nouvel actif") + '</h2>' +
-    '<button class="x-btn" data-action="close-modal">✕</button></div>' +
+    '<div class="overlay" data-overlay="1"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">' +
+    '<div class="sheet-head"><h2 id="modal-title">' + (asset ? "Modifier l\u2019actif" : "Nouvel actif") + '</h2>' +
+    '<button type="button" class="x-btn" data-action="close-modal" aria-label="Fermer la fenêtre">✕</button></div>' +
     '<form id="asset-form">' +
-    '<div class="field"><span>Nom</span><input id="af-name" placeholder="Ex. ETF MSCI World…" value="' + (asset ? esc(asset.name) : "") + '"></div>' +
-    '<div class="grid2"><div class="field"><span>Catégorie</span><select id="af-cat">' + catOpts + "</select></div>" +
-    '<div class="field"><span>Enveloppe</span><select id="af-env">' + envList + "</select></div></div>" +
+    '<div class="field"><label for="af-name">Nom</label><input id="af-name" placeholder="Ex. ETF MSCI World…" value="' + (asset ? esc(asset.name) : "") + '"></div>' +
+    '<div class="grid2"><div class="field"><label for="af-cat">Catégorie</label><select id="af-cat">' + catOpts + "</select></div>" +
+    '<div class="field"><label for="af-env">Enveloppe</label><select id="af-env">' + envList + "</select></div></div>" +
     '<div class="grid3">' +
-    '<div class="field"><span>Quantité</span><input id="af-qty" inputmode="decimal" placeholder="10" value="' + (asset ? asset.quantity : "") + '"></div>' +
-    '<div class="field"><span>Prix achat €</span><input id="af-buy" inputmode="decimal" placeholder="100" value="' + (asset ? asset.buyPrice : "") + '"></div>' +
-    '<div class="field"><span>Valeur €</span><input id="af-cur" inputmode="decimal" placeholder="120" value="' + (asset ? asset.currentPrice : "") + '"></div></div>' +
-    '<div class="err" id="af-err" style="display:none"></div>' +
+    '<div class="field"><label for="af-qty">Quantité</label><input id="af-qty" inputmode="decimal" placeholder="10" value="' + (asset ? esc(asset.quantity) : "") + '"></div>' +
+    '<div class="field"><label for="af-buy">Prix achat €</label><input id="af-buy" inputmode="decimal" placeholder="100" value="' + (asset ? esc(asset.buyPrice) : "") + '"></div>' +
+    '<div class="field"><label for="af-cur">Valeur €</label><input id="af-cur" inputmode="decimal" placeholder="120" value="' + (asset ? esc(asset.currentPrice) : "") + '"></div></div>' +
+    '<div class="err" id="af-err" role="alert" aria-live="assertive" style="display:none"></div>' +
     '<button class="btn-primary" type="submit">Valider</button>' +
     "</form>" +
-    (asset ? '<button class="btn-del" data-action="del-asset" data-env-id="' + envId + '" data-id="' + asset.id + '">🗑 Supprimer l\u2019actif</button>' : "") +
+    (asset ? '<button class="btn-del" data-action="del-asset" data-env-id="' + esc(envId) + '" data-id="' + esc(asset.id) + '">🗑 Supprimer l\u2019actif</button>' : "") +
     "</div></div>";
   document.getElementById("asset-form").addEventListener("submit", function(e) {
     e.preventDefault();
@@ -950,6 +1006,7 @@ function openAssetForm(envId, asset) {
     }
     save(); recordSnapshot(); closeModal(); render();
   });
+  activateModal("af-name");
 }
 function assetFormEnvId() {
   var sel = document.getElementById("af-env");
@@ -970,69 +1027,196 @@ function deleteAsset(envId, assetId) {
   save(); recordSnapshot(); closeModal(); render();
 }
 
-// ---------- Export / Import JSON ----------
+// ---------- Export / Import JSON : un seul chemin validé pour les deux boutons ----------
+function downloadText(mime, payload, fname) {
+  var a = document.createElement("a");
+  a.href = "data:" + mime + ";charset=utf-8," + encodeURIComponent(payload);
+  a.download = fname;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ if (a.parentNode) document.body.removeChild(a); }, 500);
+  return fname;
+}
+function currentPatrimoinePayload() {
+  var savedAt = 0;
+  try {
+    var stored = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (stored && typeof stored.savedAt === "number" && isFinite(stored.savedAt)) savedAt = stored.savedAt;
+  } catch (e) {}
+  var payload = { savedAt: savedAt, envelopes: state.envelopes, snapshots: state.snapshots };
+  // Copie locale complète : les plans automatiques sont inclus lorsqu'ils existent.
+  // Le fichier reste privé. Les montants manuels REELS et la configuration de notification sont exclus.
+  // Si la clé est absente, on omet la propriété pour ne pas effacer des plans à la restauration.
+  try {
+    var versements = JSON.parse(localStorage.getItem(VERSEMENTS_KEY) || "null");
+    if (Array.isArray(versements)) payload.versements = versements;
+  } catch (e2) {}
+  return payload;
+}
 function exportData() {
   try {
-    var payload = JSON.stringify({ envelopes: state.envelopes, snapshots: state.snapshots }, null, 2);
-    var fname = "patrimoine-" + new Date().toISOString().slice(0, 10) + ".json";
-    // v11.1 : URL data: au lieu de blob: — les URL blob: sont muettes sur PWA Android (aucun téléchargement)
-    var a = document.createElement("a");
-    a.href = "data:application/json;charset=utf-8," + encodeURIComponent(payload);
-    a.download = fname;
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function(){ if (a.parentNode) document.body.removeChild(a); }, 500);
+    var payload = JSON.stringify(currentPatrimoinePayload(), null, 2);
+    var fname = downloadText("application/json", payload, "patrimoine-" + new Date().toISOString().slice(0, 10) + ".json");
     var st = document.getElementById("patExportStatus");
-    if (st) st.textContent = "✅ Copie exportée : " + fname + " — regarde tes Téléchargements.";
-  } catch (e) { alert("Export impossible : " + e.message); }
+    if (st) st.textContent = "✅ Copie exportée : " + fname + ". Regarde tes Téléchargements.";
+    return fname;
+  } catch (e) { alert("Export impossible : " + e.message); return null; }
+}
+function preparePatrimoineImport(text) {
+  if (typeof sanitizePatrimoineImport !== "function" || typeof patrimoineImportMessage !== "function") {
+    throw new Error("Version incohérente entre le Radar et son moteur. Recharge complètement l'application avant d'importer.");
+  }
+  var raw = JSON.parse(text);
+  // Les copies automatiques sont enveloppes dans { version, savedAt, patrimoine, versements }.
+  if (raw && raw.version === 1 && raw.patrimoine && typeof raw.patrimoine === "object") {
+    if (raw.patrimoine.versements === undefined && Array.isArray(raw.versements)) raw.patrimoine.versements = raw.versements;
+    raw = raw.patrimoine;
+  }
+  return sanitizePatrimoineImport(raw, {
+    idFactory: uid,
+    types: ENVELOPE_TYPES,
+    categories: CATEGORIES,
+    palette: PALETTE
+  });
+}
+function makePatrimoineBackup() {
+  var previousRaw = localStorage.getItem(KEY);
+  var previousVersementsRaw = localStorage.getItem(VERSEMENTS_KEY);
+  var previous = null;
+  if (previousRaw) {
+    try { previous = JSON.parse(previousRaw); } catch (e) { previous = null; }
+  }
+  if (!previous) previous = currentPatrimoinePayload();
+  var previousVersements = null;
+  if (previousVersementsRaw) {
+    try { previousVersements = JSON.parse(previousVersementsRaw); } catch (e2) { previousVersements = null; }
+  }
+  var backup = { version: 1, savedAt: Date.now(), patrimoine: previous, versements: previousVersements };
+  // Écriture locale obligatoire : si elle échoue, l'import est interrompu avant tout remplacement.
+  localStorage.setItem(BACKUP_KEY, JSON.stringify(backup));
+  if (previousVersementsRaw !== null) localStorage.setItem(VERSEMENTS_BACKUP_KEY, previousVersementsRaw);
+  else localStorage.removeItem(VERSEMENTS_BACKUP_KEY);
+  var downloadError = "";
+  try {
+    downloadText("application/json", JSON.stringify(backup, null, 2), "patrimoine-avant-import-" + new Date().toISOString().slice(0, 10) + ".json");
+  } catch (e3) {
+    downloadError = "Le téléchargement de la copie a échoué, mais la copie locale restaurable est conservée.";
+  }
+  return { previousRaw: previousRaw, previousVersementsRaw: previousVersementsRaw, downloadError: downloadError };
+}
+function applyPatrimoineImport(sanitized, options) {
+  var opts = options || {};
+  var message = patrimoineImportMessage(sanitized, state);
+  var confirmFn = opts.confirm;
+  if (confirmFn === undefined && typeof window.confirm === "function") confirmFn = window.confirm;
+  if (confirmFn && !confirmFn(message)) return { cancelled: true };
+  var backup = makePatrimoineBackup();
+  var nextRaw = JSON.stringify({ envelopes: sanitized.data.envelopes, snapshots: sanitized.data.snapshots, savedAt: sanitized.savedAt || 0 });
+  try {
+    if (sanitized.versements !== null) localStorage.setItem(VERSEMENTS_KEY, JSON.stringify(sanitized.versements));
+    localStorage.setItem(KEY, nextRaw);
+  } catch (err) {
+    // Restauration des deux clés si le stockage refuse la nouvelle version.
+    try {
+      if (backup.previousRaw === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, backup.previousRaw);
+      if (backup.previousVersementsRaw === null) localStorage.removeItem(VERSEMENTS_KEY); else localStorage.setItem(VERSEMENTS_KEY, backup.previousVersementsRaw);
+    } catch (e4) {}
+    throw new Error("Le stockage a refusé l'import. Les données précédentes ont été restaurées.");
+  }
+  state = { envelopes: sanitized.data.envelopes, snapshots: sanitized.data.snapshots };
+  openEnvId = null;
+  closeModal();
+  // Pas de recordSnapshot ici : importer un fichier ancien ne doit pas créer une photo datée du jour.
+  try { if (window.renderRadar) window.renderRadar(); } catch (e5) {}
+  render();
+  return { ok: true, stats: sanitized.stats, warnings: sanitized.warnings, downloadError: backup.downloadError };
+}
+function importPatrimoineText(text, options) {
+  return applyPatrimoineImport(preparePatrimoineImport(text), options);
+}
+function readPatrimoineImportFile(file, handlers) {
+  var h = handlers || {};
+  if (!file) return;
+  if (typeof file.size === "number" && file.size > MAX_IMPORT_BYTES) {
+    if (h.onError) h.onError(new Error("Fichier trop volumineux : limite de 5 Mo."));
+    return;
+  }
+  var reader = new FileReader();
+  reader.onerror = function () { if (h.onError) h.onError(new Error("Lecture du fichier impossible.")); };
+  reader.onload = function () {
+    var result;
+    try { result = importPatrimoineText(reader.result); }
+    catch (err) { if (h.onError) h.onError(err); return; }
+    if (result.cancelled) { if (h.onCancel) h.onCancel(); return; }
+    if (h.onSuccess) h.onSuccess(result);
+  };
+  reader.readAsText(file);
+}
+function restorePatrimoineBackup(options) {
+  var raw = localStorage.getItem(BACKUP_KEY);
+  if (!raw) throw new Error("Aucune copie automatique avant import n'est disponible.");
+  return importPatrimoineText(raw, options);
+}
+function hasPatrimoineBackup() {
+  try { return !!localStorage.getItem(BACKUP_KEY); } catch (e) { return false; }
 }
 function importDataFile(input) {
   var file = input.files && input.files[0];
   input.value = "";
   if (!file) return;
-  var reader = new FileReader();
-  reader.onload = function() {
-    try {
-      var p = JSON.parse(reader.result);
-      if (!p || !Array.isArray(p.envelopes)) throw new Error("fichier invalide");
-      state = {
-        envelopes: p.envelopes,
-        snapshots: Array.isArray(p.snapshots) ? p.snapshots : []
-      };
-      save(); recordSnapshot(); render();
-      // v11.1 : si le fichier apporte aussi les versements mensuels, on les intègre
-      try {
-        if (Array.isArray(p.versements) && typeof sanitizeVersements === "function") {
-          localStorage.setItem("radar-versements", JSON.stringify(sanitizeVersements(p.versements)));
-        }
-      } catch (e2) {}
-      try { if (window.renderRadar) window.renderRadar(); } catch (e3) {}
+  readPatrimoineImportFile(file, {
+    onSuccess: function (result) {
       var st = document.getElementById("patExportStatus");
-      if (st) st.textContent = "✅ Import réussi : " + state.envelopes.length + " enveloppe(s).";
-      alert("Données importées : " + state.envelopes.length + " enveloppe(s).");
-    } catch (err) {
-      alert("Import impossible : " + err.message);
-    }
-  };
-  reader.readAsText(file);
+      var msg = "✅ Import réussi : " + result.stats.envelopes + " enveloppe(s), " + result.stats.assets + " actif(s). Copie précédente conservée.";
+      if (result.downloadError) msg += " " + result.downloadError;
+      if (result.warnings.length) msg += " " + result.warnings.join(" ");
+      if (st) st.textContent = msg;
+      alert(msg);
+    },
+    onCancel: function () { alert("Import annulé : aucune donnée n'a été modifiée."); },
+    onError: function (err) { alert("Import impossible : " + err.message); }
+  });
 }
+function restoreBackupWithConfirmation() {
+  try {
+    var result = restorePatrimoineBackup();
+    if (result.cancelled) alert("Restauration annulée : aucune donnée n'a été modifiée.");
+    else alert("✅ Copie restaurée : " + result.stats.envelopes + " enveloppe(s), " + result.stats.assets + " actif(s).");
+  } catch (err) { alert("Restauration impossible : " + err.message); }
+}
+window.PatrimoineImport = {
+  prepare: preparePatrimoineImport,
+  apply: applyPatrimoineImport,
+  importText: importPatrimoineText,
+  readFile: readPatrimoineImportFile,
+  restoreBackup: restorePatrimoineBackup,
+  hasBackup: hasPatrimoineBackup,
+  getPayload: currentPatrimoinePayload,
+  exportData: exportData
+};
 
 // ---------- CSV ----------
-function csvNum(n) { return String(n).replace(".", ","); }
+function patCsvCell(value, isText) {
+  if (typeof csvCell === "function") return csvCell(value, isText);
+  // Repli défensif si logic.js est temporairement périmé dans le cache.
+  var numeric = typeof value === "number" && isFinite(value);
+  var s = numeric ? String(value).replace(".", ",") : String(value);
+  if ((isText || !numeric) && /^(?:\s*[=+\-@]|[\t\r\n])/.test(s)) s = "'" + s;
+  if (/[";\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
 function buildCSV() {
   var rows = [["Enveloppe", "Type enveloppe", "Couleur", "Actif", "Catégorie", "Quantité", "Prix d'achat (€)", "Valeur actuelle (€)"]];
   state.envelopes.forEach(function(e) {
     e.assets.forEach(function(a) {
-      rows.push([e.name, e.type, e.color, a.name, a.category, csvNum(a.quantity), csvNum(a.buyPrice), csvNum(a.currentPrice)]);
+      // Les nombres restent des nombres : une chaîne hostile issue d'un stockage altéré est
+      // donc traitée comme du texte et ne peut pas franchir la colonne numérique.
+      rows.push([e.name, e.type, e.color, a.name, a.category, a.quantity, a.buyPrice, a.currentPrice]);
     });
   });
   if (rows.length <= 1) return "";
   return rows.map(function(r) {
-    return r.map(function(c) {
-      var s = String(c);
-      if (/[";\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
-      return s;
-    }).join(";");
+    return r.map(function(c, i) { return patCsvCell(c, i <= 4); }).join(";");
   }).join("\r\n");
 }
 function exportCSV() {
@@ -1390,6 +1574,7 @@ document.getElementById("patrimoineRoot").addEventListener("click", function(e) 
   else if (act === "sort-assets") { assetSort = el.dataset.sort; render(); }
   else if (act === "export-data") exportData();
   else if (act === "export-csv") exportCSV();
+  else if (act === "restore-backup") restoreBackupWithConfirmation();
 });
 // v11.1 : les imports passent par des <label for="..."> natifs — on écoute l'événement `change` (qui bulle) UNE fois sur le conteneur, ça survit aux re-rendus innerHTML
 document.getElementById("patrimoineRoot").addEventListener("change", function(e) {
@@ -1397,6 +1582,15 @@ document.getElementById("patrimoineRoot").addEventListener("change", function(e)
   if (!t || !t.id) return;
   if (t.id === "import-file") importDataFile(t);
   else if (t.id === "import-csv-file") importCSVFile(t);
+});
+modalRoot.addEventListener("keydown", function(e) {
+  if (e.key === "Escape") { e.preventDefault(); closeModal(); return; }
+  if (e.key !== "Tab") return;
+  var items = modalRoot.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])');
+  if (!items.length) return;
+  var first = items[0], last = items[items.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 });
 modalRoot.addEventListener("click", function(e) {
   if (e.target.hasAttribute && e.target.hasAttribute("data-overlay")) { closeModal(); return; }
@@ -1408,7 +1602,9 @@ modalRoot.addEventListener("click", function(e) {
     formColor = el.dataset.color;
     var dots = modalRoot.querySelectorAll(".color-dot");
     for (var i = 0; i < dots.length; i++) {
-      dots[i].classList.toggle("sel", dots[i].dataset.color === formColor);
+      var selected = dots[i].dataset.color === formColor;
+      dots[i].classList.toggle("sel", selected);
+      dots[i].setAttribute("aria-pressed", selected ? "true" : "false");
     }
   }
   else if (act === "del-env") {
@@ -1436,7 +1632,7 @@ recordSnapshot();
 render();
 
 // v7.0 fusion : hook exposé au Radar — appelé à chaque ouverture de l'onglet 💼 (données toujours fraîches)
-window.PatrimoineRender = function () { load(); render(); };
+window.PatrimoineRender = function () { state = load(); openEnvId = null; render(); };
 
 })();
 </script>
@@ -1446,7 +1642,7 @@ var KEY = "radar-conjoncture-v1";
 var state = { data: null, history: [], refAlert: null, episodes: [], postureOverride: null, postureOverrideDate: null };
 
 function $(id) { return document.getElementById(id); }
-function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
 function fmtEUR(x) { return String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " €"; }
 function fmtEUR2(x) { return String(x).replace(".", ",") + " €"; }
 
@@ -1514,11 +1710,12 @@ function toast(msg) {
 // ---- Onglets ----
 Array.prototype.forEach.call(document.querySelectorAll("nav button"), function (b) {
   b.addEventListener("click", function () {
-    Array.prototype.forEach.call(document.querySelectorAll("nav button"), function (x) { x.classList.remove("on"); });
+    Array.prototype.forEach.call(document.querySelectorAll("nav button"), function (x) { x.classList.remove("on"); x.removeAttribute("aria-current"); });
     Array.prototype.forEach.call(document.querySelectorAll("section"), function (x) { x.classList.remove("on"); });
     b.classList.add("on");
+    b.setAttribute("aria-current", "page");
     $("view-" + b.dataset.v).classList.add("on");
-    if (b.dataset.v === "reglages") renderSuivi();   // v11.0 : onglet ⚙️ Réglages (ex-Suivi) — historique, épisodes, backbone, notifications
+    if (b.dataset.v === "reglages") { renderSuivi(); if (window.TrustCenter) window.TrustCenter.open(); }   // v11.4 : contrôles à la demande, jamais au chargement
     if (b.dataset.v === "cac") loadCac();   // v7.7 : onglet Actions (ex-CAC 40) — affiche le cache puis rafraîchit en ligne
     if (b.dataset.v === "patrimoine" && window.PatrimoineRender) window.PatrimoineRender();   // v7.0 : données 💼 toujours fraîches à l'ouverture de l'onglet
     if (b.dataset.v === "etf" && window.ScannerRender) window.ScannerRender();   // v10.0 : onglet 🔎 Scanner ETF — construit l'UI puis charge le catalogue
@@ -1720,7 +1917,7 @@ function renderAujourdhui(d, radar) {
     eA.innerHTML = head +
       (f.etat === "suspendu"
         ? '<div class="verdict" style="color:var(--bad)">⛔ Paliers suspendus (données incohérentes) — répare via l\'onglet Données.</div>'
-        : '<div class="verdict" style="color:var(--good)"><b>Rien de spécial : tes versements automatiques coulent — 1 475 €/mois (PEA le 07 : 1 000 € DCAM + 200 € TTE · TR : 125 € · Louve : 150 €).</b>' +
+        : '<div class="verdict" style="color:var(--good)"><b>Rien de spécial : tes versements automatiques coulent — 1 575 €/mois (PEA le 07 : 1 000 € DCAM + 200 € TTE · TR : 125 € · Louve : 150 € · Ramify : 100 €).</b>' +
           (f.palier !== null ? ' Prochain déclencheur : −' + f.palier + ' % à ' + f.seuil + ' €' + (f.dist !== null ? ' (encore ' + f.dist + ' % de baisse)' : '') + '.' : '') + '</div>') +
       f.warns.map(function (w) { return '<div class="warnbox">⚠️ ' + esc(w) + '</div>'; }).join("");
   }
@@ -1761,8 +1958,8 @@ function renderAujourdhui(d, radar) {
   if (tete && totFull !== null && tot > 0 && totFull > tot + 0.5) {
     tete += ' <span class="mut">· dont ' + fmtEUR(tot) + ' pilotables + ' + fmtEUR(Math.round(totFull) - Math.round(tot)) + ' hors Radar (figés : crowdfunding, collection — jamais déployés ; liste dans la carte 👤, inventaire complet dans l\'onglet 💼)</span>';
   }
-  // v9.2 : versements automatiques importés avec le patrimoine (même fichier, clé « versements ») —
-  // stockés sur le téléphone (radar-versements), jamais exportés, jamais sur GitHub.
+  // v9.2/v11.4 : versements automatiques importés avec le patrimoine (même fichier, clé « versements »).
+  // Stockés sur le téléphone (radar-versements), inclus seulement dans la copie Patrimoine locale et privée.
   var vsStored = [];
   try { vsStored = (typeof sanitizeVersements === "function") ? sanitizeVersements(JSON.parse(localStorage.getItem("radar-versements") || "null")) : []; } catch (e) { vsStored = []; }
   var vsTot = (typeof versementsTotal === "function") ? versementsTotal(vsStored) : null;
@@ -1785,40 +1982,28 @@ function renderAujourdhui(d, radar) {
     if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 }
-// v11.1 : import en UN geste — le bouton est devenu un <label for="aujImportFile"> NATIF (le clic
-// synthétique inp.click() était muet sur PWA Android) ; cette fonction reçoit directement l'input
-// depuis l'écouteur « change » attaché UNE fois au chargement. Elle lit un fichier JSON patrimoine
-// (export app 💼 ou artifact du 22/11), remplace les données du conteneur « suivi-patrimoine-v4 »
-// avec les MÊMES règles que l'onglet 💼 (enveloppes obligatoires, snapshots conservés), rafraîchit
-// tout, rien ne quitte le téléphone. v9.2 : le fichier transporte AUSSI les versements (facultatifs).
+// v11.4 : ce bouton « Aujourd’hui » et celui de l’onglet 💼 appellent exactement le même
+// validateur, le même aperçu et la même sauvegarde. Aucun localStorage n’est écrit ici directement.
 function aujImportFilePicked(inp) {
   var file = inp.files && inp.files[0];
   inp.value = "";
   if (!file) return;
-  var reader = new FileReader();
-  reader.onload = function () {
-    try {
-      var p = JSON.parse(reader.result);
-      if (!p || !Array.isArray(p.envelopes) || !p.envelopes.length) throw new Error("fichier invalide (pas d'enveloppes)");
-      var payload = { envelopes: p.envelopes, snapshots: (Array.isArray(p.snapshots) ? p.snapshots : []) };
-      if (typeof p.savedAt === "number") payload.savedAt = p.savedAt;   // le fichier du jour porte sa date : les cartes peuvent afficher « données du … »
-      localStorage.setItem("suivi-patrimoine-v4", JSON.stringify(payload));
-      // v9.2 : le même fichier transporte la clé facultative « versements » (plans programmés
-      // actifs) — remplacés uniquement si présents dans CE fichier, sinon les anciens restent.
-      var nV = -1;
-      if (Array.isArray(p.versements) && typeof sanitizeVersements === "function") {
-        var vsImp = sanitizeVersements(p.versements);
-        localStorage.setItem("radar-versements", JSON.stringify(vsImp));
-        nV = vsImp.length;
-      }
-      if (window.PatrimoineRender) { try { window.PatrimoineRender(); } catch (e) {} }   // l'onglet 💼 se recharge aussi
-      renderRadar();
-      toast("✅ Patrimoine importé : " + p.envelopes.length + " enveloppe(s)" + (nV > 0 ? " + " + nV + " versement(s) auto" : "") + " — cartes à jour");
-    } catch (err) {
-      toast("❌ Import impossible : " + (err && err.message ? err.message : String(err)));
-    }
-  };
-  reader.readAsText(file);
+  if (!window.PatrimoineImport) {
+    toast("❌ Moteur d'import absent. Recharge complètement l'application.");
+    return;
+  }
+  window.PatrimoineImport.readFile(file, {
+    onSuccess: function (result) {
+      var msg = "✅ Patrimoine importé : " + result.stats.envelopes + " enveloppe(s), " + result.stats.assets + " actif(s)";
+      if (result.stats.versements) msg += " + " + result.stats.versements + " versement(s) auto";
+      msg += ". Copie précédente conservée.";
+      if (result.downloadError) msg += " " + result.downloadError;
+      if (result.warnings.length) msg += " " + result.warnings.join(" ");
+      toast(msg);
+    },
+    onCancel: function () { toast("Import annulé : aucune donnée modifiée."); },
+    onError: function (err) { toast("❌ Import impossible : " + (err && err.message ? err.message : String(err))); }
+  });
 }
 
 // ---- v8.0 : carte 💧 Ton prochain euro (cascade des versements) ----
@@ -2097,13 +2282,36 @@ function histCarryBlock(id, d) {
     ' La conjoncture et le carry restent lisibles dans le score existant, sans percentile de prix inventé.</div></details>';
 }
 function histMethodBlock() {
-  return '<details class="why"><summary>Méthode, backtest IWDA et limites</summary><div class="mut" style="margin-top:6px">' +
+  return '<details class="why"><summary>Méthode, backtests IWDA et limites</summary><div class="mut" style="margin-top:6px">' +
     'Le ratio et le percentile sont deux informations distinctes. Un bas de fourchette demande en plus une stabilisation au-dessus de la moyenne 12 mois. Les données contradictoires ou périmées ne donnent aucun signal.' +
-    '<br><br><b>Backtest descriptif IWDA : série de 2009-09 à 2026-11, 111 signaux calculables de 2017-09 à 2026-11.</b> Rendements médians à 12 mois mesurés sur 99 signaux de 2017-09 à 2025-11 : bas de fourchette 19,38 % (n=37), norme 9,20 % (n=26), haut 6,24 % (n=36), ensemble 11,25 % (n=99). ' +
+    '<br><br><b>Ancien backtest descriptif IWDA, en échantillon : série de 2009-09 à 2026-11, 111 signaux calculables de 2017-09 à 2026-11.</b> Rendements médians à 12 mois mesurés sur 99 signaux de 2017-09 à 2025-11 : bas de fourchette 19,38 % (n=37), norme 9,20 % (n=26), haut 6,24 % (n=36), ensemble 11,25 % (n=99). ' +
     'Dans la simulation de 100 € disponibles par mois sur ces 111 mois, le DCA continu termine à 20 828,62 € contre 15 987,77 € pour les achats sur bas de fourchette seulement : attendre laisse du cash non investi.' +
-    '<br><br>La simulation suppose une exécution théorique à la clôture qui donne le signal, hypothèse qui peut surestimer les résultats. Rendements à 12 mois chevauchants, seuils heuristiques, frais, fiscalité et rémunération du cash exclus. Pas de preuve causale ni de validation indépendante. Le module éclaire un apport exceptionnel et ne suspend aucun versement. L’adéquation au portefeuille reste portée par « Ma décision » et « Ton prochain euro », jamais déduite du seul prix.' +
+    '<br><br>Limites de cette ancienne simulation : exécution théorique à la clôture qui donne le signal, rendements à 12 mois chevauchants, seuils heuristiques, frais, fiscalité et rémunération du cash exclus. Pas de preuve causale ni de validation indépendante pour ces résultats en échantillon.' +
+    '<br><br><b>Walk-forward causal séparé, hors échantillon :</b> sur le fichier public figé au SHA audité, 59 mois de décembre 2021 à novembre 2026 donnent 38,11 % pour une SMA générique 6/12 contre 61,09 % pour l’achat et conservation, sans coûts. Cette SMA ne bat donc pas le benchmark sur cette fenêtre. Ce test ne valide ni les scores, ni les paliers, ni l’allocation du Radar et ne constitue pas une recommandation.' +
+    '<br><br>Le module éclaire un apport exceptionnel et ne suspend aucun versement. L’adéquation au portefeuille reste portée par « Ma décision » et « Ton prochain euro », jamais déduite du seul prix.' +
     '<br><br>Sources : <a href="https://finance.yahoo.com/quote/IWDA.AS/" target="_blank" rel="noopener">Yahoo Finance, IWDA.AS</a> · <a href="https://corporate.vanguard.com/content/dam/corp/research/pdf/cost_averaging_invest_now_or_temporarily_hold_your_cash.pdf" target="_blank" rel="noopener">Vanguard, Cost Averaging</a>.' +
     '</div></details>';
+}
+function histTrustBlock() {
+  var p = histState.payload;
+  if (!p) return '<div class="mut">Aucun relevé historique validé n est disponible.</div>';
+  var generated = typeof p.generatedAt === "string" && isFinite(Date.parse(p.generatedAt))
+    ? new Date(p.generatedAt).toISOString().replace("T", " ").slice(0, 16) + " UTC" : "date de génération inconnue";
+  var dates = Object.keys(p.assets).map(function (id) {
+    var a = p.assets[id];
+    return (RadarHistorique.PROXIES[id] ? RadarHistorique.PROXIES[id].symbol || id : id) + " : " + histDateFr(a.latest.date);
+  }).join(" · ");
+  var html = '<div class="mut" style="font-size:11px;margin:7px 0"><b>Fiabilité du relevé :</b> généré le ' + esc(generated) + '<br>' +
+    '<b>Dates des cours :</b> ' + esc(dates) + '</div>';
+  var warnings = Array.isArray(p.warnings) ? p.warnings : [];
+  if (warnings.length) {
+    html += warnings.map(function (w) {
+      return '<div class="warnbox" role="alert">⚠️ ' + esc(w) + '<br>Signal neutralisé ou daté : aucune donnée nouvelle n est inventée, et aucun ancien cours n est présenté comme actualisé.</div>';
+    }).join("");
+  } else {
+    html += '<div class="mut" style="font-size:11px;margin-bottom:7px">Aucun warning de génération dans ce fichier. Cela ne garantit pas la fraîcheur de chaque source : les dates ci-dessus restent la référence.</div>';
+  }
+  return html;
 }
 function renderHistorique(d, radar) {
   var eH = $("aujHist");
@@ -2112,8 +2320,9 @@ function renderHistorique(d, radar) {
     eH.innerHTML = '<div class="mut">📏 Module historique indisponible. Les moteurs existants restent inchangés.</div>';
     return;
   }
-  eH.innerHTML = '<div class="mut">📏 Acheter par rapport à l\'habitude du marché</div>' + histPriceBlock("actions", d, radar) + histMethodBlock() +
-    (histState.error ? '<div class="warnbox">⚠️ ' + esc(histState.error) + '</div>' : "");
+  eH.innerHTML = '<div class="mut">📏 Acheter par rapport à l\'habitude du marché</div>' + histTrustBlock() +
+    histPriceBlock("actions", d, radar) + histMethodBlock() +
+    (histState.error ? '<div class="warnbox" role="alert">⚠️ ' + esc(histState.error) + '<br>' + (histState.payload ? 'Le dernier cache validé reste affiché avec sa propre date.' : 'Aucun cache validé n est disponible : le relevé courant reste indéterminé.') + '</div>' : "");
   radar.list.forEach(function (a) {
     var target = $("hist-" + a.id);
     if (!target) return;
@@ -2141,7 +2350,7 @@ function loadHistorique() {
   fetch(HIST_URL).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .then(function (j) { if (!histApplyPayload(j, true)) throw new Error("payload historique invalide"); })
     .catch(function () {
-      histState.error = "Le relevé historique distant n'a pas pu être actualisé. Le dernier cache validé reste affiché avec sa propre date, sans nouveau signal si celui-ci est périmé.";
+      histState.error = "Le relevé historique distant n'a pas pu être actualisé.";
       if (state.data && typeof radarAll === "function") renderHistorique(state.data, radarAll(state.data));
     })
     .then(function () { histState.loading = false; });
@@ -2324,7 +2533,7 @@ function renderSuivi() {
   var ys = pts.map(function (h) { return H - P - (H - 2 * P) * (h.ddMsci - vmin) / (vmax - vmin || 1); });
   var poly = xs.map(function (x, i) { return x.toFixed(1) + "," + ys[i].toFixed(1); }).join(" ");
   var zero = H - P - (H - 2 * P) * (0 - vmin) / (vmax - vmin || 1);
-  sw.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%;height:auto">' +
+  sw.innerHTML = '<svg aria-hidden="true" focusable="false" viewBox="0 0 ' + W + " " + H + '" style="width:100%;height:auto">' +
     '<line x1="' + P + '" y1="' + zero + '" x2="' + (W - P) + '" y2="' + zero + '" stroke="#29405f" stroke-dasharray="4,3"/>' +
     '<polyline points="' + poly + '" fill="none" stroke="#38bdf8" stroke-width="2.5"/>' +
     pts.map(function (h, i) { return '<circle cx="' + xs[i].toFixed(1) + '" cy="' + ys[i].toFixed(1) + '" r="3" fill="' + (h.ddMsci <= -10 ? "#fbbf24" : "#38bdf8") + '"/>'; }).join("") +
@@ -2432,7 +2641,7 @@ function renderScoresChart() {
       ? '<text x="' + x.toFixed(1) + '" y="' + (H - 1) + '" fill="#64748b" font-size="9" text-anchor="' + (i === 0 ? "start" : i === hist.length - 1 ? "end" : "middle") + '">' + esc(hist[i].date.slice(5)) + "</text>"
       : "";
   }).join("");
-  wrap.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%;height:auto">' +
+  wrap.innerHTML = '<svg aria-hidden="true" focusable="false" viewBox="0 0 ' + W + " " + H + '" style="width:100%;height:auto">' +
     [25, 50, 75].map(function (g) { return '<line x1="' + P + '" y1="' + yOf(g) + '" x2="' + (W - P) + '" y2="' + yOf(g) + '" stroke="#29405f" stroke-dasharray="3,4" stroke-width="1"/>'; }).join("") +
     lines + labels + "</svg>" +
     '<div style="margin-top:6px;line-height:2">' + legend + "</div>";
@@ -2834,6 +3043,10 @@ function renderCacData(q) {
   if (q.updated) relParts.push("relevé du " + (cacIsoDm(String(q.updated).slice(0, 10)) || "—") + " " + String(q.updated).slice(11, 16) + " UTC");
   relParts.push("source : " + (q.source ? (String(q.source).indexOf("TradingView") > -1 ? "TradingView" : "Yahoo") : "—") + " (différé ~15 min)");
   if (q.sbUpdated) relParts.push("composition du " + (cacIsoDm(String(q.sbUpdated).slice(0, 10)) || "—"));
+  var qc = CAC.quoteCoverage(q, null);
+  var storedQc = q.coverage && typeof q.coverage === "object" ? q.coverage : null;
+  relParts.push("SBF " + (qc.expected === null ? "?" : qc.quoted + "/" + qc.expected) +
+    " · " + (qc.status === "secours" ? "mode secours" : "couverture " + qc.coverageStatus));
   $("cacRel").textContent = relParts.join(" · ");
   // bandeau macro 🌍 (relevés publics du Radar, transportés par quotes.json) — contexte, jamais notée
   var warns = [];
@@ -2862,8 +3075,29 @@ function renderCacData(q) {
   var ageH = (q.updated && isFinite(Date.parse(q.updated))) ? (Date.now() - Date.parse(q.updated)) / 3600000 : null;
   if (ageH != null && ageH > 26) warns.push("⚠️ <b>cotes anciennes</b> — dernier relevé il y a " + Math.round(ageH) + " h.");
   if (rows.length < 40) warns.push("⚠️ " + (40 - rows.length) + " valeur" + (40 - rows.length > 1 ? "s" : "") + " du CAC 40 sans cote — classement sur les " + rows.length + " cotées.");
-  if (q.ok === false) warns.push("⚠️ dernier relevé incomplet — les cotes affichées sont le dernier relevé valide.");
+  if (q.ok === false) warns.push("⚠️ dernière collecte en échec — les cotes affichées sont le dernier relevé conservé, à la date indiquée.");
+  if (!qc.referenceProvided) {
+    warns.push("⚠️ <b>composition de référence absente</b> : la couverture du SBF 120 ne peut pas être vérifiée.");
+  } else if (!qc.unionExact) {
+    warns.push("⚠️ <b>union cotations/manquants invalide</b> : doublons, chevauchements, tickers étrangers ou valeurs non comptabilisées. Ne pas utiliser ce classement.");
+  } else if (qc.coverageStatus === "partiel") {
+    var missingLabels = qc.actualMissingTickers.slice(0, 10).map(esc).join(", ");
+    warns.push("⚠️ <b>couverture partielle " + qc.quoted + "/" + qc.expected + "</b>" +
+      (missingLabels ? " (" + missingLabels + (qc.actualMissingTickers.length > 10 ? ", …" : "") + ")" : "") +
+      ". <b>ok=" + String(q.ok) + " ne signifie pas relevé complet</b> : il indique seulement que le seuil technique de collecte a été atteint.");
+  }
+  if (qc.mode === "secours") {
+    warns.push("⚠️ <b>mode secours TradingView</b> : source de repli et indice CAC 40, pas un indice SBF 120. Les classements reposent sur une couverture et des fondamentaux potentiellement différents de Yahoo.");
+  }
+  if (qc.timestampMissing > 0) {
+    warns.push("⚠️ horodatage individuel absent pour <b>" + qc.timestampMissing + "/" + qc.listed + "</b> cotes : seule la date globale du relevé est vérifiable.");
+  }
+  if (storedQc && (storedQc.quoted !== qc.quoted || storedQc.expected !== qc.expected || storedQc.unionExact !== qc.unionExact)) {
+    warns.push("⚠️ <b>métadonnées de couverture obsolètes</b> : le recalcul navigateur diffère du fichier. Le recalcul est affiché.");
+  }
   var bw = $("cacBanner");
+  bw.setAttribute("data-quote-status", qc.status);
+  bw.setAttribute("data-coverage-status", qc.coverageStatus);
   if (warns.length) { bw.innerHTML = warns.join(" "); bw.style.display = ""; } else { bw.style.display = "none"; }
   // v9.3 : screen long terme (garde interne → carte masquée si cac.js périmé)
   renderLt(q);
@@ -2994,15 +3228,21 @@ $("btnGecko").addEventListener("click", function () {
   p.finally(function () { b.textContent = "🔄 Or & BTC en direct"; b.disabled = false; });
 });
 
-$("btnExport").addEventListener("click", function () {
+$("btnExport").addEventListener("click", exportRadarData);
+function currentRadarPayload() {
+  return { data: state.data, history: state.history, refAlert: state.refAlert, episodes: state.episodes, postureOverride: state.postureOverride, postureOverrideDate: state.postureOverrideDate };
+}
+function exportRadarData() {
   // v11.1 : URL data: au lieu de blob: — les URL blob: sont muettes sur PWA Android
-  var payload = JSON.stringify({ data: state.data, history: state.history, refAlert: state.refAlert, episodes: state.episodes, postureOverride: state.postureOverride, postureOverrideDate: state.postureOverrideDate }, null, 2);
+  var payload = JSON.stringify(currentRadarPayload(), null, 2);
   var a = document.createElement("a");
   a.href = "data:application/json;charset=utf-8," + encodeURIComponent(payload);
   a.download = "radar-conjoncture-" + new Date().toISOString().slice(0, 10) + ".json";
   document.documentElement.appendChild(a); a.click(); a.remove();
   toast("📤 Copie exportée : " + a.download + " — dans tes Téléchargements");
-});
+  return a.download;
+}
+window.RadarBackup = { getPayload: currentRadarPayload, exportData: exportRadarData };
 
 $("importFile").addEventListener("change", function (ev) {
   var f = ev.target.files && ev.target.files[0];
@@ -3216,7 +3456,7 @@ var NOTIFY_OLD_KEY = "radar-telegram-v1"; // configs Telegram v5.1, lues et migr
   "<li style='margin-top:6px'><b style='color:#cbd5e1'>Mise à jour automatique :</b> à chaque ouverture, l'app récupère le relevé hebdomadaire vérifié (data.json, mis à jour le lundi par l'assistant) puis le relevé quotidien automatique (data-daily.json : cours IWDA en euros <b>Euronext Amsterdam IWDA.AS</b> + références 52 sem. de la même source + VIX lissé + taux de dépôt BCE via l'API officielle ECB Data Portal + inflation zone euro via l'API officielle Eurostat quand sa période est récente, généré chaque soir de semaine par GitHub Actions) — les paliers réagissent donc chaque jour, pas seulement le lundi. Or & BTC en direct via l'API publique CoinGecko (or via PAXG = 1 once, ± léger premium). Un nouveau plus haut 52 sem. réinitialise automatiquement les paliers déployés (nouvel épisode, tracé dans l'onglet Suivi). Aucune saisie nécessaire.</li>" +
   "<li style='margin-top:6px'><b style='color:#cbd5e1'>Notifications :</b> quand un palier est franchi et à déployer, tu peux être prévenu <b>même app fermée</b> — le workflow GitHub envoie un message ntfy après chaque relevé quotidien (sujet en secret Actions <code>NTFY_TOPIC</code>, choisi long et aléatoire car un sujet ntfy n'est pas authentifié). En secours, l'app ouverte peut notifier elle-même via ntfy ou Telegram (onglet Suivi, carte 🔔). La config navigateur reste sur ce téléphone, jamais exportée ni poussée sur GitHub.</li>" +
   "<li style='margin-top:6px'><b style='color:#cbd5e1'>Instruments exemples :</b> chaque actif de l'onglet Radar affiche un véhicule concret vérifié le 17/10/2026 — justETF, extraETF, Boursorama, DCA Tracker (éligibilité PEA), ASPIM (SCPI). Exemples indicatifs, pas des recommandations.</li>" +
-  "<li style='margin-top:6px'><b style='color:#cbd5e1'>Repères historiques :</b> data-historique.json est généré chaque soir de semaine et avant déploiement depuis les clôtures quotidiennes Yahoo Finance. Proxys IWDA.AS (actions), IEGA.AS (obligations), XAD5.DE (or) et BTC-EUR (crypto) ; monétaire et SCPI lus par le carry. Minimum 96 mois, mois courant exclu, identité, devise, continuité et fraîcheur contrôlées. En cas d'échec, le dernier bloc valide est conservé avec sa date et aucun signal n'est inventé.</li>";
+  "<li style='margin-top:6px'><b style='color:#cbd5e1'>Repères historiques :</b> data-historique.json est généré par le workflow quotidien depuis les clôtures quotidiennes Yahoo Finance, pas pendant le déploiement Pages. Proxys IWDA.AS (actions), IEGA.AS (obligations), XAD5.DE (or) et BTC-EUR (crypto) ; monétaire et SCPI lus par le carry. Minimum 96 mois, mois courant exclu, identité, devise, continuité et fraîcheur contrôlées. En cas d'échec, les autres blocs valides sont conservés avec leur date. Si IWDA échoue ou diverge, son signal est neutralisé avec un warning et aucun cours de remplacement n'est inventé.</li>";
 })();
 
 // ---- Init ----
@@ -3238,5 +3478,6 @@ if ("serviceWorker" in navigator) {
 }
 </script>
 <script src="auto.js"></script>
+<script src="trust.js"></script>
 </body>
 </html>
