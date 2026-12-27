@@ -1,29 +1,59 @@
-# 📡 Radar Conjoncture
+# Radar Conjoncture
 
-PWA « quel actif est le plus intéressant maintenant ? » — scoring 0–100 de 6 actifs selon la conjoncture, régime conjoncturel détecté, et intégration de la stratégie PEA par paliers (−5/−10/−15/−20 %).
+PWA personnelle de lecture conjoncturelle et de suivi patrimonial. Elle aide à organiser une décision, elle ne passe aucun ordre et ne garantit aucun rendement.
 
-**App en ligne** : https://jeffbuzz060684.github.io/radar-conjoncture/
+**Application :** https://jeffbuzz060684.github.io/radar-conjoncture/
 
-## Actifs suivis
-Actions monde (IWDA) · Obligations zone euro · Or · Monétaire · Immobilier · Crypto (BTC)
+## Fonctions actuelles
 
-## Fonctionnalités
-- **Radar** : scores 0–100, verdict du jour, « pourquoi ce score » dépliable par actif
-- **Données** : saisie guidée + bouton « Or & BTC en direct » (API CoinGecko)
-- **Suivi** : snapshots historiques, export/import JSON (symétrique : épisodes et alertes inclus)
-- **Backbone monde (v9)** : carte ⚖️ « Mon portefeuille vs backbone monde » — un fantôme 100 % IWDA avec les mêmes versements (causalité stricte : achat à la dernière clôture mensuelle connue avant le versement), XIRR réel vs backbone, écart en pts de %/an (série mensuelle `data-serie.json`, régénérée chaque jour ouvré par le workflow)
-- Alertes anti-accumulation : CAPE ≥ 30, réserve > 3 000 €
-- Sources affichées pour chaque donnée
-- Installable sur mobile (« Partager → Sur l'écran d'accueil »)
+- **Radar :** scores des six actifs, explication des composantes, historique, régime macro, paliers et simulateur de répartition. Les scores sont des heuristiques de tri, pas une juste valeur.
+- **Patrimoine :** enveloppes et actifs stockés dans le navigateur, import JSON/CSV validé, exports locaux et restauration avec aperçu avant confirmation.
+- **Actions :** opportunité du jour, screen long terme, classement CAC 40 et contexte macro. Les filtres PEA et les zones de prix ne sont pas des ordres automatiques.
+- **ETF :** recherche et filtres sur le catalogue disponible, fiche détaillée et score transparent. Le catalogue seed de secours est limité et n'est jamais présenté comme exhaustif.
+- **Réglages :** données, sources, historique, notifications et centre de confiance.
 
-## Mise à jour automatique (v5)
-- **Quotidienne (GitHub Actions, jours ouvrés 21:45 UTC)** : `tools/fetch-daily.js` relève le cours IWDA en **euros** (IWDA.AS, Euronext Amsterdam) + VIX lissé + références 52 sem. (fenêtre 1 an, même source) → `data-daily.json`, puis redéploie GitHub Pages.
-- **Hebdo (~1 min, lundi)** : ressaisir le macro : inflation ZE/US, taux BCE/Bund/OAT, PMI, CAPE, or, BTC — le cours et le VIX sont déjà automatisés.
-- Les paliers PEA (−5/−10/−15/−20 %) sont calculés en **euros** : même devise que le PEA, pas de bruit USD/EUR.
+## Centre de confiance et sauvegardes
 
-## Backtest v9 (honnête)
-`tools/backtest-moteur.js` : paliers (réserve 20 % du flux) vs buy-and-hold 100 % flux sur monde / obligations zone euro / or EUR / BTC (Yahoo + BCE), XIRR + vol/Sharpe/maxDD/pire année mesurés sur l'actif, CSV dans `backtest-data/out/` (gitignoré). **Résultat : les paliers ne surperforment le buy-and-hold sur aucune classe qui compte** — monde 11,96 vs 12,18 %/an de XIRR, or 9,44 vs 9,67 %/an, BTC 53,67 vs 54,51 %/an (et +0,18 pt/an seulement sur les obligations, classe perdante sur la période). La réserve est un confort anti-panique, pas un alpha (SPIVA) ; CAPE/PMI non backtestés, échantillon in-sample.
+Le centre de confiance lit séparément `deployment-manifest.json`, `verification-report.json`, `quotes.json`, `etf-catalogue.json` et `data-historique.json`. Il affiche le SHA source, l'empreinte de l'artifact, les contrôles, les dates, la couverture et les modes secours. Un bloc IWDA non recoupé est neutralisé avec un warning explicite, jamais remplacé par un cours inventé. Un avertissement ou une contradiction impose de ne pas utiliser l'application comme base suffisante pour décider.
 
----
+L'export **Radar** contient seulement six champs fonctionnels : `data`, `history`, `refAlert`, `episodes`, `postureOverride` et `postureOverrideDate`.
 
-Données initiales vérifiées le 17/10/2026 (cours IWDA.AS vérifié le 18/10/2026). Usage personnel.
+L'export **Patrimoine** est une copie locale et privée du module Patrimoine : enveloppes, actifs, photos et versements, afin de permettre une restauration fidèle de ce module. Il exclut les montants manuels `radar-reels` et les secrets de notification `radar-notify-v1`, qui ne sont donc pas restaurés par ce fichier. Ces copies personnelles ne doivent jamais être publiées.
+
+La restauration est limitée à 5 Mo, validée, prévisualisée puis confirmée. Une copie de l'état précédent est conservée avant remplacement, y compris les versements et la liste remplacée pour permettre une annulation.
+
+## Vérification et publication
+
+La même porte s'applique en local, dans la CI et avant GitHub Pages :
+
+```sh
+node tools/gen-icons.js
+node tools/verify-all.js
+node tools/test-build.js
+node tools/build-dist.js dist
+node tools/verify-dist.js dist
+```
+
+Les icônes PNG sont régénérées à l'identique par `gen-icons.js` et ne sont pas commitées. `verify-all.js` exécute les 16 contrôles listés dans `tools/checks.js`, puis empreinte les sources hors rapport généré et répertoires de build. Le build refuse un rapport qui ne correspond plus aux octets actuels, même si le SHA Git est inchangé. Il ne part que d'un rapport entièrement vert, du même SHA source et de la même empreinte de sources. `dist` est construit depuis une liste blanche, puis chaque fichier et l'absence de fichier ajouté sont revérifiés. Pages ne collecte plus de données et ne commit plus rien : les workflows de données dédiés publient leurs fichiers avant le déploiement.
+
+Pour un contrôle réel du déploiement, comparer le SHA et l'empreinte du manifeste servi avec le commit et l'artifact validés. Un badge ou une page qui répond HTTP 200 ne suffit pas.
+
+## Sécurité et limites résiduelles
+
+- Les imports Patrimoine sont bornés, normalisés et échappés avant rendu. Les cellules texte CSV commençant par `=`, `+`, `-` ou `@` sont neutralisées sans transformer les nombres négatifs.
+- La CSP de `dist` impose les scripts locaux et les empreintes SHA-256 des scripts inline. Elle conserve `'unsafe-inline'` pour les styles et autorise seulement les origines réseau nécessaires. Elle réduit le risque d'injection, elle ne prouve pas l'absence de toute exécution dans tous les navigateurs.
+- Les actions GitHub directement utilisées sont épinglées par SHA. `actions/upload-pages-artifact` est une action composite qui appelle en interne `actions/upload-artifact` : les pins directs ne suppriment donc pas tout le risque de supply chain transitive.
+- Les données de marché peuvent être partielles, anciennes ou en secours. Le centre de confiance rend ces états visibles, mais ne les corrige pas.
+- Aucune donnée patrimoniale n'a vocation à être commitée dans ce dépôt public.
+
+## Backtests et aide à la décision
+
+Les backtests historiques sont descriptifs. `tools/backtest-walkforward.js` produit un test mensuel causal hors échantillon d'une SMA générique, par exemple :
+
+```sh
+node tools/backtest-walkforward.js --input tools/fixtures/data-historique-head-1aae33b.json --asset actions --train 60 --fast 6 --slow 12 --cost-bps 0
+```
+
+La commande utilise le fixture public figé au SHA audité, car le fichier vivant peut légitimement neutraliser IWDA après un échec de recoupement. Ce test ne valide ni les scores, ni les paliers, ni l'allocation du Radar. Il exclut la fiscalité, les frais de compte et la rémunération du cash selon les paramètres choisis. Une performance passée ne prédit pas une performance future.
+
+La stratégie personnelle, les montants, les paliers et les règles d'allocation restent maîtres. L'application détecte et documente ; elle n'exécute jamais.

@@ -3,6 +3,7 @@
 "use strict";
 var fs = require("fs"), path = require("path"), vm = require("vm");
 var ROOT = path.join(__dirname, "..");
+var H = require(path.join(ROOT, "historique.js"));
 
 function mkEl() {
   var el = {
@@ -13,7 +14,7 @@ function mkEl() {
     addEventListener: function (t, f) { (el.handlers[t] = el.handlers[t] || []).push(f); },
     removeEventListener: function () {},
     appendChild: function (c) { el.children.push(c); return c; },
-    remove: function () {}, setAttribute: function () {}, getAttribute: function () { return null; },
+    remove: function () {}, setAttribute: function () {}, getAttribute: function () { return null; }, removeAttribute: function () {}, focus: function () {},
     querySelectorAll: function () { return []; }, querySelector: function () { return mkEl(); },
     click: function () { (el.handlers.click || []).forEach(function (f) { f({ target: el }); }); },
     fire: function (t, ev) { (el.handlers[t] || []).forEach(function (f) { f(ev || {}); }); }
@@ -71,7 +72,9 @@ store["suivi-patrimoine-v4"] = JSON.stringify({ savedAt: 1, envelopes: [
 store["radar-versements"] = JSON.stringify([
   { label: "PEA Bourse Direct — DCAM (Amundi PEA Monde MSCI World)", montant: 1000, jour: "le 07 de chaque mois", detail: "FR001400U5Q4 · plan programmé" },
   { label: "PEA Bourse Direct — TotalEnergies (TTE)", montant: 200, jour: "le 07 de chaque mois", detail: "plan maintenu le 22/11/2026" },
-  { label: "CTO Trade Republic — Sparpläne (5 plans × 25 €)", montant: 125, jour: "mensuel", detail: "ESG Multi-Asset · WEHI USD · Managed Futures · Global Efficient Core · S&P 500 Top 20" }
+  { label: "CTO Trade Republic — Sparpläne (5 plans × 25 €)", montant: 125, jour: "mensuel", detail: "ESG Multi-Asset · WEHI USD · Managed Futures · Global Efficient Core · S&P 500 Top 20" },
+  { label: "AV Louve Infinity — versement programmé", montant: 150, jour: "mensuel", detail: "profil auto" },
+  { label: "AV Ramify Vie — versement programmé", montant: 100, jour: "mensuel", detail: "gestion pilotée Elite" }
 ]);
 
 // v11.2 : dernier relevé historique validé déjà en cache, le fetch simulé échouera ensuite.
@@ -127,23 +130,48 @@ ck("state.data chargé (dateData)", sandbox.state && sandbox.state.data && sandb
 ck("pas d'override au départ", sandbox.state.postureOverride === null);
 
 // v11.2 : repères historiques rendus depuis le cache malgré le réseau simulé en panne.
-ck("v11.2 : carte 📍 — IWDA haut de fourchette relatif, percentile 71,7 et cours daté",
-  txt("aujHist").indexOf("IWDA.AS") !== -1 && txt("aujHist").indexOf("haut de fourchette relatif") !== -1 &&
-  txt("aujHist").indexOf("71,7/100") !== -1 && txt("aujHist").indexOf("131,27 € du 23/12/2026") !== -1);
-ck("v11.2 : moyennes et ratio affichés séparément",
-  txt("aujHist").indexOf("ratio 1,241") !== -1 && txt("aujHist").indexOf("moyenne 12 mois 120,67 €") !== -1 &&
-  txt("aujHist").indexOf("moyenne 36 mois 105,74 €") !== -1);
-ck("v11.2 : backtest et limite du DCA visibles sans promesse de performance",
+// Attentes calculées par le moteur pur sur le même payload, pas des chiffres figés
+// qui peuvent dériver silencieusement lors du prochain relevé.
+var histPayloadForDom = JSON.parse(store["radar-historique-v1"]);
+var histSeedForDom = histPayloadForDom.assets.actions;
+var histEvalForDom = histSeedForDom ? H.evaluateAsset("actions", histSeedForDom, Date.now()) : { status: "insuffisant", metrics: null };
+var histMetricsForDom = histEvalForDom.metrics || null;
+var histDomSignal = histEvalForDom.status === "ok" && !!histMetricsForDom;
+function histDomFmt(v, digits) { return v.toFixed(digits).replace(".", ","); }
+function histDomDate(iso) { return iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4); }
+ck("v11.4 : carte 📍 — signal IWDA recoupé affiché, absence explicitée sans valeurs inventées",
+  txt("aujHist").indexOf("IWDA.AS") !== -1 && (histDomSignal ?
+    txt("aujHist").indexOf(H.signalLabel(histMetricsForDom.signal)) !== -1 &&
+    txt("aujHist").indexOf(histDomFmt(histMetricsForDom.percentile, 1) + "/100") !== -1 &&
+    txt("aujHist").indexOf(histDomFmt(histMetricsForDom.price, 2) + " € du " + histDomDate(histMetricsForDom.date)) !== -1 :
+    txt("aujHist").indexOf("aucun signal historique") !== -1));
+ck("v11.4 : moyennes et ratio affichés séparément seulement si le signal est calculable",
+  histDomSignal ?
+    txt("aujHist").indexOf("ratio " + histDomFmt(histMetricsForDom.ratio, 3)) !== -1 &&
+    txt("aujHist").indexOf("moyenne 12 mois " + histDomFmt(histMetricsForDom.ma12, 2) + " €") !== -1 &&
+    txt("aujHist").indexOf("moyenne 36 mois " + histDomFmt(histMetricsForDom.ma36, 2) + " €") !== -1 :
+    txt("aujHist").indexOf("Données absentes, invalides ou périmées") !== -1);
+ck("v11.4 : IWDA absent du fichier vivant laisse un warning explicite dans l'interface",
+  !!histPayloadForDom.assets.actions || (txt("aujHist").indexOf("signal actions neutralisé") !== -1 && txt("aujHist").indexOf("aucune donnée nouvelle") !== -1));
+ck("v11.4 : ancien backtest et walk-forward distingués, sans promesse de performance",
   txt("aujHist").indexOf("19,38 %") !== -1 && txt("aujHist").indexOf("20 828,62 €") !== -1 &&
-  txt("aujHist").indexOf("15 987,77 €") !== -1 && txt("aujHist").indexOf("Pas de preuve causale") !== -1);
-ck("v11.2 : ligne actions du classement et proxys absents sans signal inventé",
-  txt("hist-actions").indexOf("IWDA.AS") !== -1 && txt("hist-obligations").indexOf("aucun signal historique") !== -1 &&
-  txt("hist-or").indexOf("aucun signal historique") !== -1 && txt("hist-crypto").indexOf("aucun signal historique") !== -1);
+  txt("aujHist").indexOf("15 987,77 €") !== -1 && txt("aujHist").indexOf("Pas de preuve causale") !== -1 &&
+  txt("aujHist").indexOf("59 mois") !== -1 && txt("aujHist").indexOf("38,11 %") !== -1 &&
+  txt("aujHist").indexOf("61,09 %") !== -1 && txt("aujHist").indexOf("ne valide ni les scores") !== -1);
+ck("v11.4 : chaque proxy prix rendu suit sa propre évaluation, sans signal inventé si absent ou périmé",
+  ["actions", "obligations", "or", "crypto"].every(function (id) {
+    var raw = JSON.parse(store["radar-historique-v1"]).assets[id];
+    var ev = H.evaluateAsset(id, raw, Date.now());
+    var rendered = txt("hist-" + id);
+    if (ev.status === "ok") return rendered.indexOf(H.PROXIES[id].symbol) !== -1 && rendered.indexOf("aucun signal historique") === -1;
+    return rendered.indexOf("aucun signal historique") !== -1;
+  }));
 ck("v11.2 : monétaire et SCPI basculent sur le carry, pas sur une moyenne de cours",
   txt("hist-monetaire").indexOf("Carry monétaire") !== -1 && txt("hist-monetaire").indexOf("Pas de moyenne de cours") !== -1 &&
   txt("hist-immo").indexOf("Carry immobilier") !== -1 && txt("hist-immo").indexOf("liquidité") !== -1);
-ck("v11.2 : cache historique toujours présent après l'échec réseau simulé",
-  (store["radar-historique-v1"] || "").indexOf("IWDA.AS") !== -1 && sandbox.histState.payload && sandbox.histState.payload.assets.actions);
+ck("v11.2 : cache historique toujours présent après l'échec réseau simulé, même avec IWDA neutralisé",
+  sandbox.histState.payload && Object.keys(sandbox.histState.payload.assets).length > 0 &&
+  (!!sandbox.histState.payload.assets.actions || (Array.isArray(sandbox.histState.payload.warnings) && sandbox.histState.payload.warnings.some(function (w) { return /IWDA\.AS/.test(w) && /neutralis|absent/.test(w); }))));
 
 // 6. Override manuel → conseil + persistance + affichage honnête (v5.8)
 els.postureSel.value = "Offensive";
@@ -323,17 +351,17 @@ ck("v8.0 : la carte 💧 RE-RENDUE après la saisie ✏️ — total 42 000 €,
 ck("v8.1 : carte 📍 rendue — prochain euro = DCAM — ETF monde · PEA (moteur : sécurisé 60,2 % sur reels auto, aucune invitation fantôme)",
   txt("aujEuro").indexOf("Ton prochain euro") !== -1 && txt("aujEuro").indexOf("DCAM — ETF monde") !== -1 &&
   txt("aujEuro").indexOf("PEA (Amundi PEA Monde MSCI World)") !== -1 && txt("aujEuro").indexOf("Entrée :") !== -1);
-ck("v8.1/v9.2 : action du jour lisible en 1 ligne — versements automatiques 1 475 €/mois, prochain déclencheur −5 % chiffré, AUCUN bouton déployé hors palier",
-  txt("aujAction").indexOf("Rien de spécial") !== -1 && txt("aujAction").indexOf("1 475 €/mois") !== -1 &&
+ck("v8.1/v9.2 : action du jour lisible en 1 ligne — versements automatiques 1 575 €/mois, prochain déclencheur −5 % chiffré, AUCUN bouton déployé hors palier",
+  txt("aujAction").indexOf("Rien de spécial") !== -1 && txt("aujAction").indexOf("1 575 €/mois") !== -1 &&
   txt("aujAction").indexOf("Prochain déclencheur : −5 %") !== -1 && txt("aujAction").indexOf("encore") !== -1 &&
   txt("aujAction").indexOf("aujDeploy") === -1);
 ck("v8.1 : marché en 1 phrase (posture + score du jour) + import 1 geste proposé, mode simple par défaut (bouton 🧭)",
   txt("aujMarche").indexOf("posture") !== -1 && txt("aujMarche").indexOf("/100") !== -1 &&
   txt("aujData").indexOf("Mettre à jour mes montants") !== -1 &&
   txt("btnMode").indexOf("Voir le détail") !== -1);
-ck("v9.2 : carte 📍 affiche les versements automatiques importés — total 1 325 €/mois (1 000 DCAM + 200 TTE + 125 TR), détail repliable des 3 plans",
-  txt("aujData").indexOf("Mes versements automatiques") !== -1 && txt("aujData").indexOf("1 325 €/mois") !== -1 &&
-  txt("aujData").indexOf("3 plans") !== -1 && txt("aujData").indexOf("le 07 de chaque mois") !== -1);
+ck("v11.4 : carte 📍 affiche les 5 versements automatiques importés — total 1 575 €/mois, détail repliable",
+  txt("aujData").indexOf("Mes versements automatiques") !== -1 && txt("aujData").indexOf("1 575 €/mois") !== -1 &&
+  txt("aujData").indexOf("5 plans") !== -1 && txt("aujData").indexOf("le 07 de chaque mois") !== -1);
 ck("v8.1 : la carte 📍 suit la saisie ✏️ — 42 000 € sans rechargement (mêmes moteurs que 💧, une seule source de vérité)",
   txt("aujData").indexOf("42 000 €") !== -1 && txt("aujEuro").indexOf("DCAM — ETF monde") !== -1);
 ck("v6.0 : la carte 👤 patrimoine affiche le montant saisi dans la ligne",
@@ -444,6 +472,12 @@ Promise.resolve().then(function () {}).then(function () {}).then(function () {
       { y: "MID.PA", n: "MID60ECLUE", mn: "MID", g: "mid60", px: 30, chg: 0.2, per: 6, dY: 4, pb: 0.9, roe: 0.2, mOp: 0.2, gRev: 0.1, de: 20, sec: "Industrials", tp: 36 }
     ]
   };
+  // v11.4 : fixture avec union exacte mais couverture partielle et ok=true, pour prouver que
+  // le bandeau ne se contente plus de l'ancien booléen technique.
+  fx.ok = true;
+  fx.universe = fx.list.map(function (r) { return r.y; }).concat(["MISS.PA"]);
+  fx.missing = ["MISS.PA"];
+  fx.idx = { px: 7612.34, chg: 0.42, name: "CAC 40 (repli — SBF 120 absent)" };
 
   // garde anti-skew : cac.js absent/périmé (cache SW/CDN pendant la bascule) → onglet silencieux, JAMAIS de page blanche
   var CAC_SAVED = sandbox.CAC;
@@ -483,6 +517,12 @@ Promise.resolve().then(function () {}).then(function () {}).then(function () {
     txt("cacRel").indexOf("différé ~15 min") !== -1 && txt("cacRel").indexOf("composition du 09/11/2026") !== -1);
   ck("v7.7 : bandeau d'avertissement — les 37 valeurs sans cote de la fixture sont tracées honnêtement",
     els.cacBanner.style.display === "" && txt("cacBanner").indexOf("sans cote") !== -1);
+  ck("v11.4 : couverture partielle 7/8 affichée malgré ok=true, avec les sept lignes et MISS.PA comptabilisées",
+    txt("cacRel").indexOf("SBF 7/8") !== -1 && txt("cacBanner").indexOf("couverture partielle 7/8") !== -1 &&
+    txt("cacBanner").indexOf("ok=true ne signifie pas relevé complet") !== -1);
+  ck("v11.4 : mode secours et absence des horodatages individuels visibles dans le même bandeau",
+    txt("cacBanner").indexOf("mode secours TradingView") !== -1 && txt("cacBanner").indexOf("7/7") !== -1 &&
+    txt("cacBanner").indexOf("horodatage individuel absent") !== -1);
 
   // v9.3 : screen long terme « qualité à prix raisonnable » — TOTALENERGIES passe les 6 critères
   // (per 8,2 ✓, roe 18 % ✓, marge 14 % ≥ réf. globale 12,5 % ✓, dette 35 % ✓, rend. 5,2 % ✓, cap ✓),
@@ -660,8 +700,58 @@ ck("v11.2 : anti-skew — module historique absent sans page blanche",
   histSkew && txt("aujHist").indexOf("Module historique indisponible") !== -1 && txt("advicePosture").indexOf("/100") !== -1);
 sandbox.RadarHistorique = histSave;
 sandbox.renderRadar();
-ck("v11.2 : guérison au retour du module avec le cache validé",
-  txt("aujHist").indexOf("IWDA.AS") !== -1 && txt("aujHist").indexOf("haut de fourchette relatif") !== -1);
+var histRecoveredSeed = sandbox.histState.payload && sandbox.histState.payload.assets.actions;
+var histRecoveredEval = histRecoveredSeed ? H.evaluateAsset("actions", histRecoveredSeed, Date.now()) : { status: "insuffisant", metrics: null };
+ck("v11.2 : guérison au retour du module avec le cache validé, sans exiger un IWDA absent",
+  txt("aujHist").indexOf("IWDA.AS") !== -1 && (histRecoveredEval.status === "ok" && histRecoveredEval.metrics ?
+    txt("aujHist").indexOf(H.signalLabel(histRecoveredEval.metrics.signal)) !== -1 :
+    txt("aujHist").indexOf("aucun signal historique") !== -1));
+
+sandbox.histState.payload.warnings = ["IEGA.AS : échec de collecte <img src=x onerror=alert(1)>"];
+sandbox.histState.payload.generatedAt = "2026-12-26T01:44:14.754Z";
+sandbox.renderRadar();
+ck("v11.4 : warnings du payload visibles et échappés, date de génération et dates des cours affichées",
+  txt("aujHist").indexOf("IEGA.AS : échec de collecte") !== -1 &&
+  txt("aujHist").indexOf("<img src=x") === -1 && txt("aujHist").indexOf("&lt;img src=x") !== -1 &&
+  txt("aujHist").indexOf("2026-12-26 01:44 UTC") !== -1 && txt("aujHist").indexOf("Dates des cours") !== -1 &&
+  txt("aujHist").indexOf("Signal neutralisé ou daté") !== -1);
+sandbox.histState.payload.warnings = [];
+sandbox.histState.error = "Collecte distante impossible";
+sandbox.renderRadar();
+ck("v11.4 : échec réseau explicite sans masquer le dernier cache validé",
+  txt("aujHist").indexOf("Collecte distante impossible") !== -1 &&
+  txt("aujHist").indexOf("Le dernier cache validé reste affiché") !== -1 && txt("aujHist").indexOf("IWDA.AS") !== -1);
+var histPayloadBeforeNoCache = sandbox.histState.payload;
+sandbox.histState.payload = null;
+sandbox.renderRadar();
+ck("v11.4 : échec réseau sans cache laisse le relevé indéterminé sans inventer une ancienne valeur",
+  txt("aujHist").indexOf("Aucun cache validé") !== -1 && txt("aujHist").indexOf("relevé courant reste indéterminé") !== -1 &&
+  txt("aujHist").indexOf("Ancienne valeur conservée") === -1);
+sandbox.histState.payload = histPayloadBeforeNoCache;
+sandbox.histState.error = "";
+sandbox.renderRadar();
+
+// v11.4 : l'API de sauvegarde expose l'état courant, sans absorber les autres clés privées.
+store["radar-reels"] = JSON.stringify({ Actions: 888888 });
+store["radar-notify-v1"] = JSON.stringify({ tgToken: "SECRET_TOKEN_NE_PAS_EXPORTER" });
+store["radar-versements"] = JSON.stringify([{ label: "PLAN_PRIVE_NE_PAS_EXPORTER", montant: 999999 }]);
+var radarPayload = sandbox.RadarBackup && sandbox.RadarBackup.getPayload ? sandbox.RadarBackup.getPayload() : null;
+var radarPayloadText = radarPayload ? JSON.stringify(radarPayload) : "";
+ck("v11.4 : RadarBackup expose le payload courant avec ses six champs explicitement autorisés",
+  !!radarPayload && radarPayload.data === sandbox.state.data && radarPayload.history === sandbox.state.history &&
+  Object.keys(radarPayload).sort().join(",") === "data,episodes,history,postureOverride,postureOverrideDate,refAlert");
+ck("v11.4 : le payload Radar exclut REELS, notifications et versements du Patrimoine",
+  radarPayloadText.indexOf("888888") === -1 && radarPayloadText.indexOf("SECRET_TOKEN_NE_PAS_EXPORTER") === -1 &&
+  radarPayloadText.indexOf("PLAN_PRIVE_NE_PAS_EXPORTER") === -1 && radarPayloadText.indexOf("999999") === -1);
+var radarAnchorCount = document.documentElement.children.length;
+sandbox.RadarBackup.exportData();
+var radarAnchor = document.documentElement.children[radarAnchorCount];
+var radarHref = radarAnchor ? String(radarAnchor.href || "") : "";
+var radarExportedText = radarHref.indexOf("data:application/json;charset=utf-8,") === 0 ? decodeURIComponent(radarHref.slice(radarHref.indexOf(",") + 1)) : "";
+ck("v11.4 : l'export Radar réel télécharge ce payload en URL data:, sans les secrets des autres clés",
+  !!radarAnchor && /^radar-conjoncture-\d{4}-\d{2}-\d{2}\.json$/.test(radarAnchor.download || "") &&
+  radarExportedText === JSON.stringify(radarPayload, null, 2) && radarExportedText.indexOf("SECRET_TOKEN_NE_PAS_EXPORTER") === -1 &&
+  radarExportedText.indexOf("PLAN_PRIVE_NE_PAS_EXPORTER") === -1);
 
 // 10. Bilan
 var fail = checks.filter(function (c) { return !c.ok; });

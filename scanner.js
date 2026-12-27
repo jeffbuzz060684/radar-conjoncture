@@ -271,11 +271,27 @@ var SCANNER = (function () {
   // ================= UI =================
   var state = {
     funds: [], loaded: false, loadMsg: "",
-    details: null, detailsPromise: null,
+    catalogueMode: "chargement", catalogueMeta: {}, catalogueError: "",
+    details: null, detailsPromise: null, detailsStatus: "inconnu", detailsError: "",
     filters: { pea: false }, sort: "-score", ficheIsin: null, built: false
   };
 
   function $(id) { return document.getElementById(id); }
+
+  // Couverture réelle des fiches, jamais déduite du seul succès HTTP du fichier.
+  function detailCoverage(funds, details) {
+    var list = Array.isArray(funds) ? funds : [];
+    var byIsin = details && details.funds && typeof details.funds === "object" ? details.funds : {};
+    var seen = {}, covered = 0;
+    list.forEach(function (f) {
+      if (!f || !f.isin || seen[f.isin]) return;
+      seen[f.isin] = true;
+      if (byIsin[f.isin]) covered++;
+    });
+    var total = Object.keys(seen).length;
+    return { total: total, covered: covered, missing: total - covered,
+      pct: total ? Math.round(covered / total * 1000) / 10 : null };
+  }
 
   var CSS = [
     "<style id=\"sc-style\">",
@@ -331,9 +347,9 @@ var SCANNER = (function () {
     var root = $("scannerRoot");
     if (!root) return;
     root.innerHTML = CSS +
-      '<div class="sc-search"><input id="sc-q" type="search" placeholder="ISIN, nom, ticker, indice… (ex. FR001400U5Q4, MSCI World, PEA monde)" autocomplete="off"></div>' +
+      '<div class="sc-search"><input id="sc-q" type="search" aria-label="Rechercher un ETF par ISIN, nom, ticker ou indice" placeholder="ISIN, nom, ticker, indice… (ex. FR001400U5Q4, MSCI World, PEA monde)" autocomplete="off"></div>' +
       '<div class="sc-row" style="margin-bottom:8px">' +
-      '<select id="sc-sort">' +
+      '<select id="sc-sort" aria-label="Trier les fonds">' +
       '<option value="-score">Tri : score /20</option>' +
       '<option value="ter">Tri : frais (TER croissant)</option>' +
       '<option value="-size">Tri : encours</option>' +
@@ -341,22 +357,23 @@ var SCANNER = (function () {
       '<option value="vol">Tri : volatilité</option>' +
       '<option value="name">Tri : nom</option>' +
       "</select>" +
-      '<span class="chip" id="sc-peachip" style="cursor:pointer">PEA seulement</span>' +
-      '<span class="chip" id="sc-meta">—</span>' +
+      '<button type="button" class="chip" id="sc-peachip" aria-pressed="false" style="cursor:pointer">PEA seulement</button>' +
+      '<span class="chip" id="sc-meta" aria-live="polite">—</span>' +
       "</div>" +
+      '<div id="sc-trust" role="status" aria-live="polite" style="margin:7px 0"></div>' +
       '<details class="sc-filters"><summary>⚙️ Filtres avancés</summary><div class="sc-fgrid">' +
-      '<div><label>Type</label><select id="sc-f-instrument" style="width:100%"><option value="tous">Tous (ETF/ETC/ETN)</option><option>ETF</option><option>ETC</option><option>ETN</option></select></div>' +
-      '<div><label>Distribution</label><select id="sc-f-distribution" style="width:100%"><option value="toutes">Toutes</option><option>Accumulation</option><option>Distribution</option></select></div>' +
-      '<div><label>Réplication</label><select id="sc-f-replication" style="width:100%"><option value="toutes">Toutes</option><option value="physique-integrale">Physique intégrale</option><option value="physique-echantillonnee">Physique échantillonnée</option><option value="synthetique">Synthétique</option></select></div>' +
-      '<div><label>Stratégie</label><select id="sc-f-strategy" style="width:100%"><option value="toutes">Toutes</option><option>Long-only</option><option>Actif</option><option>Short &amp; Levier</option></select></div>' +
-      '<div><label>TER max (%)</label><input id="sc-f-ter" type="number" step="0.05" min="0" placeholder="ex. 0.25"></div>' +
-      '<div><label>Encours min (M€)</label><input id="sc-f-size" type="number" step="50" min="0" placeholder="ex. 100"></div>' +
-      '<div><label>Couverture devise</label><select id="sc-f-hedged" style="width:100%"><option value="tous">Indifférent</option><option value="non">Non couvert</option><option value="oui">Couverte</option></select></div>' +
+      '<div><label for="sc-f-instrument">Type</label><select id="sc-f-instrument" aria-label="Type" style="width:100%"><option value="tous">Tous (ETF/ETC/ETN)</option><option>ETF</option><option>ETC</option><option>ETN</option></select></div>' +
+      '<div><label for="sc-f-distribution">Distribution</label><select id="sc-f-distribution" aria-label="Distribution" style="width:100%"><option value="toutes">Toutes</option><option>Accumulation</option><option>Distribution</option></select></div>' +
+      '<div><label for="sc-f-replication">Réplication</label><select id="sc-f-replication" aria-label="Réplication" style="width:100%"><option value="toutes">Toutes</option><option value="physique-integrale">Physique intégrale</option><option value="physique-echantillonnee">Physique échantillonnée</option><option value="synthetique">Synthétique</option></select></div>' +
+      '<div><label for="sc-f-strategy">Stratégie</label><select id="sc-f-strategy" aria-label="Stratégie" style="width:100%"><option value="toutes">Toutes</option><option>Long-only</option><option>Actif</option><option>Short &amp; Levier</option></select></div>' +
+      '<div><label for="sc-f-ter">TER max (%)</label><input id="sc-f-ter" aria-label="TER max (%)" type="number" step="0.05" min="0" placeholder="ex. 0.25"></div>' +
+      '<div><label for="sc-f-size">Encours min (M€)</label><input id="sc-f-size" aria-label="Encours min (M€)" type="number" step="50" min="0" placeholder="ex. 100"></div>' +
+      '<div><label for="sc-f-hedged">Couverture devise</label><select id="sc-f-hedged" aria-label="Couverture devise" style="width:100%"><option value="tous">Indifférent</option><option value="non">Non couvert</option><option value="oui">Couverte</option></select></div>' +
       "</div></details>" +
-      '<div class="sc-count" id="sc-count"></div>' +
+      '<div class="sc-count" id="sc-count" aria-live="polite"></div>' +
       '<div id="sc-results"></div>' +
-      '<div id="sc-fiche" style="display:none">' +
-      '<div class="sc-back" id="sc-back">← Retour au scanner</div>' +
+      '<div id="sc-fiche" role="region" aria-label="Fiche détaillée du fonds" tabindex="-1" style="display:none">' +
+      '<button type="button" class="sc-back" id="sc-back">← Retour au scanner</button>' +
       '<div id="sc-fiche-body"></div>' +
       "</div>" +
       '<details class="card" style="margin-top:14px"><summary style="cursor:pointer;color:var(--mut)">ℹ️ Comment lire le score /20 ?</summary>' +
@@ -376,6 +393,9 @@ var SCANNER = (function () {
     $("sc-sort").addEventListener("change", function (e) { state.sort = e.target.value; renderList(); });
     $("sc-peachip").addEventListener("click", togglePea);
     $("sc-back").addEventListener("click", closeFiche);
+    root.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && state.ficheIsin) closeFiche();
+    });
     ["sc-f-instrument", "sc-f-distribution", "sc-f-replication", "sc-f-strategy",
      "sc-f-hedged", "sc-f-ter", "sc-f-size"].forEach(function (id) {
       $(id).addEventListener("change", renderList);
@@ -386,9 +406,13 @@ var SCANNER = (function () {
   function loadCatalogue() {
     var urls = ["etf-catalogue.json", "etf-catalogue-seed.json"];
     var i = 0;
+    var errors = [];
     function tryNext() {
       if (i >= urls.length) {
+        state.catalogueMode = "erreur";
+        state.catalogueError = errors.join(" · ") || "catalogue indisponible";
         state.loadMsg = "erreur de chargement des données";
+        renderTrust();
         return Promise.resolve(null);
       }
       var url = urls[i++];
@@ -396,16 +420,23 @@ var SCANNER = (function () {
         if (!r.ok) throw new Error("HTTP " + r.status);
         return r.json();
       }).then(function (j) {
-        if (!j || !j.funds || !j.funds.length) throw new Error("vide");
+        if (!j || !Array.isArray(j.funds) || !j.funds.length) throw new Error("vide");
         state.funds = j.funds.map(normalizeFund);
         var m = j.meta || {};
-        state.loadMsg = (m.seed ? "catalogue de démarrage — " : "") +
+        var seed = m.seed === true || url === "etf-catalogue-seed.json";
+        state.catalogueMode = seed ? "secours" : "catalogue";
+        state.catalogueMeta = m;
+        state.catalogueError = errors.join(" · ");
+        state.loadMsg = (seed ? "MODE SECOURS · catalogue limité · " : "") +
           state.funds.length.toLocaleString("fr-FR") + " fonds · " +
           state.funds.filter(function (f) { return f.pea === true; }).length + " PEA · " +
-          (m.fetchedAt ? "données du " + m.fetchedAt.slice(0, 10) : "");
+          (m.fetchedAt ? "données du " + m.fetchedAt.slice(0, 10) : "date de collecte inconnue");
         renderList();
         return j;
-      }).catch(function () { return tryNext(); });
+      }).catch(function (e) {
+        errors.push(url + " : " + (e && e.message ? e.message : "échec"));
+        return tryNext();
+      });
     }
     return tryNext();
   }
@@ -413,11 +444,56 @@ var SCANNER = (function () {
   function loadDetails() {
     if (state.details) return Promise.resolve(state.details);
     if (state.detailsPromise) return state.detailsPromise;
+    state.detailsStatus = "chargement";
+    renderTrust();
     state.detailsPromise = fetch("etf-details.json")
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (j) { state.details = j; return j; })
-      .catch(function () { state.details = { funds: {} }; return state.details; });
+      .then(function (j) {
+        if (!j || !j.funds || typeof j.funds !== "object" || Array.isArray(j.funds)) throw new Error("fiches invalides");
+        state.details = j;
+        state.detailsStatus = "ok";
+        state.detailsError = "";
+        renderTrust();
+        return j;
+      })
+      .catch(function (e) {
+        state.details = { funds: {} };
+        state.detailsStatus = "erreur";
+        state.detailsError = e && e.message ? e.message : "collecte impossible";
+        renderTrust();
+        return state.details;
+      });
     return state.detailsPromise;
+  }
+
+  function renderTrust() {
+    if (!state.built) return;
+    var el = $("sc-trust");
+    if (!el) return;
+    var coverage = detailCoverage(state.funds, state.details);
+    var html = "";
+    if (state.catalogueMode === "secours") {
+      html += '<div class="warnbox" role="alert"><b>⚠️ Mode secours : catalogue limité à ' + coverage.total + ' fonds.</b><br>' +
+        "Ce n'est pas le screener européen complet. L'absence d'un ETF ici ne prouve ni son absence du marché ni son inéligibilité PEA. " +
+        "Vérifie l'ISIN et la fiche de l'émetteur avant tout ordre." +
+        (state.catalogueError ? '<br><b>Échec du catalogue complet :</b> ' + esc(state.catalogueError) : "") + '</div>';
+    } else if (state.catalogueMode === "erreur") {
+      html += '<div class="warnbox" role="alert"><b>⚠️ Catalogue ETF indisponible.</b> Aucun classement ne doit être utilisé. ' + esc(state.catalogueError) + '</div>';
+    } else if (state.catalogueMode === "catalogue") {
+      html += '<div class="sc-note"><b>Catalogue synchronisé :</b> ' + coverage.total + ' fonds, collecte ' +
+        esc(state.catalogueMeta.fetchedAt || "date inconnue") + '.</div>';
+    }
+    if (state.detailsStatus === "erreur") {
+      html += '<div class="warnbox" role="alert"><b>⚠️ Fiches détaillées indisponibles :</b> ' + esc(state.detailsError) +
+        '. Couverture 0/' + coverage.total + '. Les top 10, secteurs et pays ne sont pas estimés ; les scores restent calculés sur les seules données du catalogue.</div>';
+    } else if (state.detailsStatus === "ok") {
+      html += '<div class="' + (coverage.missing ? 'warnbox' : 'sc-note') + '"><b>Couverture des fiches détaillées : ' + coverage.covered + '/' + coverage.total +
+        (coverage.pct === null ? '' : ' (' + coverage.pct + ' %)') + '.</b> ' + coverage.missing + ' fonds sans top 10/secteurs/pays synchronisé. ' +
+        (coverage.missing ? 'Les champs absents restent vides, jamais remplacés par zéro ou une estimation.' : 'Toutes les fiches du catalogue sont couvertes.') + '</div>';
+    } else if (state.detailsStatus === "chargement") {
+      html += '<div class="sc-note">Chargement des fiches détaillées… La couverture sera affichée après contrôle du fichier.</div>';
+    }
+    el.innerHTML = html;
   }
 
   function currentFilters() {
@@ -439,6 +515,7 @@ var SCANNER = (function () {
     var fl = currentFilters();
     var res = searchFunds(state.funds, q, fl, state.sort);
     $("sc-meta").textContent = state.loadMsg;
+    renderTrust();
     $("sc-count").textContent =
       res.length.toLocaleString("fr-FR") + " fonds" +
       (state.funds.length - res.length > 0
@@ -456,7 +533,7 @@ var SCANNER = (function () {
       if (f.sizeMln !== null && f.sizeMln !== undefined) chips.push(fmtMln(f.sizeMln));
       if (f.strategy && f.strategy !== "Long-only") chips.push(esc(f.strategy));
       html.push(
-        '<div class="sc-fund" data-isin="' + esc(f.isin) + '">' +
+        '<div class="sc-fund" role="button" tabindex="0" data-isin="' + esc(f.isin) + '">' +
         '<div class="main">' +
         '<div class="nm">' + esc(f.name) + "</div>" +
         '<div class="sub">' + esc(f.isin) +
@@ -478,12 +555,19 @@ var SCANNER = (function () {
     var rows = $("sc-results").querySelectorAll(".sc-fund");
     Array.prototype.forEach.call(rows, function (row) {
       row.addEventListener("click", function () { openFiche(row.getAttribute("data-isin")); });
+      row.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openFiche(row.getAttribute("data-isin"));
+        }
+      });
     });
   }
 
   function togglePea() {
     state.filters.pea = !state.filters.pea;
     var c = $("sc-peachip");
+    c.setAttribute("aria-pressed", state.filters.pea ? "true" : "false");
     if (state.filters.pea) {
       c.textContent = "PEA : activé ✓";
       c.style.color = "#22c55e"; c.style.borderColor = "#22c55e";
@@ -595,6 +679,7 @@ var SCANNER = (function () {
     $("sc-fiche-body").innerHTML = h.join("");
     $("sc-results").style.display = "none";
     $("sc-fiche").style.display = "block";
+    $("sc-back").focus();
     window.scrollTo(0, 0);
 
     loadDetails().then(function (det) {
@@ -602,9 +687,12 @@ var SCANNER = (function () {
       var ex = $("sc-fiche-extra");
       if (!ex) return;
       if (!dd) {
+        var coverage = detailCoverage(state.funds, det);
+        var reason = state.detailsStatus === "erreur"
+          ? "Collecte des fiches en échec : " + esc(state.detailsError) + ". Aucune composition n’est inventée."
+          : "Fiche absente du fichier synchronisé (" + coverage.covered + "/" + coverage.total + " fonds couverts). Aucune composition n’est inventée.";
         ex.innerHTML = '<h3 class="sc-h3">Top 10 lignes</h3><div class="card"><div class="sc-miss">' +
-          "Fiche détaillée pas encore synchronisée pour ce fonds (top 10, secteurs, pays). " +
-          "Elle s\u2019ajoute au prochain passage du workflow.</div></div>";
+          "Fiche détaillée pas encore synchronisée pour ce fonds (top 10, secteurs, pays). " + reason + '</div></div>';
         return;
       }
       var x = [];
@@ -646,9 +734,12 @@ var SCANNER = (function () {
 
   function closeFiche() {
     if (!state.built) return;
+    var previous = state.ficheIsin;
     $("sc-fiche").style.display = "none";
     $("sc-results").style.display = "block";
     state.ficheIsin = null;
+    var rows = $("sc-results").querySelectorAll('.sc-fund[data-isin="' + previous + '"]');
+    if (rows && rows[0] && rows[0].focus) rows[0].focus();
   }
 
   // ---------- Point d'entrée (appelé par le nav du Radar) ----------
@@ -683,6 +774,7 @@ var SCANNER = (function () {
     state: state, render: render, renderList: renderList,
     openFiche: openFiche, closeFiche: closeFiche, togglePea: togglePea,
     loadCatalogue: loadCatalogue, loadDetails: loadDetails,
+    detailCoverage: detailCoverage, renderTrust: renderTrust,
     buildSkeleton: buildSkeleton
   };
 })();

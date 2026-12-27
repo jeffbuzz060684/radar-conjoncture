@@ -1,31 +1,28 @@
-name: CI — harnais & données
+name: CI — harnais, données et artifact
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   tests:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 20
-      - name: Harnais de tests (0 échec obligatoire avant publication)
-        run: node tools/test-auto.js
-      - name: Repères historiques (calculs, fraîcheur, identités et données hostiles)
-        run: node tools/test-historique.js
-      - name: Chaîne export/import patrimoine 💼 (v11.1 — labels natifs)
-        run: node tools/test-pat-chain.js
-      - name: Tests du scanner ETF (v10.0)
-        run: node tools/test-scanner.js
-      - name: Simulation DOM du scanner ETF (v10.0)
-        run: node tools/sim-scanner.js
-      - name: Validation des fichiers de données
-        run: node tools/validate-data.js
-      - name: Validation des repères historiques
-        run: node tools/validate-historique.js
-      - name: Validation des données ETF (v10.0)
-        run: node tools/validate-etf.js
+      - name: Générer les icônes PNG reproductibles
+        run: node tools/gen-icons.js
+      - name: Suite complète unique (tests, simulations et validateurs)
+        run: node tools/verify-all.js
+      - name: Tests du build reproductible et de ses contrôles hostiles
+        run: node tools/test-build.js
+      - name: Construire l'artifact depuis le SHA checkouté
+        run: node tools/build-dist.js dist
+      - name: Vérifier les empreintes et le contenu exact de dist
+        run: node tools/verify-dist.js dist
+        env:
+          REQUIRE_SOURCE_SHA: "1"

@@ -4,6 +4,7 @@
 // Tolérant : un fichier absent = note, pas d'échec (l'UI gère l'état vide).
 // En revanche, un fichier PRÉSENT mais invalide = exit 1 (ne jamais servir de la bouillie).
 var fs = require("fs");
+var CAC = require("../cac.js");
 
 function fail(msg) { console.error("VALIDATION ÉCHOUÉE : " + msg); process.exit(1); }
 function load(p) {
@@ -48,6 +49,8 @@ if (q) {
   if (!/^\d{4}-\d{2}-\d{2}T/.test(q.updated || "")) fail("quotes.json : updated absent ou non ISO");
   if (q.sbUpdated !== undefined && q.sbUpdated !== null && !/^\d{4}-\d{2}-\d{2}T/.test(q.sbUpdated)) fail("quotes.json : sbUpdated non ISO");
   if (typeof q.ok !== "boolean") fail("quotes.json : ok absent (bool attendu)");
+  // ok décrit la réussite technique de la collecte, jamais une couverture complète.
+  if (q.n !== q.list.length) fail("quotes.json : n=" + q.n + " ne correspond pas à list.length=" + q.list.length);
   if (!Array.isArray(q.list)) fail("quotes.json : list pas un tableau");
   if (!Array.isArray(q.missing)) fail("quotes.json : missing pas un tableau");
   if (!q.idx || !isFinite(q.idx.px)) fail("quotes.json : indice SBF 120 absent (idx.px)");
@@ -79,6 +82,40 @@ if (q) {
     if (r.enrDate != null && !hasEnr) fail(w + "enrDate sans résultat enrichi");
     if (!r.n || !r.mn || !r.g) fail(w + "champ n/mn/g manquant");
   });
+  // Union exacte avec la composition de référence : chaque ticker du SBF doit être soit coté,
+  // soit déclaré manquant, une seule fois. Aucun ticker étranger, doublon ou chevauchement.
+  if (!Array.isArray(q.universe)) fail("quotes.json : universe absent, impossible de recouper la couverture hors ligne");
+  var universeSeen = {};
+  q.universe.forEach(function (y) {
+    if (typeof y !== "string" || !y) fail("quotes.json : ticker invalide dans universe");
+    if (universeSeen[y]) fail("quotes.json : doublon dans universe " + y);
+    universeSeen[y] = true;
+  });
+  if (sbf) {
+    if (q.universe.length !== sbf.list.length) fail("quotes.json : universe " + q.universe.length + " != composition " + sbf.list.length);
+    sbf.list.forEach(function (r) { if (!universeSeen[r.y]) fail("quotes.json : universe ne contient pas " + r.y); });
+  }
+  var qc = CAC.quoteCoverage(q, sbf || null);
+  if (!qc.referenceProvided) fail("quotes.json : composition de référence absente");
+  if (!qc.unionExact) {
+    fail("quotes.json : union list/missing incomplète " + JSON.stringify({
+      duplicates: qc.duplicates, missingDuplicates: qc.missingDuplicates, overlap: qc.overlap,
+      unexpected: qc.unexpected, unexpectedMissing: qc.unexpectedMissing, unaccounted: qc.unaccounted
+    }));
+  }
+  if (!q.coverage || typeof q.coverage !== "object") fail("quotes.json : coverage absent");
+  ["status", "coverageStatus", "mode", "expected", "listed", "quoted", "missing", "declaredMissing",
+    "coveragePct", "compositionVerified", "referenceProvided", "unionExact", "timestamped", "timestampMissing", "okConflict"
+  ].forEach(function (k) {
+    if (JSON.stringify(q.coverage[k]) !== JSON.stringify(qc[k])) {
+      fail("quotes.json : coverage." + k + " obsolète ou faux, attendu " + JSON.stringify(qc[k]) + ", reçu " + JSON.stringify(q.coverage[k]));
+    }
+  });
+  ["referenceDuplicates", "duplicates", "missingDuplicates", "overlap", "unexpected", "unexpectedMissing", "unaccounted", "actualMissingTickers"].forEach(function (k) {
+    if (JSON.stringify(q.coverage[k]) !== JSON.stringify(qc[k])) fail("quotes.json : coverage." + k + " ne correspond pas au recalcul");
+  });
+  if (q.coverage.compositionVerified && !sbf) fail("quotes.json : recoupement avec sbf120 revendiqué sans composition disponible");
+
   // v4.1.0 : indice CAC 40 dédié — toléré absent (repli TV : idx EST le CAC 40), sinon px positif
   if (q.cacIdx !== undefined && q.cacIdx !== null) {
     if (typeof q.cacIdx !== "object" || !isFinite(q.cacIdx.px) || q.cacIdx.px <= 0) fail("quotes.json : cacIdx invalide (px) : " + JSON.stringify(q.cacIdx));
@@ -100,8 +137,9 @@ if (q) {
   // si le relevé s'est bien passé, il doit couvrir l'essentiel de l'indice (garde 90 % côté fetch,
   // on re-vérifie ici : ok=true avec la moitié des valeurs manquantes = incohérence)
   if (q.ok && q.list.length < 108) fail("quotes.json : ok=true mais seulement " + q.list.length + "/120 cotes");
-  console.log("quotes.json OK : " + q.list.length + "/120 cotes, indice " + q.idx.px +
-    (q.ok ? "" : " [relevé en échec — relevé précédent conservé]") + ", " + q.updated);
+  console.log("quotes.json OK : statut " + qc.status + ", couverture " + qc.coverageStatus + " " +
+    qc.quoted + "/" + qc.expected + ", union exacte, horodatage individuel " + qc.timestamped + "/" + qc.listed +
+    ", indice " + q.idx.px + (q.ok ? "" : " [collecte en échec — relevé précédent conservé]") + ", " + q.updated);
 } else {
   console.log("  note : quotes.json absent — l'UI affichera l'état vide, pas d'échec");
 }

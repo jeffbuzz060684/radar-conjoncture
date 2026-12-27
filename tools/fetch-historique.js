@@ -4,8 +4,10 @@
  * Le mois du dernier cours quotidien est exclu des clôtures mensuelles : il reste
  * un cours courant séparé, jamais une fausse clôture mensuelle.
  *
- * En cas d'échec d'un proxy, son ancien bloc validé est conservé. Si tous les
- * proxys échouent, aucun fichier n'est réécrit et le processus retourne une erreur.
+ * En cas d'échec d'un proxy hors actions, son ancien bloc validé est conservé.
+ * Le bloc actions est retiré s'il ne recoupe plus les fichiers indépendants : aucune
+ * ancienne valeur n'est présentée comme un cours actualisé. Si rien ne peut être
+ * écrit sans danger, aucun fichier n'est réécrit et le processus retourne une erreur.
  * Usage : node tools/fetch-historique.js
  */
 'use strict';
@@ -147,7 +149,7 @@ function validateCandidate(id, candidate, generatedAt) {
     warnings: []
   });
   if (!single) throw new Error('bloc non canonique pour ' + id);
-  V.validate(single, true);
+  V.validate(single, true, { candidate: true });
   return single.assets[id];
 }
 
@@ -169,6 +171,7 @@ async function main() {
   const assets = previous ? previous.assets : {};
   const warnings = [];
   let updated = 0;
+  let actionsNeutralized = false;
 
   for (const id of H.PRICE_IDS) {
     const proxy = H.PROXIES[id];
@@ -179,12 +182,23 @@ async function main() {
       updated++;
       console.log(proxy.symbol + ' : ' + assets[id].monthly.length + ' mois jusqu\'à ' + assets[id].monthly[assets[id].monthly.length - 1].ym + ', cours ' + assets[id].latest.close + ' EUR du ' + assets[id].latest.date);
     } catch (e) {
-      warnings.push(proxy.symbol + ' : ' + e.message);
-      console.error('::warning::' + proxy.symbol + ' conservé tel quel si présent : ' + e.message);
+      if (id === 'actions') {
+        // IWDA est aussi la référence de data-daily.json et data-serie.json. En cas
+        // de divergence, conserver l'ancien bloc créerait un faux signal daté du jour.
+        if (assets.actions) {
+          delete assets.actions;
+          actionsNeutralized = true;
+        }
+        warnings.push(proxy.symbol + ' : signal actions neutralisé ou indisponible ; ' + e.message);
+        console.error('::warning::' + proxy.symbol + ' neutralisé, aucune valeur de remplacement inventée : ' + e.message);
+      } else {
+        warnings.push(proxy.symbol + ' : ' + e.message);
+        console.error('::warning::' + proxy.symbol + ' conservé tel quel si présent : ' + e.message);
+      }
     }
   }
 
-  if (!updated) throw new Error('aucun proxy actualisé : ancien fichier conservé sans réécriture');
+  if (!updated && !actionsNeutralized) throw new Error('aucun proxy actualisé ou neutralisé : ancien fichier conservé sans réécriture');
   const payload = H.sanitizePayload({
     version: 1,
     generatedAt,
@@ -194,7 +208,7 @@ async function main() {
   if (!payload) throw new Error('payload final invalide : aucune écriture');
   V.validate(payload, true);
   fs.writeFileSync(OUT, JSON.stringify(payload, null, 1) + '\n');
-  console.log('data-historique.json écrit : ' + updated + ' proxy(s) actualisé(s), ' + warnings.length + ' conservé(s) ou absent(s).');
+  console.log('data-historique.json écrit : ' + updated + ' proxy(s) actualisé(s), ' + (actionsNeutralized ? 'IWDA neutralisé, ' : '') + warnings.length + ' warning(s).');
 }
 
 if (require.main === module) {

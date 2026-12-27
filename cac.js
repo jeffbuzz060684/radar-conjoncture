@@ -21,6 +21,67 @@ var CAC = (function () {
   // Le moteur exige désormais de VRAIS nombres : typeof v === "number" && isFinite(v).
   function isNum(v) { return typeof v === "number" && isFinite(v); }
 
+  // Couverture des cotations : ok=true signifie seulement que la collecte a dépassé son seuil
+  // technique. Il ne prouve ni l'union exacte avec le SBF 120 ni la fraîcheur de chaque ligne.
+  // La composition de référence peut être fournie par sbf120.json ou par quotes.universe.
+  function quoteCoverage(q, sbf) {
+    q = q && typeof q === "object" ? q : {};
+    var ref = sbf && Array.isArray(sbf.list) ? sbf.list.map(function (r) { return r && r.y; })
+      : (Array.isArray(q.universe) ? q.universe : null);
+    var compositionVerified = !!(sbf && Array.isArray(sbf.list));
+    var expected = [], expectedSeen = {}, referenceDuplicates = [];
+    (ref || []).forEach(function (y) {
+      if (typeof y !== "string" || !y) return;
+      if (expectedSeen[y]) { referenceDuplicates.push(y); return; }
+      expectedSeen[y] = true; expected.push(y);
+    });
+    var list = Array.isArray(q.list) ? q.list : [];
+    var declaredMissing = Array.isArray(q.missing) ? q.missing : [];
+    var listedSeen = {}, missingSeen = {}, duplicates = [], missingDuplicates = [];
+    var listed = [], quoted = 0, timestamped = 0;
+    list.forEach(function (r) {
+      var y = r && r.y;
+      if (typeof y !== "string" || !y) return;
+      if (listedSeen[y]) { duplicates.push(y); return; }
+      listedSeen[y] = true; listed.push(y);
+      if (isNum(r.px) && r.px > 0) quoted++;
+      if (isNum(r.t) && r.t > 0) timestamped++;
+    });
+    declaredMissing.forEach(function (y) {
+      if (typeof y !== "string" || !y) return;
+      if (missingSeen[y]) { missingDuplicates.push(y); return; }
+      missingSeen[y] = true;
+    });
+    var overlap = listed.filter(function (y) { return !!missingSeen[y]; });
+    var unexpected = listed.filter(function (y) { return ref && !expectedSeen[y]; });
+    var unexpectedMissing = Object.keys(missingSeen).filter(function (y) { return ref && !expectedSeen[y]; });
+    var unaccounted = expected.filter(function (y) { return !listedSeen[y] && !missingSeen[y]; });
+    var actualMissing = expected.filter(function (y) { return !listedSeen[y]; });
+    var unionExact = !!ref && referenceDuplicates.length === 0 && duplicates.length === 0 &&
+      missingDuplicates.length === 0 && overlap.length === 0 && unexpected.length === 0 &&
+      unexpectedMissing.length === 0 && unaccounted.length === 0 &&
+      listed.length + Object.keys(missingSeen).length === expected.length;
+    var source = String(q.source || "");
+    var idxName = q.idx && q.idx.name ? String(q.idx.name) : "";
+    var mode = /TradingView/i.test(source) || /repli/i.test(idxName) ? "secours"
+      : (/Yahoo/i.test(source) ? "principal" : "inconnu");
+    var coverageStatus = ref && unionExact && expected.length > 0 && quoted === expected.length ? "complet" : "partiel";
+    var status = mode === "secours" ? "secours" : coverageStatus;
+    var timestampMissing = Math.max(0, listed.length - timestamped);
+    return {
+      status: status, coverageStatus: coverageStatus, mode: mode,
+      expected: ref ? expected.length : null, listed: listed.length, quoted: quoted,
+      missing: actualMissing.length, declaredMissing: Object.keys(missingSeen).length,
+      coveragePct: ref && expected.length ? Math.round(quoted / expected.length * 1000) / 10 : null,
+      compositionVerified: compositionVerified, referenceProvided: !!ref, unionExact: unionExact,
+      referenceDuplicates: referenceDuplicates, duplicates: duplicates, missingDuplicates: missingDuplicates,
+      overlap: overlap, unexpected: unexpected, unexpectedMissing: unexpectedMissing,
+      unaccounted: unaccounted, actualMissingTickers: actualMissing,
+      timestamped: timestamped, timestampMissing: timestampMissing,
+      okConflict: q.ok === true && coverageStatus !== "complet"
+    };
+  }
+
   // percentile d'une métrique (rankPct de Sentinelle) : exclut les non positifs sauf dY,
   // ex æquo → RANG MOYEN, une seule valeur = pas de comparaison → percentile ABSENT.
   function rankPct(list, field, lowerIsBetter) {
@@ -581,6 +642,7 @@ var CAC = (function () {
 
   return {
     rankPct: rankPct, rankPctAny: rankPctAny, qMetricOf: qMetricOf, pos52Of: pos52Of,
+    quoteCoverage: quoteCoverage,
     valScores: valScores, oppScores: oppScores, upXOf: upXOf, consPct: consPct,
     cacScores: cacScores, cacFilter: cacFilter, cacSort: cacSort, macroState: macroState,
     pipeline: pipeline, ltRefs: ltRefs, ltScore: ltScore, ltEval: ltEval,

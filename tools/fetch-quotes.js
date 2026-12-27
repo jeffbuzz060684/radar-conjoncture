@@ -14,6 +14,17 @@ var path = require("path");
 var OPS = require("./ops.js");
 var NTFY_Q = require("./ntfy-quotes.js"); // v9.1 : notifyNtfy local (l'ancienne dépendance fetch-insiders.js n'existe pas ici)
 var SL = require("./screen-log.js"); // v9.8 : journal des mouvements du screen (entrées/sorties)
+var CAC = require("../cac.js");
+
+// Métadonnées de confiance recalculées à partir de la composition, jamais déclarées à la main.
+// L'univers embarqué permet à l'UI hors ligne de refaire le contrôle d'union sans second fichier.
+function finalizeQuotes(out, sb) {
+  if (!out || !Array.isArray(out.list) || !sb || !Array.isArray(sb.list)) throw new Error("relevé ou composition invalide pour la couverture");
+  out.n = out.list.length;
+  out.universe = sb.list.map(function (r) { return r.y; });
+  out.coverage = CAC.quoteCoverage(out, sb);
+  return out;
+}
 
 var UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36";
 var FETCH_IMPL = (typeof fetch === "function") ? fetch : null;
@@ -426,7 +437,7 @@ async function fetchQuotes(sb, opts) {
     throw new Error("trop peu de réponses Yahoo : " + list.length + "/" + sb.list.length + " — quotes.json précédent conservé");
   }
 
-  return {
+  return finalizeQuotes({
     updated: new Date().toISOString().replace(/\.\d+Z$/, "Z"),
     source: "Yahoo Finance (Euronext en différé ~15 min)",
     ok: true,
@@ -437,7 +448,7 @@ async function fetchQuotes(sb, opts) {
     // v4.1.0 : indice CAC 40 dédié (onglet 🇫🇷) — ^FCHI côté Yahoo
     cacIdx: cacIdx && cacIdx.px != null ? { px: cacIdx.px, chg: cacIdx.chg, t: cacIdx.t, name: "CAC 40" } : null,
     list: list
-  };
+  }, sb);
 }
 
 // ---------- repli TradingView (quand Yahoo sature en 429 — rafales constatées le 09/11/2026) ----------
@@ -538,7 +549,7 @@ async function fetchQuotesTv(sb, opts) {
     } catch (eIdx) { log("[quotes/TV] indice : tentative " + (k + 1) + "/2 en échec — " + eIdx.message); }
   }
   if (!idx) throw new Error("indice de repli (CAC 40) indisponible — relevé rejeté (règle v4.0.4 : jamais de quotes.json sans indice)");
-  return {
+  return finalizeQuotes({
     updated: new Date().toISOString().replace(/\.\d+Z$/, "Z"),
     source: "TradingView (repli — Yahoo indisponible), Euronext en différé ~15 min",
     ok: true,
@@ -550,7 +561,7 @@ async function fetchQuotesTv(sb, opts) {
     // l'onglet 🇫🇷 l'affiche directement, zéro requête en plus.
     cacIdx: { px: idx.px, chg: idx.chg, t: null, name: "CAC 40 (Euronext via TradingView)" },
     list: list
-  };
+  }, sb);
 }
 
 // Bascule v4.0.3 : Yahoo d'abord, repli TradingView si Yahoo sature (429 par rafales).
@@ -757,6 +768,9 @@ async function main() {
           dirty = true;
           log("[macro] relevé macro écrit (cotes inchangées)");
         }
+        var metadataBefore = JSON.stringify({ n: prev.n, universe: prev.universe, coverage: prev.coverage });
+        finalizeQuotes(prev, sb);
+        if (metadataBefore !== JSON.stringify({ n: prev.n, universe: prev.universe, coverage: prev.coverage })) dirty = true;
         if (dirty) fs.writeFileSync(dest, JSON.stringify(prev));
         await screenLogStep(dest);   // v9.8 : le journal peut évaluer le jour même sur un relevé frais
         await opsSuccess();
@@ -802,6 +816,7 @@ async function main() {
     if (cacheDirty || filled > 0) saveTgtCache(cache);
     // v4.1.0 : macro du Radar Conjoncture (bandeau 🌍 de l'onglet CAC 40) — non bloquante
     await applyMacro(out, prev, { maxAgeMacroMin: maxAgeMacro });
+    finalizeQuotes(out, sb);
     fs.writeFileSync(dest, JSON.stringify(out));
     log("[quotes] écrit : " + out.n + " valeurs" + (out.missing.length ? " (manquantes : " + out.missing.join(", ") + ")" : "") + " -> " + dest);
     await screenLogStep(dest);   // v9.8 : journal des mouvements du screen (entrées/sorties) + ntfy
@@ -819,4 +834,4 @@ async function main() {
   }
 }
 if (require.main === module) main();
-module.exports = { yahooSession: yahooSession, quotesBatch: quotesBatch, quoteRow: quoteRow, fetchQuotes: fetchQuotes, setFetchForTests: setFetchForTests, fetchQuotesTv: fetchQuotesTv, tvScan: tvScan, tvTicker: tvTicker, fetchQuotesAuto: fetchQuotesAuto, ageMinutesOf: ageMinutesOf, setDeadline: setDeadline, finDataRow: finDataRow, finDataFor: finDataFor, fetchTargets: fetchTargets, fetchTargetsAuto: fetchTargetsAuto, mergeTargets: mergeTargets, calRow: calRow, radarJson: radarJson, fetchMacro: fetchMacro, applyMacro: applyMacro, loadTgtCache: loadTgtCache, saveTgtCache: saveTgtCache, updTgtCache: updTgtCache, applyTgtCache: applyTgtCache, carryTargetRows: carryTargetRows, tgtCachePath: tgtCachePath, screenLogStep: screenLogStep };
+module.exports = { finalizeQuotes: finalizeQuotes, yahooSession: yahooSession, quotesBatch: quotesBatch, quoteRow: quoteRow, fetchQuotes: fetchQuotes, setFetchForTests: setFetchForTests, fetchQuotesTv: fetchQuotesTv, tvScan: tvScan, tvTicker: tvTicker, fetchQuotesAuto: fetchQuotesAuto, ageMinutesOf: ageMinutesOf, setDeadline: setDeadline, finDataRow: finDataRow, finDataFor: finDataFor, fetchTargets: fetchTargets, fetchTargetsAuto: fetchTargetsAuto, mergeTargets: mergeTargets, calRow: calRow, radarJson: radarJson, fetchMacro: fetchMacro, applyMacro: applyMacro, loadTgtCache: loadTgtCache, saveTgtCache: saveTgtCache, updTgtCache: updTgtCache, applyTgtCache: applyTgtCache, carryTargetRows: carryTargetRows, tgtCachePath: tgtCachePath, screenLogStep: screenLogStep };
