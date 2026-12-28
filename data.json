@@ -1,70 +1,70 @@
 {
   "version": 1,
-  "dateData": "2026-12-21",
-  "note": "BCE +25 pb, VIX retombe, rebond World",
+  "dateData": "2026-12-28",
+  "note": "VIX 14,8, World au contact du sommet",
   "data": {
-    "msci": 130.15,
+    "msci": 132.06,
     "msciHigh52": 132.26,
     "msciHigh52Date": "2026-10-12",
     "msciLow52": 107.51,
     "dateMacro": "2026-12-17",
-    "cape": 37.79,
-    "vix": 17.39,
-    "vix5": 22.31,
+    "cape": 38.3,
+    "vix": 14.82,
+    "vix5": 16.45,
     "inflZE": 3.7,
     "inflUS": 3.7,
     "bceDepot": 2.75,
     "bceDir": "hausse",
-    "bund10": 3.18,
-    "oat10": 4.52,
+    "bund10": 3.24,
+    "oat10": 4.66,
     "pmiZE": 51.3,
-    "orEUR": 3423,
+    "orEUR": 3396,
     "orHigh52": 4592,
     "orLow52": 3387.45,
-    "btcEUR": 44200,
+    "btcEUR": 45600,
     "btcHigh52": null,
     "imoRendement": 5
   },
   "sources": [
     [
-      "MSCI World (IWDA.AS, Euronext Amsterdam, EUR) : 130,15 € (clôture vendredi 18/12, +1,90 % sur la séance, rebond après la mi-décembre) ; plus haut 52 sem. 132,26 € (12/10/2026), plus bas 107,51 € — cours à -1,6 % du sommet : AUCUN palier (-5 % à 125,65 €) franchi",
-      "Euronext Live / Yahoo Finance (IWDA.AS)"
+      "MSCI World (IWDA.AS, Euronext Amsterdam, EUR) : 132,06 € (clôture du 24/12, séance raccourcie du réveillon ; +1,5 % vs 130,15 € du 18/12) ; plus haut 52 sem. 132,26 € (12/10/2026), plus bas 107,51 € — cours à -0,15 % du sommet : AUCUN palier (-5 % à 125,65 €) franchi",
+      "Yahoo Finance (IWDA.AS) / relevé quotidien auto du 24/12, cross-check finanzen.net"
     ],
     [
-      "CAPE Shiller : 37,79 (au 01/12, GuruFocus ; en baisse vs 40,38 mi-octobre, toujours > 30)",
-      "GuruFocus (S&P 500 Shiller CAPE)"
+      "CAPE Shiller : 38,3 (décembre, provisoire, données Shiller ; en baisse vs 40,38 mi-octobre, toujours > 30)",
+      "Shiller / thetrading.tools (CAPE décembre 2026)"
     ],
     [
-      "VIX : 17,39 (clôture vendredi 18/12, -14,7 % sur la séance, retour sous 18 après le pic de fin novembre à 35,89) ; vix5 conservé à 22,31 (relevé quotidien auto du 17/12 — les clôtures 14-18/12 du lissage seront recalculées par le cron",
-      "Cboe / Yahoo Finance (^VIX) / Macrotrends"
+      "VIX : 14,82 (clôture du 24/12, plus bas depuis le 22/09 ; -59 % en 5 semaines, plus forte chute hebdo depuis 1990) ; VIX lissé 5 j : 16,45 (relevé quotidien auto du 24/12)",
+      "Cboe / Macrotrends / Yahoo Finance (^VIX)"
     ],
     [
-      "Inflation zone euro : 3,7 % (novembre, DÉFINITIF Eurostat du 17/12, en baisse vs 4,0 % en octobre ; énergie +17,9 %)",
+      "Inflation zone euro : 3,7 % (novembre, définitif Eurostat du 17/12 — conservé, décembre pas encore publié)",
       "Eurostat (novembre 2026, définitif)"
     ],
     [
-      "Inflation US : 3,7 % (CPI novembre publié le 10/12, inchangé vs relevé précédent — conservé)",
+      "Inflation US : 3,7 % (CPI novembre, publié le 10/12 — conservé, décembre paraît mi-janvier)",
       "BLS (CPI novembre 2026)"
     ],
     [
-      "BCE : taux de dépôt 2,75 % — HAUSSE de 25 pb décidée le 17/12 (depuis 2,50 %) ; direction : hausse (série ECB Data Portal, confirmée par le relevé quotidien auto)",
-      "ECB Data Portal (FM/B.U2.EUR.4F.KR.DFR.LEV)"
+      "BCE : taux de dépôt 2,75 % — hausse de 25 pb décidée le 17/12, effective le 23/12 (3e relevée de l'année) ; direction : hausse",
+      "ECB Data Portal / FRED (ECBDFR, 23/12/2026)"
     ],
     [
-      "Bund 10 ans : 3,18 % (18/12, TradingEconomics, rendements en hausse après le signal BCE d'inflation persistante) ; OAT 10 ans : 4,52 % (18/12, en baisse de 0,02 pt) ; spread ~134 pb",
-      "TradingEconomics (18/12)"
+      "Bund 10 ans : 3,24 % ; OAT 10 ans : 4,66 % (23/12) ; spread ~142 pb",
+      "CrossVol Research / dpa-finanzen.net (23-24/12)"
     ],
     [
-      "PMI composite zone euro : 51,3 (flash décembre publié le 16/12, plus bas depuis juin vs 51,9 en novembre ; croissance qui ralentit sans entrer en contraction)",
+      "PMI composite zone euro : 51,3 (flash décembre du 16/12, plus bas depuis juin vs 51,9 en novembre — conservé)",
       "S&P Global (flash décembre 2026)"
     ],
     [
-      "Or : ~3 423 €/once (18/12, coursdelor.info 3 422,59 € à 16 h ; GoldBroker 3 429 € ; ~3 660 $) ; sommet 52 sem. 4 592 € conservé",
-      "Coursdelor.info / GoldBroker (18/12)"
+      "Or : ~3 396 €/once (25/12, GoldBroker 3 396,50 € à $3 631/oz ; semaine autour de 3 400 €) ; sommet 52 sem. 4 592 € conservé",
+      "GoldBroker / coursdelor.info (25/12)"
     ],
     [
-      "Bitcoin : ~44 200 € (19/12, Coinbase BTC-EUR 44 231 € ; -25 % sur le mois, 52 sem. 41 050-97 838 $)",
-      "Coinbase (BTC-EUR)"
+      "Bitcoin : ~45 600 € (27-28/12, CoinGlass 45 577 € ; CoinMarketCap $49 792) ; 52 sem. high non renseigné",
+      "CoinGlass / CoinMarketCap (BTC-EUR)"
     ]
   ]
 }
