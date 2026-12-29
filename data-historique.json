@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-26T01:44:14.754Z",
+ "generatedAt": "2026-12-29T03:59:19.404Z",
  "assets": {
   "obligations": {
    "kind": "price",
@@ -11,7 +11,7 @@
    "market": "Euronext Amsterdam",
    "note": "Proxy obligataire distribuant : son prix de part ne comprend pas les dividendes, à lire séparément. Ne pas confondre avec IEAG.AS.",
    "source": "Yahoo Finance, API chart IEGA.AS interval 1d, clôtures brutes, fuseau Europe/Amsterdam. Mois du cours courant exclu des clôtures mensuelles.",
-   "updatedAt": "2026-12-24",
+   "updatedAt": "2026-12-28",
    "monthly": [
     {
      "ym": "2016-12",
@@ -495,8 +495,8 @@
     }
    ],
    "latest": {
-    "date": "2026-12-24",
-    "close": 106.54
+    "date": "2026-12-28",
+    "close": 106.57
    }
   },
   "or": {
@@ -508,7 +508,7 @@
    "market": "Xetra",
    "note": "Proxy ETC or physique en EUR, ni le spot ni Xetra-Gold.",
    "source": "Yahoo Finance, API chart XAD5.DE interval 1d, clôtures brutes, fuseau Europe/Berlin. Mois du cours courant exclu des clôtures mensuelles.",
-   "updatedAt": "2026-12-23",
+   "updatedAt": "2026-12-28",
    "monthly": [
     {
      "ym": "2016-12",
@@ -992,8 +992,8 @@
     }
    ],
    "latest": {
-    "date": "2026-12-23",
-    "close": 321.68
+    "date": "2026-12-28",
+    "close": 321.44
    }
   },
   "crypto": {
@@ -1005,7 +1005,7 @@
    "market": "Yahoo Finance",
    "note": "Proxy Bitcoin en EUR, pas un ETF. Forte volatilité et historique propre au Bitcoin.",
    "source": "Yahoo Finance, API chart BTC-EUR interval 1d, clôtures brutes, fuseau UTC. Mois du cours courant exclu des clôtures mensuelles.",
-   "updatedAt": "2026-12-26",
+   "updatedAt": "2026-12-29",
    "monthly": [
     {
      "ym": "2016-12",
@@ -1489,12 +1489,12 @@
     }
    ],
    "latest": {
-    "date": "2026-12-26",
-    "close": 46751.88
+    "date": "2026-12-29",
+    "close": 46028.51
    }
   }
  },
  "warnings": [
-  "IWDA.AS : signal actions neutralisé ou absent ; IWDA : date du cours courant différente de data-daily.json (2026-12-23 contre 2026-12-24) ; aucune valeur de remplacement inventée."
+  "IWDA.AS : signal actions neutralisé ou indisponible ; IWDA contradictoire sur 2026-11 : 128.64999389648438 contre 127.23 1 !== 0"
  ]
 }
