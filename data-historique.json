@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-29T03:59:19.404Z",
+ "generatedAt": "2026-12-30T02:12:38.099Z",
  "assets": {
   "obligations": {
    "kind": "price",
@@ -1005,7 +1005,7 @@
    "market": "Yahoo Finance",
    "note": "Proxy Bitcoin en EUR, pas un ETF. Forte volatilité et historique propre au Bitcoin.",
    "source": "Yahoo Finance, API chart BTC-EUR interval 1d, clôtures brutes, fuseau UTC. Mois du cours courant exclu des clôtures mensuelles.",
-   "updatedAt": "2026-12-29",
+   "updatedAt": "2026-12-30",
    "monthly": [
     {
      "ym": "2016-12",
@@ -1489,8 +1489,8 @@
     }
    ],
    "latest": {
-    "date": "2026-12-29",
-    "close": 46028.51
+    "date": "2026-12-30",
+    "close": 45319.8
    }
   }
  },
