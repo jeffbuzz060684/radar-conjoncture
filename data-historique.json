@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2027-01-01T02:06:23.641Z",
+ "generatedAt": "2027-01-02T02:11:59.675Z",
  "assets": {
   "actions": {
    "kind": "price",
@@ -11,7 +11,7 @@
    "market": "Euronext Amsterdam",
    "note": "Proxy du marché monde en EUR, différent de DCAM. Le cours réel de DCAM reste à vérifier avant tout palier.",
    "source": "Yahoo Finance, API chart IWDA.AS interval 1d, clôtures brutes, fuseau Europe/Amsterdam. Mois du cours courant exclu des clôtures mensuelles.",
-   "updatedAt": "2026-12-30",
+   "updatedAt": "2026-12-31",
    "monthly": [
     {
      "ym": "2016-12",
@@ -495,8 +495,8 @@
     }
    ],
    "latest": {
-    "date": "2026-12-30",
-    "close": 132.57
+    "date": "2026-12-31",
+    "close": 131.85
    }
   },
   "obligations": {
@@ -508,7 +508,7 @@
    "market": "Euronext Amsterdam",
    "note": "Proxy obligataire distribuant : son prix de part ne comprend pas les dividendes, à lire séparément. Ne pas confondre avec IEAG.AS.",
    "source": "Yahoo Finance, API chart IEGA.AS interval 1d, clôtures brutes, fuseau Europe/Amsterdam. Mois du cours courant exclu des clôtures mensuelles.",
-   "updatedAt": "2026-12-30",
+   "updatedAt": "2026-12-31",
    "monthly": [
     {
      "ym": "2016-12",
@@ -992,8 +992,8 @@
     }
    ],
    "latest": {
-    "date": "2026-12-30",
-    "close": 106.37
+    "date": "2026-12-31",
+    "close": 106.27
    }
   },
   "or": {
@@ -1502,7 +1502,7 @@
    "market": "Yahoo Finance",
    "note": "Proxy Bitcoin en EUR, pas un ETF. Forte volatilité et historique propre au Bitcoin.",
    "source": "Yahoo Finance, API chart BTC-EUR interval 1d, clôtures brutes, fuseau UTC. Mois du cours courant exclu des clôtures mensuelles.",
-   "updatedAt": "2027-01-01",
+   "updatedAt": "2027-01-02",
    "monthly": [
     {
      "ym": "2017-01",
@@ -1982,12 +1982,12 @@
     },
     {
      "ym": "2026-12",
-     "close": 47124.3828125
+     "close": 46773.625
     }
    ],
    "latest": {
-    "date": "2027-01-01",
-    "close": 46779.52
+    "date": "2027-01-02",
+    "close": 44811.77
    }
   }
  },
